@@ -14,6 +14,8 @@ interface DemoStageProps {
   children: ReactNode
   /** 卡片缩略图用：隐藏工具栏、压缩内边距 */
   compact?: boolean
+  /** 显示右上角的舞台切换与循环工具条；外层窗口自带控制条时关掉 */
+  chrome?: boolean
   /** 这个演示该不该被循环定时器重挂载；由词条的 loop 策略决定 */
   loopable?: boolean
   /** 演示形态：决定内容区高度与缩略图策略（见 docs/ENTRY-SPEC.md 第 4 节） */
@@ -36,6 +38,7 @@ export function DemoStage({
   onReplay,
   children,
   compact = false,
+  chrome = true,
   shape = 'stage',
   still = false,
   loopable = true,
@@ -105,7 +108,7 @@ export function DemoStage({
         </span>
       ) : null}
 
-      {compact ? null : (
+      {compact || !chrome ? null : (
         // 工具条固定深色半透明底 + 白字：四种舞台背景明度差很大，
         // 跟着舞台取色会在浅色/照片感背景上糊掉。
         <div className="absolute right-2 top-2 flex flex-wrap items-center justify-end gap-1.5">

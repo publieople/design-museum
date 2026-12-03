@@ -296,7 +296,7 @@ export function BrowsePage() {
                 />
                 <section className="flex flex-col gap-4">
                   <h2 className="label-mono text-ink">{t('home.nowShowing')}</h2>
-                  <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                  <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
                     {recommended.map((entry) => (
                       <SpecimenPlate key={entry.slug} entry={entry} variant="featured" />
                     ))}
@@ -304,7 +304,7 @@ export function BrowsePage() {
                 </section>
               </div>
             ) : (
-              <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
                 {results.map((entry) => (
                   <SpecimenPlate key={entry.slug} entry={entry} variant="grid" />
                 ))}

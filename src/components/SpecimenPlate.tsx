@@ -99,9 +99,13 @@ export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: Spec
   const featured = variant === 'featured'
 
   return (
-    <li ref={ref} className="plate plate-interactive group relative flex flex-col overflow-hidden">
-      {demo ? <div className="relative border-b border-line">{stageNode}</div> : null}
-      <div className={`flex flex-1 flex-col gap-2 ${featured ? 'p-5' : 'p-4'}`}>
+    <li ref={ref} className="group relative flex h-full flex-col gap-3">
+      {/* 图版与图注分开：演示装在独立的纸片上，文字落在纸外，
+          两截材质的接缝就没有了，悬停高亮也不会把整块卡片抬起来。 */}
+      {demo ? (
+        <div className="plate plate-interactive overflow-hidden">{stageNode}</div>
+      ) : null}
+      <div className="flex flex-1 flex-col gap-2 px-0.5">
         <div className="flex items-center justify-between gap-3">
           <span className="stamp">{resolved.code}</span>
           <span className="label-mono truncate">{shapeLabel}</span>
@@ -118,7 +122,7 @@ export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: Spec
         <p className={`text-caption text-muted ${featured ? 'line-clamp-3' : 'line-clamp-2'}`}>
           {resolved.oneLiner}
         </p>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
           <p className="truncate font-mono text-[11px] text-muted">
             {aliases.slice(0, 2).join(' / ')}
           </p>

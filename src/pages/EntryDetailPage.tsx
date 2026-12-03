@@ -7,6 +7,7 @@ import { useT, useLocale, type StringKey } from '../i18n'
 import { resolveConfusionTarget } from '../lib/confusions'
 import { defaultValues } from '../lib/controls'
 import { buildEntryQuery, parseEntryState, writeTunedValues } from '../lib/entryState'
+import { buildPrompt } from '../lib/prompt'
 import { resolveEntry, resolveMeta } from '../lib/localize'
 import { interactionHintKey, loopPolicy, shouldAutoLoop, type LoopPolicy } from '../lib/loop'
 import { usePrefs } from '../lib/prefs'
@@ -16,13 +17,13 @@ import { similarEntries } from '../lib/similar'
 import { buttonClass } from '../components/Button'
 import { ControlPanel } from '../components/ControlPanel'
 import { DemoRunner } from '../components/DemoRunner'
-import { DemoStage } from '../components/DemoStage'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { MetaLine, Rule, Tag } from '../components/Meta'
 import { PromptPanel } from '../components/PromptPanel'
+import { StageFrame } from '../components/StageFrame'
 import { resolveStage } from '../components/stageStyles'
-import { IconArrowUpRight, IconExternal } from '../components/icons'
+import { IconExternal } from '../components/icons'
 import { hasLiveDemo } from '../data/live'
 import { hasDemo } from '../demos/registry'
 
@@ -163,50 +164,34 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
         {/* 粘性列要停在粘性头部下面，不然一滚就被盖住 */}
         <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
           {hasDemo(entry.slug) ? (
-            <div className="overflow-hidden rounded-[6px] border border-line bg-raised">
-              <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
-                <DemoStage
-                  flush
+            <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
+              <StageFrame
+                code={resolved.code}
+                title={resolved.nameZh}
+                titleEn={resolved.nameEn}
+                shape={entry.demo.shape}
+                shapeLabel={demoShapeLabel(entry.demo.shape, locale)}
+                loopLabel={t(LOOP_KEYS[loop])}
+                copyValue={buildPrompt(entry, values)[locale]}
+                copyLabel={t('entry.copyPrompt')}
+                liveHref={hasLiveDemo(entry.slug) ? liveDemoPath(entry.slug) : undefined}
+                stage={stage}
+                loopable={shouldAutoLoop(entry)}
+                hint={interactionHintKey(entry)}
+                onStageChange={(next) => {
+                  dirty.current = true
+                  setStageOverride(next)
+                }}
+                onReplay={() => setReplayKey((key) => key + 1)}
+              >
+                <DemoRunner
+                  slug={entry.slug}
+                  values={values}
                   stage={stage}
-                  shape={entry.demo.shape}
-                  loopable={shouldAutoLoop(entry)}
-                  hint={interactionHintKey(entry)}
-                  onStageChange={(next) => {
-                    dirty.current = true
-                    setStageOverride(next)
-                  }}
-                  onReplay={() => setReplayKey((key) => key + 1)}
-                >
-                  <DemoRunner
-                    slug={entry.slug}
-                    values={values}
-                    stage={stage}
-                    replayKey={replayKey}
-                  />
-                </DemoStage>
-              </ErrorBoundary>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-3 py-2 font-mono text-[10px] text-muted">
-                <span className="stamp">{resolved.code}</span>
-                <span>
-                  {t('entry.metaShape')} <span className="text-ink-2">{demoShapeLabel(entry.demo.shape, locale)}</span>
-                </span>
-                <span>
-                  {t('entry.metaLoop')} <span className="text-ink-2">{t(LOOP_KEYS[loop])}</span>
-                </span>
-                <span className="ml-auto truncate">{resolved.nameEn}</span>
-              </div>
-              {hasLiveDemo(entry.slug) ? (
-                <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-2">
-                  <span className="label-mono">{t('live.badge')}</span>
-                  <Link
-                    to={liveDemoPath(entry.slug)}
-                    className={buttonClass({ variant: 'secondary', size: 'sm' })}
-                  >
-                    {t('live.open')} <IconArrowUpRight size={13} />
-                  </Link>
-                </div>
-              ) : null}
-            </div>
+                  replayKey={replayKey}
+                />
+              </StageFrame>
+            </ErrorBoundary>
           ) : (
             <div className="rounded-[6px] border border-dashed border-line px-4 py-8 text-caption text-muted">
               {t('entry.demoMissing')}
