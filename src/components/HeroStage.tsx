@@ -105,7 +105,8 @@ export function HeroStage() {
               loopable={shouldAutoLoop(entry)}
               onStageChange={() => {}}
               onReplay={() => setIndex((current) => current)}
-              className="min-h-[19rem]"
+              fill
+              className="h-[19rem]"
             >
               <DemoRunner slug={entry.slug} values={entry.defaults} stage={stage} replayKey={index} />
             </DemoStage>
