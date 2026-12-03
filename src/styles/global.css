@@ -421,3 +421,80 @@
     scroll-behavior: auto !important;
   }
 }
+/* ── 索引档案：展台、横滑带与章节收口 ──────────────────────
+   这几件只在首页与详情页用，但都是"档案语言"的一部分：
+   点线竖轨、章末 × 收口、可横滑的展品带。 */
+
+/* 点线竖轨：宽屏时贴在主栏两侧，像档案页的装订线。
+   往下 12% 与最后 12% 渐隐，不做成一条硬线。 */
+.archive-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: none;
+  width: 1px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(to bottom, var(--line) 0 4px, transparent 4px 10px);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+}
+
+@media (min-width: 1280px) {
+  .archive-rail {
+    display: block;
+  }
+}
+
+.archive-rail-left {
+  left: 0;
+}
+
+.archive-rail-right {
+  right: 0;
+}
+
+/* 章末收口：一条点线，两端各一个 ×。纯装饰，读屏跳过。 */
+.chapter-end {
+  position: relative;
+  margin-top: 2.5rem;
+  border-top: 1px dotted var(--line-strong);
+}
+
+.chapter-end::before,
+.chapter-end::after {
+  content: '×';
+  position: absolute;
+  top: -0.7em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.chapter-end::before {
+  left: 0;
+}
+
+.chapter-end::after {
+  right: 0;
+}
+
+/* 横滑展品带：不显示滚动条，靠露出的半张卡暗示还能滑。
+   两端留出与主栏相同的内边距，第一张卡与标题对齐。 */
+.rail {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* 数字条：统计数字用等宽数字，避免滚动时宽度跳动。 */
+.stat-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+}

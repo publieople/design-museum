@@ -23,6 +23,7 @@
     "typecheck": "tsc -b",
     "gen:meta": "node scripts/gen-entry-meta.mjs",
     "gen:catalog": "node scripts/gen-catalog.mjs",
+    "gen:og": "node scripts/gen-og.mjs",
     "prerender": "node scripts/prerender.mjs",
     "new:entry": "node scripts/new-entry.mjs",
     "find:entry": "node scripts/find-entry.mjs",

@@ -14,6 +14,8 @@ interface DemoStageProps {
   children: ReactNode
   /** 卡片缩略图用：隐藏工具栏、压缩内边距 */
   compact?: boolean
+  /** 显示右上角的舞台切换与循环工具条；外层窗口自带控制条时关掉 */
+  chrome?: boolean
   /** 这个演示该不该被循环定时器重挂载；由词条的 loop 策略决定 */
   loopable?: boolean
   /** 演示形态：决定内容区高度与缩略图策略（见 docs/ENTRY-SPEC.md 第 4 节） */
@@ -24,6 +26,8 @@ interface DemoStageProps {
   hint?: 'stage.needsScroll' | 'stage.tapToTry' | null
   /** 嵌在卡片里时去掉自己的边框与方角，由外层纸片决定轮廓 */
   flush?: boolean
+  /** 外层已给定高时用它填满，内容高低不再改变窗口高度（首屏展台） */
+  fill?: boolean
   className?: string
 }
 
@@ -36,11 +40,13 @@ export function DemoStage({
   onReplay,
   children,
   compact = false,
+  chrome = true,
   shape = 'stage',
   still = false,
   loopable = true,
   hint = null,
   flush = false,
+  fill = false,
   className = '',
 }: DemoStageProps) {
   const t = useT()
@@ -90,7 +96,7 @@ export function DemoStage({
           卡片里的 demo 于是塌成一条窄带。高度用 aspect-ratio 跟着卡片宽度自适应，
           非固定舞台（滚动 / 指针 / 整页对比）在详情页要高一些。 */}
       <div
-        className={`${stageContentClass(shape, compact)}${still ? ' pointer-events-none select-none' : ''}`}
+        className={`${stageContentClass(shape, compact, fill)}${still ? ' pointer-events-none select-none' : ''}`}
         aria-hidden={still || undefined}
       >
         {children}
@@ -105,7 +111,7 @@ export function DemoStage({
         </span>
       ) : null}
 
-      {compact ? null : (
+      {compact || !chrome ? null : (
         // 工具条固定深色半透明底 + 白字：四种舞台背景明度差很大，
         // 跟着舞台取色会在浅色/照片感背景上糊掉。
         <div className="absolute right-2 top-2 flex flex-wrap items-center justify-end gap-1.5">

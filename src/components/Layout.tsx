@@ -217,9 +217,14 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      <main id="main" className={`mx-auto w-full flex-1 px-5 py-8 sm:px-8 ${SHELL}`}>
-        {children}
-      </main>
+      {/* 两条点线竖轨贴在内容两侧，≥1280px 才出现；只是装饰，滚到页面尽头自己淡出 */}
+      <div className="relative flex-1">
+        <span aria-hidden="true" className="archive-rail archive-rail-left" />
+        <span aria-hidden="true" className="archive-rail archive-rail-right" />
+        <main id="main" className={`mx-auto w-full px-5 py-8 sm:px-8 ${SHELL}`}>
+          {children}
+        </main>
+      </div>
 
       <footer className="mt-8 border-t-2 border-ink">
         <div

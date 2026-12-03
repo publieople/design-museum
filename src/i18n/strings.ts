@@ -412,6 +412,36 @@ export const STRINGS = {
     en: 'Copy a brief with your values or the English terms, or export several effects from the cheat sheet.',
   },
 
+  'home.stageTitle': { zh: '现在上演', en: 'Now playing' },
+  'home.stageHint': { zh: '自动轮播，悬停或聚焦即暂停', en: 'Auto-advancing; hover or focus to pause' },
+  'home.stagePause': { zh: '暂停轮播', en: 'Pause' },
+  'home.stagePlay': { zh: '继续轮播', en: 'Resume' },
+  'home.stagePrev': { zh: '上一件', en: 'Previous' },
+  'home.stageNext': { zh: '下一件', en: 'Next' },
+  'home.stageEnter': { zh: '打开词条', en: 'Open entry' },
+  'home.stagePick': { zh: '换一件看', en: 'Pick another' },
+
+  'home.statTitle': { zh: '馆藏规模', en: 'Collection' },
+  'home.statEntries': { zh: '件标本', en: 'specimens' },
+  'home.statHalls': { zh: '个展厅', en: 'halls' },
+  'home.statAliases': { zh: '条俗称', en: 'nicknames' },
+  'home.statTags': { zh: '个受控标签', en: 'controlled tags' },
+  'home.statNote': {
+    zh: '每一件都能开箱试玩：参数可调、形态可换，最后复制成一句给 AI 的需求。',
+    en: 'Every piece opens: tune the values, switch the stage, then copy one brief for AI.',
+  },
+
+  'home.hallsTitle': { zh: '五个展厅', en: 'Five halls' },
+  'home.toolsNote': {
+    zh: '四条不同的入口：反查从代码找名字，俗称总表从口语找名字，感觉导航从形容词找名字，速查表一次拿走一批。',
+    en: 'Four ways in: reverse from code, aliases from plain words, feel from adjectives, cheat sheet for a whole batch.',
+  },
+  'home.stepsNote': {
+    zh: '这一页只讲一件事：把说不出口的效果，变成 AI 能执行的一句话。',
+    en: 'This page does one thing: turn an effect you cannot name into a sentence AI can execute.',
+  },
+  'home.tryHot': { zh: '试试这些', en: 'Try these' },
+
   'browse.lede': {
     zh: '全部 {n} 件标本。用展厅、用法、感觉和标签交叉筛选，也可以直接搜。',
     en: 'All {n} specimens. Cross-filter by hall, usage, feel and tags, or just search.',
