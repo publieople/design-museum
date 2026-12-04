@@ -56,7 +56,7 @@ export function LiveShell({
         aria-label={t('live.badge')}
         className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-3 sm:justify-start sm:px-4 sm:pb-4"
       >
-        <div className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center gap-x-3 gap-y-1.5 border border-line-strong bg-raised px-3 py-2 font-mono text-[11px] shadow-[var(--shadow-overlay)]">
+        <div className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[16px] border border-line-strong bg-raised px-3 py-2 font-mono text-[11px] shadow-[var(--shadow-overlay)]">
           <Link
             to={entryPath(entry.slug)}
             className="no-underline text-ink-2 hover:text-accent"

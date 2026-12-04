@@ -72,7 +72,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </a>
 
       <header
-        className="site-header sticky top-0 z-40 border-b border-line backdrop-blur-md"
+        className="site-header sticky top-0 z-40 border-b border-line"
         data-hidden={headerHidden && !settingsOpen && !drawerOpen ? 'true' : undefined}
         onFocusCapture={() => setHeaderHidden(false)}
       >
@@ -112,7 +112,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-line px-2 py-1.5 text-[12px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
+              className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[12px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
               aria-label={t('nav.search')}
             >
               <IconSearch size={14} />
@@ -131,7 +131,7 @@ export function Layout({ children }: { children: ReactNode }) {
               onClick={() => setDrawerOpen(true)}
               aria-label={t('nav.menu')}
               aria-expanded={drawerOpen}
-              className="cursor-pointer rounded-[2px] border border-line p-1.5 text-ink-2 transition-colors hover:border-ink hover:text-ink md:hidden"
+              className="cursor-pointer rounded-full border border-line p-1.5 text-ink-2 transition-colors hover:border-ink hover:text-ink md:hidden"
             >
               <IconMenu size={16} />
             </button>
@@ -152,7 +152,7 @@ export function Layout({ children }: { children: ReactNode }) {
             aria-modal="true"
             aria-label={t('nav.menu')}
             tabIndex={-1}
-            className="absolute inset-y-0 right-0 flex w-[min(20rem,86vw)] flex-col overflow-y-auto border-l border-ink bg-raised px-5 py-4 focus:outline-none"
+            className="absolute inset-y-0 right-0 flex w-[min(20rem,86vw)] flex-col overflow-y-auto border-l border-line-strong bg-raised px-5 py-4 shadow-[var(--shadow-overlay)] focus:outline-none"
           >
             <div className="mb-4 flex items-center justify-between">
               <span className="label-mono">{t('nav.menu')}</span>
@@ -160,7 +160,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label={t('nav.close')}
-                className="cursor-pointer rounded-[2px] p-1 text-muted transition-colors hover:text-accent"
+                className="cursor-pointer rounded-full p-1 text-muted transition-colors hover:text-accent"
               >
                 <IconClose size={16} />
               </button>
@@ -172,7 +172,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 setDrawerOpen(false)
                 setSearchOpen(true)
               }}
-              className="mb-4 flex w-full cursor-pointer items-center gap-2 border border-line-strong px-3 py-2 text-left text-caption text-ink-2 transition-colors hover:border-ink hover:text-ink"
+              className="mb-4 flex w-full cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3 py-2 text-left text-caption text-ink-2 transition-colors hover:border-ink hover:text-ink"
             >
               <IconSearch size={15} />
               {t('nav.search')}
@@ -217,16 +217,13 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      {/* 两条点线竖轨贴在内容两侧，≥1280px 才出现；只是装饰，滚到页面尽头自己淡出 */}
-      <div className="relative flex-1">
-        <span aria-hidden="true" className="archive-rail archive-rail-left" />
-        <span aria-hidden="true" className="archive-rail archive-rail-right" />
+      <div className="flex-1">
         <main id="main" className={`mx-auto w-full px-5 py-8 sm:px-8 ${SHELL}`}>
           {children}
         </main>
       </div>
 
-      <footer className="mt-8 border-t-2 border-ink">
+      <footer className="mt-8 border-t border-line-strong">
         <div
           className={`mx-auto grid w-full gap-6 px-5 py-8 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 ${SHELL}`}
         >

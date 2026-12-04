@@ -18,7 +18,7 @@ export function NotFound() {
         404
       </p>
 
-      <header className="flex flex-col gap-2 border-b-2 border-ink pb-5">
+      <header className="flex flex-col gap-2 border-b border-line-strong pb-5">
         <h1 className="font-display text-h2 text-ink">{t('notFound.title')}</h1>
         <p className="max-w-[52ch] text-body text-ink-2">{t('notFound.desc')}</p>
       </header>

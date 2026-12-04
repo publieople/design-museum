@@ -50,7 +50,7 @@ export function LiveIndexPage() {
                   <li key={demo.slug} className="h-full">
                     <Link
                       to={liveDemoPath(demo.slug)}
-                      className="group flex h-full flex-col gap-2 border border-line bg-raised p-5 no-underline transition-colors hover:border-line-strong hover:bg-surface"
+                      className="plate plate-interactive group flex h-full flex-col gap-2 p-5 no-underline"
                     >
                       <div className="flex items-center gap-2 font-mono text-[11px] text-muted">
                         <span className="stamp">{meta.code}</span>

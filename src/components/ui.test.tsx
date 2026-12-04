@@ -68,7 +68,7 @@ describe('Button', () => {
     expect(primary).toContain('text-canvas')
     expect(primary).toContain('hover:bg-accent')
     expect(primary).toContain('hover:text-accent-ink')
-    expect(primary).toContain('rounded-[3px]')
+    expect(primary).toContain('rounded-full')
     expect(primary).toContain('transition-colors')
 
     expect(buttonClass({ variant: 'secondary' })).toContain('border-line-strong')
@@ -131,8 +131,8 @@ describe('MetaLine / Rule / Tag / Kbd', () => {
     expect(line).toContain('aria-hidden="true"')
 
     expect(renderToString(<Rule variant="dotted" />)).toContain('border-dotted')
-    expect(renderToString(<Rule variant="strong" />)).toContain('border-t-2')
-    expect(renderToString(<Rule variant="strong" />)).toContain('border-ink')
+    expect(renderToString(<Rule variant="strong" />)).toContain('border-t')
+    expect(renderToString(<Rule variant="strong" />)).toContain('border-line-strong')
     const double = renderToString(<Rule variant="double" className="mt-8" />)
     expect(double).toContain('border-double')
     expect(double).toContain('mt-8')

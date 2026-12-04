@@ -31,7 +31,7 @@ export type RuleVariant = 'line' | 'dotted' | 'strong' | 'double'
 const RULES: Record<RuleVariant, string> = {
   line: 'border-t border-line',
   dotted: 'border-t border-dotted border-line',
-  strong: 'border-t-2 border-ink',
+  strong: 'border-t border-line-strong',
   double: 'border-t-[3px] border-double border-line',
 }
 
@@ -45,7 +45,7 @@ export function Tag({ children, active = false }: { children: ReactNode; active?
   return (
     <span
       data-active={active ? 'true' : undefined}
-      className={`inline-flex items-center rounded-[2px] border px-1.5 py-0.5 font-mono text-micro transition-colors ${
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-micro transition-colors ${
         active ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted'
       }`}
     >
@@ -57,7 +57,7 @@ export function Tag({ children, active = false }: { children: ReactNode; active?
 /** 键帽：/ Ctrl K 之类 */
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[2px] border border-line bg-raised px-1 font-mono text-micro text-muted">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-line bg-raised px-1 font-mono text-micro text-muted">
       {children}
     </kbd>
   )

@@ -79,7 +79,7 @@ export function DemoStage({
   } as CSSProperties
 
   const toolbarButton = (active: boolean) =>
-    `cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[10px] tracking-wide transition-colors ${
+    `cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wide transition-colors ${
       active ? 'bg-white text-black' : 'text-white/65 hover:text-white'
     }`
 
@@ -88,7 +88,7 @@ export function DemoStage({
       className={
         flush
           ? `relative overflow-hidden ${className}`
-          : `relative overflow-hidden rounded-[6px] border border-line ${className}`
+          : `relative overflow-hidden rounded-[12px] border border-line ${className}`
       }
       style={stageStyle}
     >
@@ -104,7 +104,7 @@ export function DemoStage({
 
       {hint ? (
         <span
-          className="pointer-events-none absolute bottom-2 left-2 rounded-[2px] px-2 py-0.5 font-mono text-[10px] tracking-wide text-white/90 backdrop-blur-md"
+          className="pointer-events-none absolute bottom-2 left-2 rounded-[4px] px-2 py-0.5 font-mono text-[10px] tracking-wide text-white/90 backdrop-blur-md"
           style={{ background: 'rgba(0,0,0,0.45)' }}
         >
           {t(hint)}
@@ -116,7 +116,7 @@ export function DemoStage({
         // 跟着舞台取色会在浅色/照片感背景上糊掉。
         <div className="absolute right-2 top-2 flex flex-wrap items-center justify-end gap-1.5">
           <div
-            className="flex overflow-hidden rounded-[3px] p-0.5 backdrop-blur-md"
+            className="flex overflow-hidden rounded-[10px] p-0.5 backdrop-blur-md"
             style={{ background: 'rgba(0,0,0,0.45)' }}
             role="group"
             aria-label={t('entry.stageGroup')}
@@ -136,7 +136,7 @@ export function DemoStage({
           </div>
 
           <div
-            className="flex items-center gap-0.5 rounded-[3px] p-0.5 backdrop-blur-md"
+            className="flex items-center gap-0.5 rounded-[10px] p-0.5 backdrop-blur-md"
             style={{ background: 'rgba(0,0,0,0.45)' }}
           >
             <button

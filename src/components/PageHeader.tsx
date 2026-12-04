@@ -26,7 +26,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <header
-      className={`mb-8 flex flex-col gap-4 border-b-2 border-ink pb-6${className ? ` ${className}` : ''}`}
+      className={`mb-8 flex flex-col gap-4 border-b border-line-strong pb-6${className ? ` ${className}` : ''}`}
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-2">

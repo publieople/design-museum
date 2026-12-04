@@ -183,7 +183,7 @@ export function ComparePage() {
       )}
 
       <section className="flex flex-col gap-6">
-        <div className="flex items-baseline justify-between gap-3 border-b-2 border-ink pb-2">
+        <div className="flex items-baseline justify-between gap-3 border-b border-line-strong pb-2">
           <h2 className="label-mono text-ink">{t('compare.allPairs')}</h2>
           <span className="font-mono text-[11px] text-muted">
             {t('compare.count', { n: pairs.length })}
@@ -196,7 +196,7 @@ export function ComparePage() {
               <label htmlFor="compare-filter" className="label-mono">
                 {t('compare.filter')}
               </label>
-              <div className="well flex items-center gap-2 rounded-[3px] px-3 py-1.5 transition-colors focus-within:border-ink focus-within:ring-2 focus-within:ring-accent/25">
+              <div className="well flex items-center gap-2 rounded-[10px] px-3 py-1.5 transition-colors focus-within:border-ink focus-within:ring-2 focus-within:ring-accent/25">
                 <span className="text-muted">
                   <IconSearch size={16} />
                 </span>
@@ -214,7 +214,7 @@ export function ComparePage() {
                     type="button"
                     onClick={() => setQuery('')}
                     aria-label={t('compare.clearFilter')}
-                    className="flex cursor-pointer items-center gap-1 rounded-[2px] p-1 text-muted transition-colors hover:text-accent"
+                    className="flex cursor-pointer items-center gap-1 rounded-full p-1 text-muted transition-colors hover:text-accent"
                   >
                     <IconClose size={14} />
                   </button>

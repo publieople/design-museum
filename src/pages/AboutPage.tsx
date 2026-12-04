@@ -111,7 +111,7 @@ export function AboutPage() {
 
       <section className="flex flex-col gap-4">
         <SectionHeading index="04">{t('about.templateTitle')}</SectionHeading>
-        <pre className="well overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-ink-2">
+        <pre className="well scroll-thin overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-ink-2">
           {pick(TEMPLATE, locale)}
         </pre>
       </section>
@@ -121,7 +121,7 @@ export function AboutPage() {
       <section className="flex flex-col gap-4">
         <SectionHeading index="05">{t('about.catalogTitle')}</SectionHeading>
         <Body>{t('about.catalogBody')}</Body>
-        <pre className="well overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-ink-2">
+        <pre className="well scroll-thin overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-ink-2">
           {pick(CATALOG_SNIPPET, locale)}
         </pre>
         <Body>{t('about.catalogNote')}</Body>

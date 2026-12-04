@@ -98,7 +98,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
         aria-modal="true"
         aria-label={t('search.dialogTitle')}
         tabIndex={-1}
-        className="relative flex w-full max-w-2xl flex-col border border-ink bg-raised shadow-[var(--shadow-overlay)]"
+        className="relative flex w-full max-w-2xl flex-col rounded-[16px] border border-line-strong bg-raised shadow-[var(--shadow-overlay)]"
       >
         <div className="flex items-center gap-3 border-b border-line px-4 py-3">
           <span className="text-muted">
@@ -126,7 +126,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="cursor-pointer rounded-[2px] p-1 text-muted transition-colors hover:text-ink"
+            className="cursor-pointer rounded-full p-1 text-muted transition-colors hover:text-ink"
           >
             <IconClose size={16} />
           </button>
@@ -144,7 +144,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                       key={entry.slug}
                       type="button"
                       onClick={() => go(entry.slug)}
-                      className="cursor-pointer rounded-[2px] border border-line px-2 py-1 font-mono text-[11px] text-ink-2 transition-colors hover:border-accent hover:text-accent"
+                      className="cursor-pointer rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-ink-2 transition-colors hover:border-accent hover:text-accent"
                     >
                       {locale === 'en' ? resolved.nameEn : resolved.nameZh}
                     </button>

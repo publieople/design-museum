@@ -82,7 +82,7 @@ export function ReversePage() {
                 run(input)
               }
             }}
-            className="well min-h-[12rem] w-full resize-y bg-surface p-3 font-mono text-[13px] leading-relaxed text-ink outline-none placeholder:text-muted focus:border-accent"
+            className="well scroll-thin min-h-[12rem] max-h-[24rem] w-full bg-surface p-3 font-mono text-[13px] leading-relaxed text-ink outline-none placeholder:text-muted focus:border-accent"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button

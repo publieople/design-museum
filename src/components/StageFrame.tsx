@@ -57,12 +57,13 @@ export function StageFrame({
 
   const chip = (active: boolean) =>
     [
-      'cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[10px] tracking-wide transition-colors',
+      'cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wide transition-colors',
       active ? 'bg-ink text-canvas' : 'text-ink-2 hover:text-accent',
     ].join(' ')
 
+  // 展台是详情页的主件：墨线描边，控件与输出舱都退一档
   return (
-    <div className="plate overflow-hidden">
+    <div className="plate plate-key overflow-hidden">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line px-3 py-2">
         <span className="stamp">{code}</span>
         <span className="min-w-0 truncate font-display text-[15px] font-semibold text-ink">{title}</span>
@@ -94,7 +95,7 @@ export function StageFrame({
         <div
           role="group"
           aria-label={t('entry.stageGroup')}
-          className="flex overflow-hidden rounded-[3px] border border-line"
+          className="flex overflow-hidden rounded-[10px] border border-line"
         >
           {STAGES.map((item) => (
             <button
@@ -120,7 +121,7 @@ export function StageFrame({
           <button
             type="button"
             onClick={onReplay}
-            className="flex cursor-pointer items-center gap-1 rounded-[2px] px-2 py-1 font-mono text-[10px] tracking-wide text-ink-2 transition-colors hover:text-accent"
+            className="flex cursor-pointer items-center gap-1 rounded-[4px] px-2 py-1 font-mono text-[10px] tracking-wide text-ink-2 transition-colors hover:text-accent"
           >
             <IconReplay size={12} />
             {t('stage.replay')}

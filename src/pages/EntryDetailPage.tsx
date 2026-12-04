@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ENTRIES, findEntry } from '../data'
 import { ENTRY_META } from '../data/meta'
-import { categoryOf, demoShapeLabel, sceneLabel, tagLabel } from '../data/taxonomy'
+import { categoryOf, demoShapeLabel, sceneLabel } from '../data/taxonomy'
 import type { ControlValues, StageId } from '../data/types'
 import { useT, useLocale, type StringKey } from '../i18n'
 import { resolveConfusionTarget } from '../lib/confusions'
@@ -110,8 +110,8 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
   return (
     <article className="flex flex-col gap-8">
       {/* 展签：所在展厅 / 编号章 / 名称 / 一句话 / 别名 / 档案元数据 */}
-      <header className="flex flex-col gap-4 border-b-2 border-ink pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <header data-hall={entry.category} className="flex flex-col gap-4 border-b border-line-strong pb-6">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <nav aria-label="breadcrumb" className="flex items-center gap-1.5 font-mono text-[11px] text-muted">
             <Link to="/browse" className="no-underline hover:text-accent">
               {t('entry.browse')}
@@ -121,7 +121,10 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
               {categoryName}
             </Link>
           </nav>
-          <span className="stamp">{resolved.code}</span>
+          {/* 编号是展签上唯一的大号元素：展厅色，一眼看出它属于哪一厅 */}
+          <span className="font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--hall)]">
+            {resolved.code}
+          </span>
         </div>
 
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -151,10 +154,6 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
               { label: t('entry.hallLabel'), value: categoryName },
               { label: t('entry.metaShape'), value: demoShapeLabel(entry.demo.shape, locale) },
               { label: t('entry.metaLoop'), value: t(LOOP_KEYS[loop]) },
-              {
-                label: t('entry.keywords'),
-                value: entry.tags.map((tag) => tagLabel(tag, locale)).join(' / '),
-              },
             ]}
           />
         </div>
@@ -193,7 +192,7 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
               </StageFrame>
             </ErrorBoundary>
           ) : (
-            <div className="rounded-[6px] border border-dashed border-line px-4 py-8 text-caption text-muted">
+            <div className="rounded-[12px] border border-dashed border-line px-4 py-8 text-caption text-muted">
               {t('entry.demoMissing')}
             </div>
           )}

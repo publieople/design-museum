@@ -10,13 +10,18 @@
      - line    发丝线；line-strong 用于二级分隔
      - ink/ink-2/muted 三级文字
      - accent  唯一的强调色：朱红，只给"当前项 / 编号 / 动作"
-   方角、细线、mono 小标签是这套语言的全部装饰。没有渐变光斑、
-   没有网点背景、没有卡片投影——层次靠线和留白，不靠阴影。
+   装饰只有三样：圆角、细线、mono 小标签；层次靠线和留白。
+   阴影只在三个状态出现——抬起、按下、浮层——静态内容不加。
+   没有渐变光斑、没有网点背景。
    主题由 <html data-theme> 决定：无属性跟随系统，light/dark 手动锁定。
    展品舞台的背景与这里无关，它由 DemoStage 内联控制。
    ───────────────────────────────────────────────────────────── */
 :root {
   color-scheme: light;
+  /* 页面滚动条：细一点、拇指跟站内线条同色，不让系统的粗灰条抢戏。
+     只写在根元素上——scrollbar-width / scrollbar-color 不继承，展品舞台里的滚动容器不受影响。 */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
   --canvas: #f2f0e9;
   --surface: #f8f6f1;
   --raised: #fffdf9;
@@ -30,8 +35,28 @@
   --accent-soft: color-mix(in srgb, #c23b22 10%, transparent);
   --selection: color-mix(in srgb, #c23b22 20%, transparent);
   --overlay: rgba(20, 20, 20, 0.42);
-  /* 只有浮层（对话框、设置面板）用阴影，静态内容一律不用 */
-  --shadow-overlay: 0 1px 2px rgba(20, 20, 20, 0.06), 0 18px 48px -20px rgba(20, 20, 20, 0.35);
+  /* 展厅色：五厅各一个低饱和色，只给编号、索引字母这类「这是哪一厅」的信号。
+     与 --canvas / --raised 的对比度都 ≥ 5:1（浅色），可以直接当文字色用。 */
+  --hall-motion: #2f4b8f;
+  --hall-feedback: #2c6a4c;
+  --hall-layout: #8a5a1c;
+  --hall-visual: #8a2f6b;
+  --hall-type: #1f6a78;
+  /* 质感层（照 Fluent 2）：圆角 + 两层阴影（主影勾边 / 环境影表距离）+ 顶缘高光。
+     静态内容不加阴影，只有抬起 / 按下 / 浮层三态加。 */
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --shadow-2: 0 1px 2px rgba(20, 20, 20, 0.14), 0 0 2px rgba(20, 20, 20, 0.12);
+  --shadow-4: 0 2px 4px rgba(20, 20, 20, 0.14), 0 0 2px rgba(20, 20, 20, 0.12);
+  --shadow-8: 0 4px 8px rgba(20, 20, 20, 0.14), 0 0 2px rgba(20, 20, 20, 0.12);
+  --shadow-16: 0 8px 16px rgba(20, 20, 20, 0.14), 0 0 2px rgba(20, 20, 20, 0.12);
+  --shadow-28: 0 14px 28px rgba(20, 20, 20, 0.24), 0 0 8px rgba(20, 20, 20, 0.2);
+  --shadow-64: 0 32px 64px rgba(20, 20, 20, 0.24), 0 0 8px rgba(20, 20, 20, 0.2);
+  --shadow-inset: inset 0 1px 2px rgba(20, 20, 20, 0.1), inset 0 0 2px rgba(20, 20, 20, 0.08);
+  --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  /* 浮层（对话框、抽屉、浮岛）用最高一档 */
+  --shadow-overlay: var(--shadow-64);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -50,7 +75,21 @@
     --accent-soft: color-mix(in srgb, #ff614a 14%, transparent);
     --selection: color-mix(in srgb, #ff614a 26%, transparent);
     --overlay: rgba(0, 0, 0, 0.62);
-    --shadow-overlay: 0 1px 2px rgba(0, 0, 0, 0.6), 0 18px 48px -20px rgba(0, 0, 0, 0.8);
+    --hall-motion: #8fb0ff;
+    --hall-feedback: #7fd0a8;
+    --hall-layout: #e0b56b;
+    --hall-visual: #e79ad0;
+    --hall-type: #7cc9d8;
+    --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
+    --shadow-4: 0 2px 4px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
+    --shadow-8: 0 4px 8px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
+    --shadow-16: 0 8px 16px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
+    --shadow-28: 0 14px 28px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.2);
+    --shadow-64: 0 32px 64px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.2);
+    --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 2px rgba(0, 0, 0, 0.3);
+    /* 暗色里阴影几乎读不出来，靠这层顶缘高光撑住「抬起的面」 */
+    --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --shadow-overlay: var(--shadow-64);
   }
 }
 
@@ -69,7 +108,21 @@
   --accent-soft: color-mix(in srgb, #ff614a 14%, transparent);
   --selection: color-mix(in srgb, #ff614a 26%, transparent);
   --overlay: rgba(0, 0, 0, 0.62);
-  --shadow-overlay: 0 1px 2px rgba(0, 0, 0, 0.6), 0 18px 48px -20px rgba(0, 0, 0, 0.8);
+  --hall-motion: #8fb0ff;
+  --hall-feedback: #7fd0a8;
+  --hall-layout: #e0b56b;
+  --hall-visual: #e79ad0;
+  --hall-type: #7cc9d8;
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
+  --shadow-4: 0 2px 4px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
+  --shadow-8: 0 4px 8px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
+  --shadow-16: 0 8px 16px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
+  --shadow-28: 0 14px 28px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.2);
+  --shadow-64: 0 32px 64px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.2);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 2px rgba(0, 0, 0, 0.3);
+  /* 暗色里阴影几乎读不出来，靠这层顶缘高光撑住「抬起的面」 */
+  --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-overlay: var(--shadow-64);
 }
 
 @theme inline {
@@ -113,7 +166,7 @@
   --text-micro--line-height: 1.4;
   --text-micro--letter-spacing: 0.08em;
 
-  --radius-plate: 6px;
+  --radius-plate: var(--radius-card);
 }
 
 /* ── 基础排版 ─────────────────────────────────────────────── */
@@ -198,9 +251,45 @@
     field-sizing: content;
   }
 
+  /* 文本域已经按内容长高（field-sizing），拖拽把手就用不上了：
+     系统画的那块斜纹角标和站内圆角对不上，直接去掉。 */
+  @supports (field-sizing: content) {
+    textarea {
+      resize: none;
+    }
+  }
+
+  /* 搜索框：系统自带的「×」清除按钮会和站内自绘的清除按钮同时出现，去掉系统那个。 */
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration,
+  input[type='search']::-webkit-search-results-button,
+  input[type='search']::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
   summary {
     cursor: pointer;
   }
+}
+
+/* 展厅色映射：元素上写 data-hall="<展厅 id>"，CSS 变量 --hall 就取到那一厅的颜色。
+   组件里只写 text-[var(--hall)]，不出现具体色值。 */
+[data-hall='motion'] {
+  --hall: var(--hall-motion);
+}
+[data-hall='feedback'] {
+  --hall: var(--hall-feedback);
+}
+[data-hall='layout'] {
+  --hall: var(--hall-layout);
+}
+[data-hall='visual'] {
+  --hall: var(--hall-visual);
+}
+[data-hall='type'] {
+  --hall: var(--hall-type);
 }
 
 /* ── 通用工具类 ────────────────────────────────────────────
@@ -225,7 +314,7 @@
   align-items: center;
   gap: 0.3rem;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 0.0625rem 0.3125rem;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
@@ -237,27 +326,43 @@
   background: transparent;
 }
 
-/* 纸片：静态卡片的唯一外壳。方角、1px 线、抬起面。
-   hover 只加一层极淡的 accent 线，不做位移与投影。 */
+/* 纸片：静态卡片的唯一外壳。圆角 8、极淡描边、抬起面 + shadow-4。
+   hover 只把线换成半朱红、阴影升一档，不位移——索引页一屏几十张，位移会变成噪音。 */
 .plate {
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: var(--radius-card);
   background: var(--raised);
+  box-shadow:
+    var(--edge-light),
+    var(--shadow-8);
   transition:
     border-color 160ms ease,
-    background-color 160ms ease;
+    background-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .plate-interactive:hover,
 .plate-interactive:focus-within {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow:
+    var(--edge-light),
+    var(--shadow-16);
 }
 
-/* 内嵌面：输入框、代码块、说明条。比纸片低一档。 */
+/* 主件（展台）：比普通纸片高一档、描边略深。 */
+.plate-key {
+  border-color: var(--line-strong);
+  box-shadow:
+    var(--edge-light),
+    var(--shadow-16);
+}
+
+/* 内嵌面：输入框、代码块、说明条。比纸片低一档，用内阴影表示「按进去」。 */
 .well {
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow-inset);
 }
 
 /* 分隔线：1px 细线 + 可选的重线。用于页面头、列表行、页脚。 */
@@ -289,6 +394,73 @@
 
 .text-link:hover {
   text-decoration-color: currentColor;
+}
+
+/* 自绘滑杆：轨道内凹、已滑部分朱红、拇指是抬起的圆片。
+   --range-pct 由控件按当前值算好传进来，用来画「已滑部分」。 */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  cursor: pointer;
+  background: transparent;
+  border-radius: 999px;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--range-pct, 50%),
+    var(--line) var(--range-pct, 50%)
+  );
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -0.3125rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  box-shadow: var(--shadow-4);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.range:hover::-webkit-slider-thumb {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-8);
+}
+
+.range::-moz-range-track {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.range::-moz-range-progress {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.range::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  box-shadow: var(--shadow-4);
+}
+
+.range:hover::-moz-range-thumb {
+  border-color: var(--accent);
 }
 
 /* 骨架占位：只在加载态使用。 */
@@ -358,7 +530,8 @@
 }
 
 /* ── 粘性头部 ────────────────────────────────────────────────
-   与纸面同色的 92% + 8px 模糊，内容从下面穿过去。
+   磨砂顶栏（Fluent 的 acrylic 一档）：纸面 82% + 20px 模糊 + 提饱和，内容从下面穿过去。
+   只给导航层用磨砂，内容层（卡片、展台）保持实心——Apple HIG 的分层规矩。
    顶部未滚动时刻意只有一条线，滚下去之后用 CSS 滚动驱动动画补上
    投影与更强的线——不支持时间线的浏览器就一直是一条静态的线。
    这条动画本身就是站内课程里的「滚动驱动动画」，一行 JS 都没有。 */
@@ -366,7 +539,8 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: color-mix(in srgb, var(--canvas) 92%, transparent);
+  background-color: color-mix(in srgb, var(--canvas) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
   border-bottom: 1px solid var(--line);
@@ -421,36 +595,8 @@
     scroll-behavior: auto !important;
   }
 }
-/* ── 索引档案：展台、横滑带与章节收口 ──────────────────────
-   这几件只在首页与详情页用，但都是"档案语言"的一部分：
-   点线竖轨、章末 × 收口、可横滑的展品带。 */
-
-/* 点线竖轨：宽屏时贴在主栏两侧，像档案页的装订线。
-   往下 12% 与最后 12% 渐隐，不做成一条硬线。 */
-.archive-rail {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: none;
-  width: 1px;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(to bottom, var(--line) 0 4px, transparent 4px 10px);
-  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
-}
-
-@media (min-width: 1280px) {
-  .archive-rail {
-    display: block;
-  }
-}
-
-.archive-rail-left {
-  left: 0;
-}
-
-.archive-rail-right {
-  right: 0;
-}
+/* ── 索引档案：横滑带与章节收口 ────────────────────────────
+   这几件只在首页用，是"档案语言"的一部分：章末 × 收口、可横滑的展品带。 */
 
 /* 章末收口：一条点线，两端各一个 ×。纯装饰，读屏跳过。 */
 .chapter-end {
@@ -489,6 +635,13 @@
 
 .rail::-webkit-scrollbar {
   display: none;
+}
+
+/* 站内滚动容器（代码块、导出预览、横向筛选条）：细滚动条 + 主题色拇指。
+   只给站内自己的容器加，展品舞台里的滚动容器保持浏览器默认。 */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 /* 数字条：统计数字用等宽数字，避免滚动时宽度跳动。 */

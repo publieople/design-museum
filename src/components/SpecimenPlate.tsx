@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
-import { DEMO_SHAPES } from '../data/taxonomy'
 import type { EntryMeta } from '../data/types'
 import { useLocale, useT } from '../i18n'
-import { aliasesFor, resolveMeta } from '../lib/localize'
+import { resolveMeta } from '../lib/localize'
 import { shouldAutoLoop, thumbnailIsStill, thumbHintKey } from '../lib/loop'
 import { usePrefs } from '../lib/prefs'
 import { Link } from '../lib/router'
@@ -25,8 +24,9 @@ interface SpecimenPlateProps {
 }
 
 /**
- * 索引卡片：一张图（活演示）+ 一段图注。
- * 方角、1px 线、无投影；hover 只把线换成半朱红，不位移——
+ * 索引卡片：一张纸 = 一张图（活演示）+ 一段图注。
+ * 缩略图出血到纸边，图注压在图下；编号是卡上唯一的大号元素，用展厅色；
+ * mono 只留给英文名。hover 只把线换成半朱红，不位移——
  * 索引页一屏几十张，位移会变成视觉噪音。
  */
 export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: SpecimenPlateProps) {
@@ -38,10 +38,7 @@ export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: Spec
 
   const resolved = useMemo(() => resolveMeta(entry, locale), [entry, locale])
   const values = useMemo(() => entry.defaults, [entry])
-  const aliases = useMemo(() => aliasesFor(resolved.aliases, locale), [resolved.aliases, locale])
   const stage = resolveStage(entry, stagePref)
-  const shape = DEMO_SHAPES.find((item) => item.id === entry.demo.shape)
-  const shapeLabel = shape ? (locale === 'en' ? shape.label.en : shape.label.zh) : entry.demo.shape
 
   const title = locale === 'en' ? resolved.nameEn : resolved.nameZh
   const subtitle = locale === 'en' ? resolved.nameZh : resolved.nameEn
@@ -67,20 +64,23 @@ export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: Spec
       </DemoStage>
     </ErrorBoundary>
   ) : (
-    <div aria-hidden="true" className="h-full w-full bg-surface" />
+    <div aria-hidden="true" className="aspect-[4/3] w-full bg-surface" />
   )
 
   if (variant === 'row') {
     return (
-      <li ref={ref} className="plate plate-interactive group relative flex items-stretch gap-4 p-3">
-        <div className="relative hidden h-24 w-32 shrink-0 overflow-hidden rounded-[3px] border border-line sm:block">
+      <li
+        ref={ref}
+        data-hall={entry.category}
+        className="plate plate-interactive group relative flex items-stretch gap-4 p-3"
+      >
+        <div className="relative hidden h-24 w-32 shrink-0 overflow-hidden rounded-[10px] border border-line sm:block">
           {stageNode}
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-          <div className="flex items-baseline gap-2">
-            <span className="stamp">{resolved.code}</span>
-            <span className="label-mono">{shapeLabel}</span>
-          </div>
+          <span className="font-display text-[1.375rem] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--hall)]">
+            {resolved.code}
+          </span>
           <h3 className="font-display text-h3 leading-tight">
             <Link to={`/entry/${resolved.slug}`} className="text-link text-ink no-underline">
               {title}
@@ -99,36 +99,31 @@ export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: Spec
   const featured = variant === 'featured'
 
   return (
-    <li ref={ref} className="group relative flex h-full flex-col gap-3">
-      {/* 图版与图注分开：演示装在独立的纸片上，文字落在纸外，
-          两截材质的接缝就没有了，悬停高亮也不会把整块卡片抬起来。 */}
-      {demo ? (
-        <div className="plate plate-interactive overflow-hidden">{stageNode}</div>
-      ) : null}
-      <div className="flex flex-1 flex-col gap-2 px-0.5">
-        <div className="flex items-center justify-between gap-3">
-          <span className="stamp">{resolved.code}</span>
-          <span className="label-mono truncate">{shapeLabel}</span>
-        </div>
-        <h3
-          className={`font-display leading-tight text-ink ${featured ? 'text-h2' : 'text-h3'}`}
-        >
-          <Link to={`/entry/${resolved.slug}`} className="no-underline">
-            {title}
-            <span className="absolute inset-0" aria-hidden="true" />
-          </Link>
-        </h3>
-        {subtitle !== title ? <p className="label-mono -mt-1 truncate">{subtitle}</p> : null}
-        <p className={`text-caption text-muted ${featured ? 'line-clamp-3' : 'line-clamp-2'}`}>
-          {resolved.oneLiner}
-        </p>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
-          <p className="truncate font-mono text-[11px] text-muted">
-            {aliases.slice(0, 2).join(' / ')}
+    <li ref={ref} data-hall={entry.category} className="group relative flex h-full flex-col">
+      <div className="plate plate-interactive flex h-full flex-col overflow-hidden">
+        {stageNode}
+        <div className="flex flex-1 flex-col gap-1.5 border-t border-line p-3.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="font-display text-[1.625rem] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--hall)]">
+              {resolved.code}
+            </span>
+            {subtitle !== title ? (
+              <span className="truncate font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                {subtitle}
+              </span>
+            ) : null}
+          </div>
+          <h3
+            className={`font-display leading-tight text-ink ${featured ? 'text-h2' : 'text-h3'}`}
+          >
+            <Link to={`/entry/${resolved.slug}`} className="no-underline">
+              {title}
+              <span className="absolute inset-0" aria-hidden="true" />
+            </Link>
+          </h3>
+          <p className={`text-caption text-muted ${featured ? 'line-clamp-3' : 'line-clamp-2'}`}>
+            {resolved.oneLiner}
           </p>
-          <span className="shrink-0 text-muted transition-colors group-hover:text-accent">
-            <IconArrowRight size={16} />
-          </span>
         </div>
       </div>
     </li>

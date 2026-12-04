@@ -38,8 +38,8 @@ export function FilterRow({ legend, options, selected, onToggle, className = '' 
               onClick={() => onToggle(option.value)}
               className={
                 active
-                  ? 'cursor-pointer rounded-[2px] border border-accent bg-accent-soft px-2 py-1 font-mono text-micro text-accent transition-colors'
-                  : 'cursor-pointer rounded-[2px] border border-line px-2 py-1 font-mono text-micro text-muted transition-colors hover:border-line-strong hover:text-ink'
+                  ? 'cursor-pointer rounded-full border border-accent bg-accent-soft px-2 py-1 font-mono text-micro text-accent transition-colors'
+                  : 'cursor-pointer rounded-full border border-line px-2 py-1 font-mono text-micro text-muted transition-colors hover:border-line-strong hover:text-ink'
               }
             >
               {option.label}
