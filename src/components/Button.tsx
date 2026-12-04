@@ -29,7 +29,7 @@ export interface ButtonClassOptions {
 // oxlint-disable-next-line react/only-export-components
 export function buttonClass({ variant = 'primary', size = 'md' }: ButtonClassOptions = {}): string {
   return [
-    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[3px] border',
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border',
     'font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50',
     VARIANTS[variant],
     SIZES[size],

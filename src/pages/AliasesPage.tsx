@@ -41,12 +41,12 @@ function HallJumpNav({
 }) {
   if (variant === 'strip') {
     return (
-      <nav aria-label={label} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden">
+      <nav aria-label={label} className="scroll-thin -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden">
         {links.map((link) =>
           link.disabled ? (
             <span
               key={link.id}
-              className="flex shrink-0 items-baseline gap-1.5 rounded-[2px] border border-line px-2.5 py-1.5 font-mono text-[11px] text-muted opacity-40"
+              className="flex shrink-0 items-baseline gap-1.5 rounded-full border border-line px-3 py-1.5 font-mono text-[11px] text-muted opacity-40"
             >
               <span>{link.name}</span>
             </span>
@@ -54,9 +54,10 @@ function HallJumpNav({
             <a
               key={link.id}
               href={link.href}
-              className="flex shrink-0 items-baseline gap-1.5 rounded-[2px] border border-line px-2.5 py-1.5 font-mono text-[11px] text-ink-2 no-underline transition-colors hover:border-line-strong hover:text-ink"
+              data-hall={link.id}
+              className="flex shrink-0 items-baseline gap-1.5 rounded-full border border-line px-3 py-1.5 font-mono text-[11px] text-ink-2 no-underline transition-colors hover:border-line-strong hover:text-ink"
             >
-              <span className="text-muted">{link.letter}</span>
+              <span className="text-[var(--hall)]">{link.letter}</span>
               <span>{link.name}</span>
               <span className="tabular-nums opacity-60">{link.count}</span>
             </a>
@@ -85,12 +86,13 @@ function HallJumpNav({
           <a
             key={link.id}
             href={link.href}
+            data-hall={link.id}
             className={
               'border-transparent text-ink-2 no-underline transition-colors hover:border-accent hover:text-accent ' + base
             }
           >
             <span className="flex items-baseline gap-2">
-              <span className="font-mono text-[11px] text-muted">{link.letter}</span>
+              <span className="font-mono text-[11px] text-[var(--hall)]">{link.letter}</span>
               <span>{link.name}</span>
             </span>
             <span className="font-mono text-[10px] tabular-nums text-muted">{link.count}</span>
@@ -200,7 +202,7 @@ export function AliasesPage() {
 
         <div className="flex min-w-0 flex-col gap-8">
           <div className="flex flex-col gap-3">
-            <div className="well flex items-center gap-2 rounded-[3px] px-3 py-1.5 transition-colors focus-within:border-ink focus-within:ring-2 focus-within:ring-accent/25">
+            <div className="well flex items-center gap-2 rounded-[10px] px-3 py-1.5 transition-colors focus-within:border-ink focus-within:ring-2 focus-within:ring-accent/25">
               <span className="text-muted">
                 <IconSearch size={18} />
               </span>
@@ -217,7 +219,7 @@ export function AliasesPage() {
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label={t('aliases.clear')}
-                  className="flex cursor-pointer items-center gap-1 rounded-[2px] p-1 text-muted transition-colors hover:text-accent"
+                  className="flex cursor-pointer items-center gap-1 rounded-full p-1 text-muted transition-colors hover:text-accent"
                 >
                   <IconClose size={14} />
                   <span className="font-mono text-[10px]">{t('aliases.clear')}</span>

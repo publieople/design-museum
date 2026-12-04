@@ -132,7 +132,7 @@ export function SearchBox({
           onFocus={() => setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
-          className="w-full rounded-[3px] border border-line-strong bg-raised py-3 pl-11 pr-16 text-body text-ink outline-none transition-colors placeholder:text-muted hover:border-ink focus:border-ink focus:ring-2 focus:ring-accent/25"
+          className="w-full rounded-[10px] border border-line-strong bg-raised py-3 pl-11 pr-16 text-body text-ink outline-none transition-colors placeholder:text-muted hover:border-ink focus:border-ink focus:ring-2 focus:ring-accent/25"
         />
         {value ? (
           <button
@@ -143,7 +143,7 @@ export function SearchBox({
               setActive(-1)
               inputRef.current?.focus()
             }}
-            className="absolute right-3 top-1/2 flex -translate-y-1/2 cursor-pointer items-center gap-1 rounded-[2px] p-1 text-muted transition-colors hover:text-accent"
+            className="absolute right-3 top-1/2 flex -translate-y-1/2 cursor-pointer items-center gap-1 rounded-full p-1 text-muted transition-colors hover:text-accent"
           >
             <IconClose size={14} />
             <span className="font-mono text-[10px]">ESC</span>
@@ -155,7 +155,7 @@ export function SearchBox({
             id={listId}
             role="listbox"
             aria-label={t('search.suggest')}
-            className="absolute inset-x-0 top-full z-30 mt-1 border border-line bg-raised shadow-[var(--shadow-overlay)]"
+            className="absolute inset-x-0 top-full z-30 mt-1 rounded-[12px] border border-line bg-raised shadow-[var(--shadow-overlay)]"
           >
             {hits.map((hit, index) => (
               <li key={hit.entry.slug} role="none">

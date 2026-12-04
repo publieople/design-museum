@@ -10,6 +10,7 @@ import type { Locale } from '../lib/prefs'
 import { buildCheatSheet } from '../lib/prompt'
 import { copyText } from '../lib/copy'
 import { Button } from '../components/Button'
+import { Checkbox } from '../components/Checkbox'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { useToast } from '../components/Toast'
@@ -122,20 +123,14 @@ export function CheatSheetPage() {
                     return (
                       <li key={entry.slug}>
                         <label className="row-link -mx-2 flex cursor-pointer items-center gap-2 px-2 py-1.5 text-caption">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggle(entry.slug)}
-                            className="size-3.5 cursor-pointer"
-                            style={{ accentColor: 'var(--accent)' }}
-                          />
+                          <Checkbox checked={checked} onChange={() => toggle(entry.slug)} />
                           <span className="font-mono text-[10px] text-accent">{entry.code}</span>
                           <span className="text-ink">{entry.nameZh}</span>
                           <span className="truncate font-mono text-[10px] text-muted">
                             {entry.nameEn}
                           </span>
                           {hasLiveDemo(entry.slug) ? (
-                            <span className="shrink-0 border border-accent/40 px-1 font-mono text-[9px] uppercase tracking-[0.08em] text-accent">
+                            <span className="shrink-0 rounded-full border border-accent/40 px-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-accent">
                               {t('sheet.liveBadge')}
                             </span>
                           ) : null}
@@ -164,7 +159,7 @@ export function CheatSheetPage() {
                   type="button"
                   aria-pressed={exportLocale === code}
                   onClick={() => setLang(code)}
-                  className={`cursor-pointer rounded-[2px] border px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                  className={`cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition-colors ${
                     exportLocale === code
                       ? 'border-accent bg-accent-soft text-accent'
                       : 'border-line text-muted hover:text-ink'
@@ -195,7 +190,7 @@ export function CheatSheetPage() {
               readOnly
               value={sheet}
               aria-label={t('sheet.preview')}
-              className="well h-[36rem] w-full resize-y bg-surface p-3 font-mono text-[11px] leading-relaxed text-ink-2"
+              className="well scroll-thin h-[36rem] w-full bg-surface p-3 font-mono text-[11px] leading-relaxed text-ink-2"
               onFocus={(event) => event.currentTarget.select()}
             />
           ) : (

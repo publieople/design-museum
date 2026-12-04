@@ -35,7 +35,7 @@ export function PromptPanel({ entry, values, stage }: PromptPanelProps) {
   ]
 
   return (
-    <section aria-label={t('prompt.title')} className="plate">
+    <section aria-label={t('prompt.title')} className="plate border-t-2 border-t-accent">
       <div className="flex items-baseline justify-between gap-3 px-4 pt-4">
         <h2 className="label-mono">{t('prompt.title')}</h2>
         <span className="font-mono text-[10px] text-muted">

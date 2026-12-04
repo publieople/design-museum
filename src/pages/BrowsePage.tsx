@@ -19,6 +19,7 @@ import { FilterDisclosure } from '../components/FilterDisclosure'
 import { FilterRow } from '../components/FilterRow'
 import { PageHeader } from '../components/PageHeader'
 import { SearchBox } from '../components/SearchBox'
+import { Select } from '../components/Select'
 import { SpecimenPlate } from '../components/SpecimenPlate'
 
 interface HallNavItem {
@@ -39,7 +40,7 @@ function railRowClass(active: boolean): string {
 
 function stripChipClass(active: boolean): string {
   return (
-    'flex shrink-0 cursor-pointer items-baseline gap-1.5 rounded-[2px] border px-2.5 py-1.5 font-mono text-[11px] transition-colors ' +
+    'flex shrink-0 cursor-pointer items-baseline gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] transition-colors ' +
     (active
       ? 'border-accent bg-accent-soft text-accent'
       : 'border-line text-muted hover:border-line-strong hover:text-ink')
@@ -78,9 +79,18 @@ function HallIndex({
               type="button"
               aria-current={selected ? 'page' : undefined}
               onClick={() => onSelect(row.id)}
+              data-hall={row.id || undefined}
               className={railRowClass(selected)}
             >
-              <span className={selected ? 'font-mono text-[11px] text-accent' : 'font-mono text-[11px] text-muted'}>
+              <span
+                className={
+                  selected
+                    ? 'font-mono text-[11px] text-accent'
+                    : row.id
+                      ? 'font-mono text-[11px] text-[var(--hall)]'
+                      : 'font-mono text-[11px] text-muted'
+                }
+              >
                 {row.letter}
               </span>
               <span className="truncate">{row.name}</span>
@@ -95,7 +105,7 @@ function HallIndex({
   }
 
   return (
-    <nav aria-label={hint} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden">
+    <nav aria-label={hint} className="scroll-thin -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden">
       {rows.map((row) => {
         const selected = active === row.id
         return (
@@ -104,9 +114,12 @@ function HallIndex({
             type="button"
             aria-current={selected ? 'page' : undefined}
             onClick={() => onSelect(row.id)}
+            data-hall={row.id || undefined}
             className={stripChipClass(selected)}
           >
-            {row.id ? <span className={selected ? 'text-accent' : 'text-muted'}>{row.letter}</span> : null}
+            {row.id ? (
+              <span className={selected ? 'text-accent' : 'text-[var(--hall)]'}>{row.letter}</span>
+            ) : null}
             <span>{row.name}</span>
             <span className="tabular-nums opacity-60">{row.count}</span>
           </button>
@@ -174,20 +187,20 @@ export function BrowsePage() {
         lede={t('browse.lede', { n: ENTRY_META.length })}
         meta={<span>{t('browse.count', { a: results.length, b: ENTRY_META.length })}</span>}
         actions={
-          <label className="flex items-center gap-2">
-            <span className="label-mono">{t('browse.sort')}</span>
-            <select
+          <div className="flex items-center gap-2">
+            <span id="browse-sort" className="label-mono">
+              {t('browse.sort')}
+            </span>
+            <Select
               value={sort}
-              onChange={(event) => setSort(event.target.value as BrowseSort)}
-              className="cursor-pointer rounded-[3px] border border-line-strong bg-raised px-2 py-1.5 font-mono text-[11px] text-ink outline-none transition-colors hover:border-ink focus:border-accent focus:ring-2 focus:ring-accent/25"
-            >
-              {BROWSE_SORTS.map((value) => (
-                <option key={value} value={value}>
-                  {value === 'code' ? t('browse.sortCode') : t('browse.sortName')}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={BROWSE_SORTS.map((value) => ({
+                value,
+                label: value === 'code' ? t('browse.sortCode') : t('browse.sortName'),
+              }))}
+              onChange={(value) => setSort(value as BrowseSort)}
+              labelId="browse-sort"
+            />
+          </div>
         }
       />
 
@@ -267,7 +280,7 @@ export function BrowsePage() {
 
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-2">
-              <h2 className="label-mono text-ink">{t('browse.results')}</h2>
+              <h2 className="font-display text-h3 text-ink">{t('browse.results')}</h2>
               {hasFilter ? (
                 <button
                   type="button"
@@ -296,7 +309,7 @@ export function BrowsePage() {
                 />
                 <section className="flex flex-col gap-4">
                   <h2 className="label-mono text-ink">{t('home.nowShowing')}</h2>
-                  <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+                  <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
                     {recommended.map((entry) => (
                       <SpecimenPlate key={entry.slug} entry={entry} variant="featured" />
                     ))}
@@ -304,7 +317,7 @@ export function BrowsePage() {
                 </section>
               </div>
             ) : (
-              <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
                 {results.map((entry) => (
                   <SpecimenPlate key={entry.slug} entry={entry} variant="grid" />
                 ))}

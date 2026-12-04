@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <div className="rounded border border-accent/40 bg-raised p-4 text-sm">
+        <div className="rounded-[12px] border border-accent/40 bg-raised p-4 text-sm">
           <p className="font-mono text-xs text-accent">
             {this.props.label ?? 'demo'} {this.props.message ?? ''}
           </p>

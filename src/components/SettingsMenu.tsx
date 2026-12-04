@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Switch } from './Switch'
 import { STAGES, stageHint, stageLabel } from '../data/taxonomy'
 import { useT, useLocale } from '../i18n'
 import { usePrefs, type ThemeMode } from '../lib/prefs'
@@ -27,7 +28,7 @@ function Chip({
       aria-pressed={active}
       title={title}
       onClick={onClick}
-      className={`cursor-pointer rounded-[2px] border px-2.5 py-1 text-xs transition-colors ${
+      className={`cursor-pointer rounded-full border px-3 py-1 text-xs transition-colors ${
         active
           ? 'border-accent bg-accent/10 text-accent'
           : 'border-line text-muted hover:border-ink/40 hover:text-ink'
@@ -51,6 +52,7 @@ export function SettingsMenu({
   const { theme, locale: currentLocale, stage, slow, loop, setPref, setPrefAnimated, resetPrefs } =
     usePrefs()
   const [open, setOpen] = useState(false)
+  const uid = useId()
   const rootRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -94,7 +96,7 @@ export function SettingsMenu({
             return !prev
           })
         }
-        className="flex cursor-pointer items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 text-sm text-muted transition-colors hover:border-ink hover:text-ink sm:px-2.5"
+        className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1 text-sm text-muted transition-colors hover:border-ink hover:text-ink sm:px-2.5"
       >
         <span aria-hidden="true" className="font-mono text-xs">
           ⌘
@@ -108,8 +110,8 @@ export function SettingsMenu({
         <div
           className={
             inDrawer
-              ? 'mt-2 w-full border border-line bg-raised p-4'
-              : 'absolute right-0 top-full z-40 mt-2 w-80 border border-line-strong bg-raised p-4 shadow-[var(--shadow-overlay)]'
+              ? 'mt-2 w-full rounded-[16px] border border-line bg-raised p-4'
+              : 'absolute right-0 top-full z-40 mt-2 w-80 rounded-[16px] border border-line-strong bg-raised p-4 shadow-[var(--shadow-overlay)]'
           }
         >
           <div className="flex flex-col gap-4">
@@ -164,32 +166,28 @@ export function SettingsMenu({
 
             <fieldset className="flex flex-col gap-2 border-0 p-0">
               <legend className="label-mono mb-1">{t('settings.motion')}</legend>
-              <label className="flex items-center justify-between gap-3 text-sm">
-                <span>
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span id={`${uid}-loop`}>
                   {t('settings.loop')}
                   <span className="block text-xs text-muted">{t('settings.loop.hint')}</span>
                 </span>
-                <input
-                  type="checkbox"
+                <Switch
                   checked={loop}
-                  onChange={(event) => setPref('loop', event.target.checked)}
-                  className="size-4 cursor-pointer"
-                  style={{ accentColor: 'var(--accent)' }}
+                  onChange={(next) => setPref('loop', next)}
+                  labelId={`${uid}-loop`}
                 />
-              </label>
-              <label className="flex items-center justify-between gap-3 text-sm">
-                <span>
+              </div>
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span id={`${uid}-slow`}>
                   {t('settings.slow')}
                   <span className="block text-xs text-muted">{t('settings.slow.hint')}</span>
                 </span>
-                <input
-                  type="checkbox"
+                <Switch
                   checked={slow}
-                  onChange={(event) => setPref('slow', event.target.checked)}
-                  className="size-4 cursor-pointer"
-                  style={{ accentColor: 'var(--accent)' }}
+                  onChange={(next) => setPref('slow', next)}
+                  labelId={`${uid}-slow`}
                 />
-              </label>
+              </div>
             </fieldset>
 
             <div className="flex items-center justify-between gap-3 border-t border-line pt-3">

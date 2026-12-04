@@ -29,7 +29,7 @@ export function FilterDisclosure({
   className = '',
 }: FilterDisclosureProps) {
   return (
-    <details className={`group rounded-[3px] border border-line bg-surface${className ? ` ${className}` : ''}`} open={openByDefault || undefined}>
+    <details className={`group rounded-[10px] border border-line bg-surface${className ? ` ${className}` : ''}`} open={openByDefault || undefined}>
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="label-mono text-ink">{label}</span>
         {activeLabel ? <span className="font-mono text-[11px] text-accent">{activeLabel}</span> : null}

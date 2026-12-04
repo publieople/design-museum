@@ -28,7 +28,7 @@ function Question({
 }) {
   return (
     <div className="grid gap-3 border-b border-line pb-6 last:border-0 last:pb-0 sm:grid-cols-[2.5rem_minmax(0,1fr)]">
-      <span className="stamp w-fit">{index}</span>
+      <span className="inline-flex size-7 shrink-0 items-center justify-center self-start rounded-full border border-accent/55 font-mono text-[11px] font-medium tabular-nums text-accent">{index}</span>
       <FilterRow legend={title} options={options} selected={selected} onToggle={onToggle} />
     </div>
   )

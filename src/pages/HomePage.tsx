@@ -45,7 +45,7 @@ function SectionHead({
   action?: ReactNode
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-ink pb-2">
+    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-line-strong pb-2">
       <h2 className="flex items-baseline gap-3 font-display text-h2 text-ink">
         <span aria-hidden="true" className="font-mono text-[11px] tracking-[0.08em] text-accent">
           {index}
@@ -80,7 +80,9 @@ export function HomePage() {
 
   return (
     <div className="flex flex-col gap-24 pb-6">
-      <section className="flex flex-col gap-12 pt-2">
+      {/* 首屏两栏：左边把话说清楚（标题 / 导语 / 搜索），右边是真演示 */}
+      <section className="grid gap-10 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-start lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
             <p className="label-mono text-accent">{t('home.kicker')}</p>
@@ -145,8 +147,10 @@ export function HomePage() {
           />
         ) : null}
 
-        {/* 首屏展台：真演示自己换展品，搜到东西时让位给结果 */}
-        {query ? null : <HeroStage />}
+        </div>
+
+        {/* 右栏展台：真演示自己换展品，搜到东西时让位给结果 */}
+        <div className="min-w-0">{query ? null : <HeroStage />}</div>
       </section>
 
       {query ? null : (
@@ -169,12 +173,12 @@ export function HomePage() {
               {CATEGORIES.map((category) => {
                 const count = ENTRY_META.filter((entry) => entry.category === category.id).length
                 return (
-                  <li key={category.id}>
+                  <li key={category.id} data-hall={category.id}>
                     <Link
                       to={'/browse?cat=' + category.id}
                       className="row-link group grid grid-cols-[1.5rem_minmax(0,1fr)_auto_1rem] items-baseline gap-x-4 gap-y-1 border-b border-line px-1 py-5 no-underline md:grid-cols-[1.5rem_minmax(0,13rem)_minmax(0,1fr)_auto_1rem]"
                     >
-                      <span className="font-mono text-[11px] text-accent">{category.letter}</span>
+                      <span className="font-mono text-[11px] text-[var(--hall)]">{category.letter}</span>
                       <span className="flex flex-col gap-0.5">
                         <span className="font-display text-h3 leading-tight text-ink">
                           {locale === 'en' ? category.nameEn : category.nameZh}
@@ -256,7 +260,7 @@ export function HomePage() {
             <p className="mt-6 max-w-[52ch] font-mono text-[11px] text-muted">{t('home.stepsNote')}</p>
           </section>
 
-          <section className="border-t-2 border-ink pt-4">
+          <section className="border-t border-line-strong pt-4">
             <p className="label-mono mb-3">{t('home.categoriesRef')}</p>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px]">
               {CATEGORIES.map((category) => (
