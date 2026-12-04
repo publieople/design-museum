@@ -8,9 +8,11 @@
 
 三条原则：
 
-1. **纸、墨、朱红三色**。没有渐变光斑、没有点阵背景、没有卡片投影。层次靠 1px 线、留白和字号，不靠装饰。
-2. **方角、细线、mono 小标签**。按钮、输入框、卡片最多 6px 圆角；编号、字段名、英文名、计数一律等宽字小号大写感排版。
-3. **朱红是唯一强调色**。只给当前项、编号、主按钮、少量强调；一整屏里出现面积越小越准。
+1. **纸、墨、朱红三色**。没有渐变光斑、没有点阵背景。层次靠 1px 线、留白、字号，再加只在「抬起 / 按下 / 浮层」三态出现的阴影。
+2. **圆角、细线、mono 小标签**。质感层照 Fluent 2：控件 10px、卡片 12px、面板 16px，按钮与标签是胶囊；编号、字段名、英文名、计数一律等宽字小号大写感排版。
+3. **朱红是唯一强调色**。只给当前项、编号、主按钮、少量强调；一整屏里出现面积越小越准。展厅色（`--hall-*`）只回答「这是哪一厅」，不参与交互色。
+
+不做完整 neumorphism：那种「凸起 / 凹陷」全靠阴影，对比度天然不达标，也让人分不清什么能点。
 
 ## 2. Token
 
@@ -29,9 +31,23 @@
 | `--accent` | `#c23b22` | 朱红：当前项、主按钮、编号 |
 | `--accent-ink` | `#fffdf9` | 朱红底上的文字 |
 | `--overlay` | `rgba(20,20,20,.42)` | 对话框/抽屉遮罩 |
-| `--shadow-overlay` | 见 css | **只**给浮层用 |
+| `--accent-soft` | 朱红 10% | 当前项 / 选中项的浅底 |
+| `--selection` | 朱红 20% | 文本选中底色 |
+| `--hall-motion` … `--hall-type` | 见 css | 五厅编号色（对 canvas / raised ≥5:1） |
+| `--radius-control` / `-card` / `-panel` | `10px` / `12px` / `16px` | 控件 / 卡片 / 面板 |
+| `--shadow-2/4/8/16/28/64` | 见 css | Fluent 六档两层阴影（主影勾边 + 环境影表距离） |
+| `--shadow-inset` | 见 css | 内凹：按下、凹槽 |
+| `--edge-light` | 顶缘 1px 高光 | 抬起的纸片顶边 |
+| `--shadow-overlay` | `= --shadow-64` | **只**给浮层用 |
 
 暗色对应值在 `@media (prefers-color-scheme: dark)` 与 `[data-theme='dark']` 里各写一份，改 token 时两处都要改。
+
+质感层的规矩（照 Fluent 2，Apple HIG 的材质分层做补充）：
+
+- **阴影只在三态出现**：抬起（hover / focus）、按下（active，换成 `--shadow-inset`）、浮层（对话框、抽屉、弹出列表）。静态内容不加阴影。
+- **磨砂只给导航层**：顶栏、对话框、抽屉、浮岛。卡片与展台保持实心——展品舞台的边界必须清楚。
+- **圆角**：Fluent 默认 4px，这里控件用 10px（不锐利）；按钮 / 标签 / 滑轨 / 开关是胶囊；小件不小于 4px。
+- **对比度守 WCAG 1.4.11**：控件边界与状态 ≥3:1；开关两态不只靠颜色（轨道 + 圆片位置都变）。
 
 Tailwind 里通过 `@theme inline` 映射成 `bg-canvas`、`text-ink-2`、`border-line-strong`、`text-accent` 等类名；**不要在组件里写死十六进制颜色**。
 
@@ -49,7 +65,7 @@ Tailwind 里通过 `@theme inline` 映射成 `bg-canvas`、`text-ink-2`、`borde
 
 - 标题字体：`font-display`（Space Grotesk + 中文回退）；正文系统无衬线；标签/编号/英文名 `font-mono`。
 - `.label-mono`：11px 等宽、大写感、字距 0.08em、`--muted`，用于字段名与小节标签。
-- `.stamp`：编号戳（V-01），accent 描边 + accent 字 + 方角。
+- `.stamp`：编号戳（V-01），accent 描边 + accent 字 + 4px 圆角。
 - 阅读型页面正文宽度控制在 `max-w-[68ch]` 左右；索引型页面用满外壳宽度。
 
 ## 4. 外壳与布局
@@ -57,7 +73,7 @@ Tailwind 里通过 `@theme inline` 映射成 `bg-canvas`、`text-ink-2`、`borde
 `Layout` 负责一切，页面不自己画 header/footer：
 
 - 外壳宽度 `max-w-[88rem]`，横向内边距 `px-5 sm:px-8`；页面内部自己决定是否收窄。
-- 报头 56px 高、粘性、`backdrop-blur`、底部 1px 线；桌面 5 个索引入口（词条库/反查/俗称总表/感觉导航/速查表），当前项朱红 + 2px 底线。
+- 报头 56px 高、粘性、磨砂（canvas 82% + `backdrop-filter: blur(20px) saturate(1.4)`）、底部 1px 线；桌面 5 个索引入口（词条库/反查/俗称总表/感觉导航/速查表），当前项朱红 + 1px `line-strong` 底线。
 - 搜索：桌面按钮（⌘K/Ctrl+K 打开 `SearchDialog`），页面内搜索用 `SearchBox`（`/` 聚焦）。两个入口共用 `suggestionsFor`。
 - 移动端导航收进右侧抽屉（`useModal` 提供 Esc、焦点陷阱、滚动锁）。
 - 页脚四栏：品牌 / 索引 / 工具 / 许可与源码。
@@ -68,7 +84,8 @@ Tailwind 里通过 `@theme inline` 映射成 `bg-canvas`、`text-ink-2`、`borde
 | 组件 | API | 用途 |
 | --- | --- | --- |
 | `PageHeader` | `{kicker?, title, lede?, meta?, actions?, className?}` | 所有页面顶部：眉题 + 标题 + 导语 + 计数/操作 |
-| `SpecimenPlate` | `{entry, variant?: 'grid' \| 'featured' \| 'row', showDemo?}` | 词条纸片：网格卡、首页 featured、索引行；内嵌缩小舞台 |
+| `SpecimenPlate` | `{entry, variant?: 'grid' \| 'featured' \| 'row', showDemo?}` | 词条纸片：网格卡、首页 featured、索引行；缩略图出血、图注压图下、大号展厅色编号 |
+| `HeroStage` | `{entry}` | 首页首屏展台：`plate plate-key`，下面接三格挑选条 |
 | `SearchBox` | `{value, onChange, autoFocus?, placeholder?, className?}` | 页面内搜索（首页、词条库） |
 | `SearchDialog` | `{open, onClose}` | 全站搜索浮层 |
 | `MetaLine` | `{items: {label?, value}[], className?}` | 一行字段：展厅、形态、循环、标签 |
@@ -79,14 +96,22 @@ Tailwind 里通过 `@theme inline` 映射成 `bg-canvas`、`text-ink-2`、`borde
 | `EmptyState` / `Skeleton` | `{title, body?, action?}` / `{className?}` | 空态与占位 |
 | `DemoStage` | `{stage, shape, loopable, hint, flush?, ...}` | 展品舞台；`flush` 用于嵌进纸片去掉自身边框 |
 | `PromptPanel` | 见文件 | 详情页输出舱：中英提示词、参数、分享链接 |
-| `ControlPanel` | 见文件 | 参数控件（range/select/toggle） |
-| `SettingsMenu` / `Toast` | 见文件 | 主题/语言/展品舞台设置；左下角方角提示条 |
+| `ControlPanel` | 见文件 | 参数控件：range 用 `.range`，select 用 `Select`，toggle 用 `Switch` |
+| `Select` | `{value, options, onChange, label? \| labelId?, size?, className?}` | 自绘下拉（`role="combobox"` + `role="listbox"`），不用原生 `<select>` |
+| `Switch` | `{checked, onChange, label? \| labelId?, className?}` | 自绘开关（`role="switch"`） |
+| `Checkbox` | `{checked, onChange, className?}` | 自绘勾选框（透明原生 input 盖在方块上，键盘与读屏行为不变） |
+| `SettingsMenu` / `Toast` | 见文件 | 主题/语言/展品舞台设置；左下角提示条（12px 圆角 + 浮层阴影） |
 
 工具类（global.css）：
 
-- `.plate` / `.plate-interactive`：纸片容器 + hover 抬线（1px 变 ink、不位移不投影）。
-- `.well`：内嵌凹槽（输入框、代码块、预览）。
-- `.rule` / `.rule-strong`：细/粗分隔线。
+- `.plate` / `.plate-interactive`：纸片容器（`--radius-card`、描边、顶缘高光 + `--shadow-8`），hover 抬到 `--shadow-16`，不位移。
+- `.plate-key`：首屏展台（`line-strong` 描边 + `--shadow-16`）。
+- `.well`：内嵌凹槽（输入框、代码块、预览），带 `--shadow-inset`。
+- `.range`：自绘滑杆（轨道内凹、已滑部分朱红、拇指是抬起的圆片；`--range-pct` 由控件算好传进来）。
+- `.scroll-thin`：站内滚动容器用细滚动条 + 主题色拇指（根元素本身也设了细滚动条）。
+- `.site-header`：顶栏磨砂。
+- `.stamp`：编号戳。
+- `.rule` / `.rule-strong`：细 / 粗分隔线（`strong` 是 1px `line-strong`）。
 - `.row-link`：整行链接的 hover（`--surface` 底）。
 - `.text-link`：行内链接（accent 下划线）。
 - `.skeleton`：加载占位。
@@ -96,21 +121,34 @@ Tailwind 里通过 `@theme inline` 映射成 `bg-canvas`、`text-ink-2`、`borde
 1. **索引页**（词条库、俗称总表、感觉导航）：`PageHeader` → 索引栏/筛选 → `SpecimenPlate` 网格或行列表 → `EmptyState`。索引栏在 `lg` 吸顶，窄屏折成横向或折叠面板。
 2. **工作台**（词条详情、反查、速查表）：左/上展台（`DemoStage` + `ControlPanel` 或输入框），右/下输出舱（`PromptPanel`、结果列表、导出预览）；`lg` 两栏，展台 `sticky top-20`。详情页右栏顺序固定为输出舱 → 什么时候用 → 推荐取值 → 别搞混 → 踩坑 → 降级 → 关键词 → 参考 → **相似展品**（同厅 + 共享标签/场景/感觉/目的 + 易混邻居打分，取前 4）→ 相关展品。
 3. **叙事页**（首页、怎么用、404）：大标题 + 导语 + 一条主路径（搜索或操作），其余内容按 `Rule` 分节；正文 `max-w-[68ch]`。
-4. **首页**例外：以搜索为第一屏，其他区块（正在展出、五厅索引、工具入口、三步走）都是搜索的补充，不做轮播、不做大图。
+4. **首页**例外：首屏两栏（左文右展台，`lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]`），展台用 `HeroStage`；其他区块（正在展出、五厅索引、工具入口、三步走）都是首屏的补充，不做轮播、不做大图。
 5. **对照页**（`/compare/`）：`PageHeader` → 搜索框 + 展厅筛选（只筛当前展示的对照，不写 URL）→ 左右两张展签（编号、中文名、英文名、一句话、别名、打开词条）→「两边怎么区分」两块差异说明 → 全部对照（按展厅分组）。`?a=&b=` 是唯一可分享状态，「交换」只是把两个参数调个位置。
 6. **现场页**（`/live/<slug>/`）：不套站点头尾，页面即演示；只保留一条底部浮动导航（返回词条 / 演示名与编号 / 上一个下一个 / 索引 / Esc 提示）。页面内用 `<h1 class="sr-only">` 保住文档标题，视觉大标题用 `h2`/大字号文本。演示区可以整页铺满、可以依赖 `window` 滚动与真实指针；静态 HTML 只渲染封面（名字、一句话、为什么需要整页、返回链接）。
+
+## 6.5 控件：不用原生外观
+
+系统控件的弹层（`select` 的下拉、搜索框的清除按钮、文本域的拖拽把手）跟着平台走，圆角和站内语言对不上，所以全部自绘或去掉：
+
+- 下拉用 `Select`（按钮 + `role="listbox"` 弹层；↑↓ / Home / End 移动，Enter / 空格选中，Esc 收起，Tab 收起并离开；焦点留在触发器上，高亮项用 `aria-activedescendant`）。**不要用原生 `<select>`**。
+- 开关用 `Switch`；勾选框用 `Checkbox`（真正的 `<input type="checkbox">` 透明盖在方块上，焦点环画在方块上）。
+- 滑杆是原生 `<input type="range">` + `.range` 样式（原生没有弹层，能完全重画）。
+- 搜索框：系统自带的「×」清除按钮在 `global.css` 里统一去掉，站内有自己的清除按钮。
+- 文本域：`field-sizing: content` 按内容长高，支持时去掉拖拽把手；要滚动时加 `.scroll-thin`。
+- `FilterDisclosure` 继续用原生 `<details>`（预渲染就能展开 / 收起），只把外观样式化。
 
 ## 7. 动效与无障碍
 
 - 页面切换用 View Transitions（200/240ms）；不做逐卡错峰入场。`prefers-reduced-motion: reduce` 下关闭位移动画。
-- 交互态用颜色/边框变化，不用 transform 大位移；`.plate-interactive` 只变边框色。
+- 交互态用颜色 / 边框 / 阴影变化，不用 transform 大位移；`.plate-interactive` hover 只抬阴影（`--shadow-8` → `--shadow-16`）。
 - 焦点：`focus-visible` 2px accent 轮廓；弹层必须有 Esc、焦点陷阱与可读的 `aria-label`。
 - 展品 demo 会动的效果必须走 `usePrefersReducedMotion()`；demo 不写死颜色，用 `var(--stage-ink)` / `var(--stage-muted)` / `var(--stage-bg)`。
 - 现场页的动效同样要降级：`reduced-motion` 下不做位移/缩放/跟随，内容静态可读；触屏（`pointer: coarse`）下不假装有光标跟随。优先用 CSS 的 `animation-timeline: scroll()/view()`，JS 只做兜底，且监听要 cleanup。
 
 ## 8. 不要做的事
 
-- 不加圆角大卡、投影、渐变光斑、网点背景、装饰插画。
+- 不给静态内容加阴影（只在抬起 / 按下 / 浮层三态加）；不做完整 neumorphism；磨砂只给导航层，不给卡片和展台。
+- 不加渐变光斑、网点背景、装饰插画。
+- 不用原生控件外观（原生 `<select>`、搜索框的系统清除按钮、文本域拖拽把手）；新控件先看 `Select` / `Switch` / `Checkbox` / `.range`。
 - 不写死颜色/字号（用 token 与字阶）；不在组件里写死中文/英文文案（写进 `src/i18n/strings.ts`，zh/en 都非空）。
 - 不新增运行时依赖（字体/UI/路由/检索库都不行）。
 - 不在页面里手写 `#/…` 链接；用 `Link`、`hrefFor`、`entryPath`。
