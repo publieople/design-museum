@@ -6,6 +6,7 @@ import { reverseLookup, type ReverseReason, type ReverseResult } from '../lib/re
 import { Link } from '../lib/router'
 import { entryPath } from '../lib/routes'
 import { buttonClass } from '../components/Button'
+import { Clamp } from '../components/Clamp'
 import { EmptyState } from '../components/EmptyState'
 import { Tag } from '../components/Meta'
 import { PageHeader } from '../components/PageHeader'
@@ -167,9 +168,9 @@ export function ReversePage() {
                                 <h2 className="font-display text-h3 font-semibold text-ink">
                                   {meta.nameZh}
                                 </h2>
-                                <span className="truncate font-mono text-[11px] text-muted">
+                                <Clamp className="min-w-0 font-mono text-[11px] text-muted">
                                   {meta.nameEn}
-                                </span>
+                                </Clamp>
                                 <span className="stamp">{meta.code}</span>
                               </div>
                               <p className="text-caption text-muted">{meta.oneLiner}</p>

@@ -13,7 +13,9 @@ import {
   toggleTag,
 } from '../lib/browseFilter'
 import { BROWSE_SORTS, sortEntries, type BrowseSort } from '../lib/browseSort'
+import { useEdgeFade } from '../lib/edgeFade'
 import { buttonClass } from '../components/Button'
+import { Clamp } from '../components/Clamp'
 import { EmptyState } from '../components/EmptyState'
 import { FilterDisclosure } from '../components/FilterDisclosure'
 import { FilterRow } from '../components/FilterRow'
@@ -65,6 +67,7 @@ function HallIndex({
   onSelect: (value: string) => void
 }) {
   const rail = variant === 'rail'
+  const stripRef = useEdgeFade<HTMLElement>('x')
   const all: HallNavItem = { id: '', letter: '·', name: allLabel, count: total }
   const rows = [all, ...items]
 
@@ -93,7 +96,7 @@ function HallIndex({
               >
                 {row.letter}
               </span>
-              <span className="truncate">{row.name}</span>
+              <Clamp className="min-w-0">{row.name}</Clamp>
               <span className={selected ? 'font-mono text-[10px] tabular-nums text-accent' : 'font-mono text-[10px] tabular-nums text-muted'}>
                 {row.count}
               </span>
@@ -105,7 +108,11 @@ function HallIndex({
   }
 
   return (
-    <nav aria-label={hint} className="scroll-thin -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden">
+    <nav
+      ref={stripRef}
+      aria-label={hint}
+      className="scroll-thin edge-fade-x -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden"
+    >
       {rows.map((row) => {
         const selected = active === row.id
         return (

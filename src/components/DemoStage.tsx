@@ -104,7 +104,7 @@ export function DemoStage({
 
       {hint ? (
         <span
-          className="pointer-events-none absolute bottom-2 left-2 rounded-[4px] px-2 py-0.5 font-mono text-[10px] tracking-wide text-white/90 backdrop-blur-md"
+          className="pointer-events-none absolute bottom-2 left-2 rounded-full px-2 py-0.5 font-mono text-[10px] tracking-wide text-white/90 backdrop-blur-md"
           style={{ background: 'rgba(0,0,0,0.45)' }}
         >
           {t(hint)}

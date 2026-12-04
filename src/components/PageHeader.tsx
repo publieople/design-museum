@@ -13,7 +13,7 @@ interface PageHeaderProps {
 }
 
 /**
- * 索引页统一页头：上方 mono 栏目名，下方 2px 墨线压住内容。
+ * 索引页统一页头：上方 mono 栏目名，下方 1px line-strong 线压住内容。
  * 所有页面共用同一个基线，转页时标题位置不跳。
  */
 export function PageHeader({

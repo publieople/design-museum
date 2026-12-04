@@ -6,6 +6,7 @@ import { shouldAutoLoop } from '../lib/loop'
 import { usePrefersReducedMotion } from '../lib/motion'
 import { usePrefs } from '../lib/prefs'
 import { Link } from '../lib/router'
+import { Clamp } from './Clamp'
 import { DemoRunner } from './DemoRunner'
 import { DemoStage } from './DemoStage'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -100,12 +101,14 @@ export function HeroStage() {
           <span className="font-display text-[1.375rem] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--hall)]">
             {resolved.code}
           </span>
-          <Link
-            to={'/entry/' + entry.slug}
-            className="min-w-0 truncate font-display text-[15px] font-semibold text-ink no-underline hover:text-accent"
-          >
-            {title}
-          </Link>
+          <Clamp className="min-w-0">
+            <Link
+              to={'/entry/' + entry.slug}
+              className="font-display text-[15px] font-semibold text-ink no-underline hover:text-accent"
+            >
+              {title}
+            </Link>
+          </Clamp>
           <span className="ml-auto font-mono text-[10px] tabular-nums text-muted">
             {String(index + 1).padStart(2, '0')} / {String(STAGE_ENTRIES.length).padStart(2, '0')}
           </span>
@@ -141,13 +144,13 @@ export function HeroStage() {
                 >
                   {meta.code}
                 </span>
-                <span
-                  className={`truncate font-display text-[14px] font-semibold ${
+                <Clamp
+                  className={`font-display text-[14px] font-semibold ${
                     active ? 'text-ink' : 'text-ink-2'
                   }`}
                 >
                   {locale === 'en' ? meta.nameEn : meta.nameZh}
-                </span>
+                </Clamp>
               </button>
             </li>
           )

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { Clamp } from './Clamp'
 import { IconCheck, IconChevronDown } from './icons'
 
 export interface SelectOption {
@@ -113,7 +114,7 @@ export function Select({
           size === 'sm' ? 'px-3 py-1.5 text-[12px]' : 'px-4 py-2.5 text-[13px]'
         }`}
       >
-        <span className="truncate">{current?.label}</span>
+        <Clamp className="min-w-0">{current?.label}</Clamp>
         <IconChevronDown
           size={14}
           className={`shrink-0 text-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`}

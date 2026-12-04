@@ -15,6 +15,7 @@ import { Link, navigate, useRoute } from '../lib/router'
 import { comparePath, entryPath, liveDemoPath } from '../lib/routes'
 import { similarEntries } from '../lib/similar'
 import { buttonClass } from '../components/Button'
+import { Clamp } from '../components/Clamp'
 import { ControlPanel } from '../components/ControlPanel'
 import { DemoRunner } from '../components/DemoRunner'
 import { EmptyState } from '../components/EmptyState'
@@ -329,9 +330,9 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
                       <span className="font-display text-caption font-semibold text-ink">
                         {item.nameZh}
                       </span>
-                      <span className="ml-auto truncate font-mono text-[10px] text-muted">
+                      <Clamp className="ml-auto min-w-0 font-mono text-[10px] text-muted">
                         {item.nameEn}
-                      </span>
+                      </Clamp>
                     </Link>
                   </li>
                 ))}
@@ -352,9 +353,9 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
                       <span className="font-display text-caption font-semibold text-ink">
                         {item.nameZh}
                       </span>
-                      <span className="ml-auto truncate font-mono text-[10px] text-muted">
+                      <Clamp className="ml-auto min-w-0 font-mono text-[10px] text-muted">
                         {item.nameEn}
-                      </span>
+                      </Clamp>
                     </Link>
                   </li>
                 ))}

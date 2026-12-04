@@ -3,6 +3,7 @@ import { ENTRY_META } from '../data/meta'
 import { useT } from '../i18n'
 import { navigate } from '../lib/router'
 import { suggestionsFor } from '../lib/search'
+import { Clamp } from './Clamp'
 import { IconClose, IconSearch } from './icons'
 
 const MAX_SUGGESTIONS = 6
@@ -177,7 +178,7 @@ export function SearchBox({
                   <span className="font-display text-[15px] font-semibold text-ink">
                     {hit.entry.nameZh}
                   </span>
-                  <span className="truncate font-mono text-[11px] text-muted">{hit.entry.nameEn}</span>
+                  <Clamp className="min-w-0 font-mono text-[11px] text-muted">{hit.entry.nameEn}</Clamp>
                 </button>
               </li>
             ))}

@@ -8,6 +8,7 @@ import { Link } from '../lib/router'
 import { useReplayKey } from '../lib/replay'
 import { useInView } from '../lib/viewport'
 import { hasDemo } from '../demos/registry'
+import { Clamp } from './Clamp'
 import { DemoRunner } from './DemoRunner'
 import { DemoStage } from './DemoStage'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -28,6 +29,8 @@ interface SpecimenPlateProps {
  * 缩略图出血到纸边，图注压在图下；编号是卡上唯一的大号元素，用展厅色；
  * mono 只留给英文名。hover 只把线换成半朱红，不位移——
  * 索引页一屏几十张，位移会变成视觉噪音。
+ *
+ * 图注里放不下的文字一律交给 Clamp 渐隐收尾，不写 truncate / line-clamp。
  */
 export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: SpecimenPlateProps) {
   const t = useT()
@@ -87,7 +90,9 @@ export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: Spec
               <span className="absolute inset-0" aria-hidden="true" />
             </Link>
           </h3>
-          <p className="line-clamp-1 text-caption text-muted">{resolved.oneLiner}</p>
+          <Clamp as="p" className="text-caption text-muted">
+            {resolved.oneLiner}
+          </Clamp>
         </div>
         <div className="flex items-center pr-1 text-muted transition-colors group-hover:text-accent">
           <IconArrowRight size={18} />
@@ -108,9 +113,9 @@ export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: Spec
               {resolved.code}
             </span>
             {subtitle !== title ? (
-              <span className="truncate font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+              <Clamp className="min-w-0 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
                 {subtitle}
-              </span>
+              </Clamp>
             ) : null}
           </div>
           <h3
@@ -121,9 +126,9 @@ export function SpecimenPlate({ entry, variant = 'grid', showDemo = true }: Spec
               <span className="absolute inset-0" aria-hidden="true" />
             </Link>
           </h3>
-          <p className={`text-caption text-muted ${featured ? 'line-clamp-3' : 'line-clamp-2'}`}>
+          <Clamp as="p" axis="y" lines={featured ? 3 : 2} className="text-caption text-muted">
             {resolved.oneLiner}
-          </p>
+          </Clamp>
         </div>
       </div>
     </li>
