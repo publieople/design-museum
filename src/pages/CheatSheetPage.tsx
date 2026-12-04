@@ -11,6 +11,7 @@ import { buildCheatSheet } from '../lib/prompt'
 import { copyText } from '../lib/copy'
 import { Button } from '../components/Button'
 import { Checkbox } from '../components/Checkbox'
+import { Clamp } from '../components/Clamp'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { useToast } from '../components/Toast'
@@ -126,9 +127,9 @@ export function CheatSheetPage() {
                           <Checkbox checked={checked} onChange={() => toggle(entry.slug)} />
                           <span className="font-mono text-[10px] text-accent">{entry.code}</span>
                           <span className="text-ink">{entry.nameZh}</span>
-                          <span className="truncate font-mono text-[10px] text-muted">
+                          <Clamp className="min-w-0 font-mono text-[10px] text-muted">
                             {entry.nameEn}
-                          </span>
+                          </Clamp>
                           {hasLiveDemo(entry.slug) ? (
                             <span className="shrink-0 rounded-full border border-accent/40 px-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-accent">
                               {t('sheet.liveBadge')}

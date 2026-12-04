@@ -7,6 +7,7 @@ import { Link } from '../lib/router'
 import { searchEntries } from '../lib/search'
 import { Button } from '../components/Button'
 import { ChapterEnd } from '../components/ChapterEnd'
+import { Clamp } from '../components/Clamp'
 import { EmptyState } from '../components/EmptyState'
 import { HeroStage } from '../components/HeroStage'
 import { SearchBox } from '../components/SearchBox'
@@ -126,7 +127,9 @@ export function HomePage() {
                       <span className="font-mono text-[11px] text-muted">
                         {locale === 'en' ? resolved.nameZh : resolved.nameEn}
                       </span>
-                      <span className="line-clamp-2 text-caption text-muted">{resolved.oneLiner}</span>
+                      <Clamp axis="y" className="text-caption text-muted">
+                        {resolved.oneLiner}
+                      </Clamp>
                     </Link>
                   </li>
                 )

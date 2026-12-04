@@ -84,6 +84,7 @@ Tailwind 里通过 `@theme inline` 映射成 `bg-canvas`、`text-ink-2`、`borde
 | 组件 | API | 用途 |
 | --- | --- | --- |
 | `PageHeader` | `{kicker?, title, lede?, meta?, actions?, className?}` | 所有页面顶部：眉题 + 标题 + 导语 + 计数/操作 |
+| `Clamp` | `{axis: 'x' \| 'y', as?: 'span' \| 'p', lines?, className?, children}` | 文字放不下时渐隐收尾，替代 `truncate` / `line-clamp`；真被裁才加遮罩并补 `title` |
 | `SpecimenPlate` | `{entry, variant?: 'grid' \| 'featured' \| 'row', showDemo?}` | 词条纸片：网格卡、首页 featured、索引行；缩略图出血、图注压图下、大号展厅色编号 |
 | `HeroStage` | `{entry}` | 首页首屏展台：`plate plate-key`，下面接三格挑选条 |
 | `SearchBox` | `{value, onChange, autoFocus?, placeholder?, className?}` | 页面内搜索（首页、词条库） |
@@ -115,6 +116,9 @@ Tailwind 里通过 `@theme inline` 映射成 `bg-canvas`、`text-ink-2`、`borde
 - `.row-link`：整行链接的 hover（`--surface` 底）。
 - `.text-link`：行内链接（accent 下划线）。
 - `.skeleton`：加载占位。
+- `.clamp-x` / `.clamp-y`：文字溢出渐隐（配合 `useClamped`）。被裁时才有遮罩，宽度随溢出量走（`--clamp-over`，夹 1ch–4ch）；`y` 用 `max-height: lines × line-height` 截断（`--clamp-lines` / `--clamp-line`），遮罩只淡最后一行右端。
+- `.edge-fade-x` / `.edge-fade-y`：横滑 / 纵滚容器按 `data-edge-start` / `data-edge-end` 单侧或双侧渐隐（配合 `useEdgeFade`）；滚到头的那一侧不淡。
+- `.stage-thumb[data-clipped]`：缩略图内容仍超出时四缘渐隐（`DemoRunner` 量出后写属性）。
 
 ## 6. 页面原型
 
@@ -149,6 +153,7 @@ Tailwind 里通过 `@theme inline` 映射成 `bg-canvas`、`text-ink-2`、`borde
 - 不给静态内容加阴影（只在抬起 / 按下 / 浮层三态加）；不做完整 neumorphism；磨砂只给导航层，不给卡片和展台。
 - 不加渐变光斑、网点背景、装饰插画。
 - 不用原生控件外观（原生 `<select>`、搜索框的系统清除按钮、文本域拖拽把手）；新控件先看 `Select` / `Switch` / `Checkbox` / `.range`。
+- 不用 `truncate` / `line-clamp` 硬切文字：单行用 `<Clamp axis="x">`，多行用 `<Clamp axis="y" lines={n}>`，横滑 / 纵滚容器用 `.edge-fade-x` / `.edge-fade-y`。判定必须走 JS（`useClamped` / `useEdgeFade`）：CSS 遮罩没法知道文字是否真的放不下，无条件加会把放得下的末尾也洗掉半截；`line-clamp` 在 Chrome 里总会补省略号，渐隐时省略号会留在半行中间，所以多行改用 `max-height`。
 - 不写死颜色/字号（用 token 与字阶）；不在组件里写死中文/英文文案（写进 `src/i18n/strings.ts`，zh/en 都非空）。
 - 不新增运行时依赖（字体/UI/路由/检索库都不行）。
 - 不在页面里手写 `#/…` 链接；用 `Link`、`hrefFor`、`entryPath`。

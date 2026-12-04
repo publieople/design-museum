@@ -13,7 +13,9 @@ import { groupRowsByHall, hallSummaries, totalAliases } from '../lib/indexData'
 import { normalizeText } from '../lib/search'
 import { entryPath } from '../lib/routes'
 import { Link } from '../lib/router'
+import { useEdgeFade } from '../lib/edgeFade'
 import { buttonClass } from '../components/Button'
+import { Clamp } from '../components/Clamp'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { IconClose, IconSearch } from '../components/icons'
@@ -39,9 +41,15 @@ function HallJumpNav({
   label: string
   variant: 'rail' | 'strip'
 }) {
+  const stripRef = useEdgeFade<HTMLElement>('x')
+
   if (variant === 'strip') {
     return (
-      <nav aria-label={label} className="scroll-thin -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden">
+      <nav
+        ref={stripRef}
+        aria-label={label}
+        className="scroll-thin edge-fade-x -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden"
+      >
         {links.map((link) =>
           link.disabled ? (
             <span
@@ -122,17 +130,21 @@ function AliasRowLink({
       to={entryPath(entry.slug)}
       className="group flex items-baseline gap-2 border-l-2 border-transparent py-1.5 pl-2 pr-1 no-underline transition-colors hover:border-accent"
     >
-      <span
+      {/* 让位顺序：点线先缩到 0 → 英文副名只吃剩下的宽度（放不下就渐隐）→ 主名 → 别名。
+          以前主名是 min-w-0 truncate，1280 下三列里 12 处被压到 0 宽，整条看不见。 */}
+      <Clamp
         className={
-          'shrink-0 font-display text-[13px] font-semibold transition-colors ' +
+          'min-w-0 shrink font-display text-[13px] font-semibold transition-colors ' +
           (hit ? 'text-accent' : 'text-ink group-hover:text-accent')
         }
       >
         {row.alias}
-      </span>
-      <span aria-hidden="true" className="min-w-3 flex-1 self-center border-t border-dotted border-line" />
-      <span className="min-w-0 truncate text-caption text-ink-2">{primary}</span>
-      <span className="hidden shrink-0 font-mono text-[10px] text-muted md:inline">{secondary}</span>
+      </Clamp>
+      <span aria-hidden="true" className="min-w-0 flex-[0.2] self-center border-t border-dotted border-line" />
+      <Clamp className="min-w-0 shrink-[3] text-caption text-ink-2">{primary}</Clamp>
+      <Clamp className="hidden min-w-0 flex-1 font-mono text-[10px] text-muted md:inline">
+        {secondary}
+      </Clamp>
       <span
         className={
           'shrink-0 font-mono text-[10px] tabular-nums ' + (query ? 'text-accent' : 'text-muted')
@@ -260,7 +272,12 @@ export function AliasesPage() {
                         {t('aliases.groupCount', { n: group.rows.length })}
                       </span>
                     </div>
-                    <ul className="mt-2 grid list-none grid-cols-1 gap-x-6 gap-y-0.5 p-0 sm:grid-cols-2 xl:grid-cols-3">
+                    {/* 英文名比中文名长一倍多：三列时「别名 + 主名 + 编号」放不进一格，英文界面退回两列 */}
+                    <ul
+                      className={`mt-2 grid list-none grid-cols-1 gap-x-6 gap-y-0.5 p-0 sm:grid-cols-2 ${
+                        locale === 'en' ? 'xl:grid-cols-2' : 'xl:grid-cols-3'
+                      }`}
+                    >
                       {group.rows.map((row) => (
                         <li key={row.entry.slug + ':' + row.alias}>
                           <AliasRowLink row={row} locale={locale} query={compactQuery} />

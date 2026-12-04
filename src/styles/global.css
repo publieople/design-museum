@@ -326,7 +326,7 @@
   background: transparent;
 }
 
-/* 纸片：静态卡片的唯一外壳。圆角 8、极淡描边、抬起面 + shadow-4。
+/* 纸片：静态卡片的唯一外壳。圆角 12（--radius-card）、淡描边、抬起面 + 顶缘高光 + shadow-8。
    hover 只把线换成半朱红、阴影升一档，不位移——索引页一屏几十张，位移会变成噪音。 */
 .plate {
   border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
@@ -642,6 +642,147 @@
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
+}
+
+/* ── 收尾渐隐 ────────────────────────────────────────────────
+   放不下的文字不再用省略号硬切，而是往右渐隐。遮罩只在 data-clamped="true" 时加
+   （useClamped 量出来），放得下时一个字都不动——CSS 自己判断不了这件事。 */
+.clamp-x {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+/* 渐隐宽度 = 溢出量 × 3，夹在 1ch–4ch 之间（--clamp-over 由 useClamped 写） */
+.clamp-x[data-clamped='true'] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - clamp(1ch, calc(var(--clamp-over, 0px) * 3), var(--clamp-fade, 4ch))),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - clamp(1ch, calc(var(--clamp-over, 0px) * 3), var(--clamp-fade, 4ch))),
+    transparent
+  );
+}
+
+/* 多行：最多 --clamp-lines 行（行高由 useClamped 从计算样式量进 --clamp-line），超出部分裁掉。
+   不用 line-clamp——它不管 text-overflow 都会补一个省略号，渐隐时那个省略号会留在半行中间。
+   放不下时只淡最后一行右端，上面几行保持清晰：
+   三层遮罩 = 上面各行全显 ∪（最后一行 ∩ 右端渐隐）。 */
+.clamp-y {
+  overflow: hidden;
+  max-height: calc(var(--clamp-lines, 2) * var(--clamp-line, 1.5em));
+}
+
+.clamp-y[data-clamped='true'] {
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--clamp-line, 1.5em)),
+      transparent calc(100% - var(--clamp-line, 1.5em))
+    ),
+    linear-gradient(to right, #000 calc(100% - var(--clamp-fade, 6ch)), transparent),
+    linear-gradient(
+      to bottom,
+      transparent calc(100% - var(--clamp-line, 1.5em)),
+      #000 calc(100% - var(--clamp-line, 1.5em))
+    );
+  mask-image:
+    linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--clamp-line, 1.5em)),
+      transparent calc(100% - var(--clamp-line, 1.5em))
+    ),
+    linear-gradient(to right, #000 calc(100% - var(--clamp-fade, 6ch)), transparent),
+    linear-gradient(
+      to bottom,
+      transparent calc(100% - var(--clamp-line, 1.5em)),
+      #000 calc(100% - var(--clamp-line, 1.5em))
+    );
+  -webkit-mask-composite: source-over, source-in;
+  mask-composite: add, intersect;
+}
+
+/* 滚动容器边缘渐隐：只有那一侧还藏着内容时才淡（data-edge-* 由 useEdgeFade 写）。
+   滚到头时那一侧自动不淡，所以最后一张卡、第一个胶囊永远完整。 */
+.edge-fade-x[data-edge-end='true'] {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--edge-fade, 3rem));
+  mask-image: linear-gradient(to left, transparent, #000 var(--edge-fade, 3rem));
+}
+
+.edge-fade-y[data-edge-end='true'] {
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--edge-fade, 3rem));
+  mask-image: linear-gradient(to top, transparent, #000 var(--edge-fade, 3rem));
+}
+
+.edge-fade-x[data-edge-start='true'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--edge-fade, 3rem));
+  mask-image: linear-gradient(to right, transparent, #000 var(--edge-fade, 3rem));
+}
+
+.edge-fade-y[data-edge-start='true'] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--edge-fade, 3rem));
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--edge-fade, 3rem));
+}
+
+.edge-fade-x[data-edge-start='true'][data-edge-end='true'] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--edge-fade, 3rem),
+    #000 calc(100% - var(--edge-fade, 3rem)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--edge-fade, 3rem),
+    #000 calc(100% - var(--edge-fade, 3rem)),
+    transparent
+  );
+}
+
+.edge-fade-y[data-edge-start='true'][data-edge-end='true'] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--edge-fade, 3rem),
+    #000 calc(100% - var(--edge-fade, 3rem)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--edge-fade, 3rem),
+    #000 calc(100% - var(--edge-fade, 3rem)),
+    transparent
+  );
+}
+
+/* 缩略图里展品比舞台大（缩放已到下限）：四缘渐隐，而不是把字切一半。 */
+.stage-thumb[data-clipped='true'] {
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 1.25rem,
+      #000 calc(100% - 1.25rem),
+      transparent
+    ),
+    linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 1.25rem,
+      #000 calc(100% - 1.25rem),
+      transparent
+    ),
+    linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 /* 数字条：统计数字用等宽数字，避免滚动时宽度跳动。 */

@@ -5,6 +5,8 @@ import { useModal } from '../lib/useModal'
 import { resolveMeta } from '../lib/localize'
 import { navigate, useRoute } from '../lib/router'
 import { suggestionsFor } from '../lib/search'
+import { useEdgeFade } from '../lib/edgeFade'
+import { Clamp } from './Clamp'
 import { Kbd } from './Meta'
 import { IconArrowRight, IconClose, IconSearch } from './icons'
 
@@ -20,7 +22,7 @@ interface SearchDialogProps {
 
 /**
  * 全站搜索对话框：⌘K / Ctrl+K 或点头部搜索打开。
- * 视觉上是一张档案卡（方角、2px 墨线、无圆角），键盘上是一个 combobox。
+ * 视觉上是一张抬起的档案卡（16px 圆角、line-strong 描边、浮层阴影），键盘上是一个 combobox。
  * 这里不引对话框库——遮罩、焦点陷阱、滚动锁都在 useModal 里。
  */
 export function SearchDialog({ open, onClose }: SearchDialogProps) {
@@ -32,6 +34,8 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(-1)
   const listId = useId()
+  // 结果列表超出 60vh 时底部渐隐；滚到底自动不淡
+  const listRef = useEdgeFade<HTMLDivElement>('y')
 
   const hits = useMemo(() => suggestionsFor(ENTRY_META, query, MAX_HITS), [query])
 
@@ -132,7 +136,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto">
+        <div ref={listRef} className="edge-fade-y max-h-[60vh] overflow-y-auto">
           {query.trim().length === 0 ? (
             <div className="flex flex-col gap-4 px-4 py-4">
               <p className="label-mono">{t('search.examples')}</p>
@@ -181,9 +185,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                         <span className="block font-display text-[15px] font-semibold text-ink">
                           {locale === 'en' ? resolved.nameEn : resolved.nameZh}
                         </span>
-                        <span className="block truncate text-caption text-muted">
-                          {resolved.oneLiner}
-                        </span>
+                        <Clamp className="block text-caption text-muted">{resolved.oneLiner}</Clamp>
                       </span>
                       <span className="shrink-0 text-muted">
                         <IconArrowRight size={14} />

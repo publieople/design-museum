@@ -48,8 +48,9 @@ function FitReporter({ onMount }: { onMount: () => void }) {
   return null
 }
 
-// 下限定得低一些，高瘦的 demo（如缓动曲线对比）才缩得进舞台，不会被上下裁掉
-const MIN_SCALE = 0.7
+// 下限定得低一些，高瘦的 demo（如缓动曲线对比）才缩得进舞台，不会被上下裁掉。
+// 0.55 以下文字已经小到读不出，剩下的差距交给 .stage-thumb[data-clipped] 的四缘渐隐。
+const MIN_SCALE = 0.55
 const MAX_SCALE = 1.7
 
 export function DemoRunner({
@@ -92,6 +93,13 @@ export function DemoRunner({
     if (Math.abs(next - scaleRef.current) > 0.01) {
       scaleRef.current = next
       setScale(next)
+    }
+
+    // 缩到下限仍放不下：告诉舞台内容区（宿主的外层）把四缘渐隐，别把展品切一半。
+    // 这是命令式写 DOM：宿主外层不是本组件的 JSX，量尺寸的 effect 里顺手写最省事。
+    const clipped = String(raw < MIN_SCALE - 0.005)
+    if (host.parentElement && host.parentElement.dataset.clipped !== clipped) {
+      host.parentElement.dataset.clipped = clipped
     }
   }, [fit])
 

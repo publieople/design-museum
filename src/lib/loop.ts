@@ -40,10 +40,13 @@ export function thumbHintKey(entry: Pick<EntryMeta, 'loop' | 'demo'>): StageHint
  * 舞台内容区的高度：非固定舞台要更大的地方才演示得开（滚动、指针、整页对比）。
  * 卡片缩略图一律用 4:3，卡片高度才是恒定的。
  * fill 用于外部已经给了定高窗口的场合（首屏展台）：内容撑不满或撑破都不该改变窗口高度。
+ *
+ * stage-thumb：缩略图内容区的钩子。展品缩到下限仍比舞台大时，DemoRunner 会给它写
+ * data-clipped="true"，CSS 据此把四缘渐隐，而不是把字切一半。
  */
 export function stageContentClass(shape: DemoShape, compact: boolean, fill = false): string {
   if (fill) return 'flex h-full min-h-0 items-center justify-center overflow-hidden p-5'
-  if (compact) return 'flex aspect-[4/3] min-h-48 items-center justify-center overflow-hidden p-4'
+  if (compact) return 'stage-thumb flex aspect-[4/3] min-h-48 items-center justify-center overflow-hidden p-4'
   if (shape === 'stage') return 'flex min-h-64 items-center justify-center p-8'
   if (shape === 'sequence') return 'flex min-h-72 items-center justify-center p-6'
   return 'flex min-h-80 items-center justify-center p-6'

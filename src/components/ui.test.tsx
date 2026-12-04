@@ -1,6 +1,7 @@
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Button, buttonClass } from './Button'
+import { Clamp } from './Clamp'
 import { EmptyState, Skeleton } from './EmptyState'
 import { Kbd, MetaLine, Rule, Tag } from './Meta'
 import {
@@ -191,5 +192,28 @@ describe('EmptyState / Skeleton', () => {
     expect(html).toContain('h-20')
     expect(html).toContain('w-full')
     expect(html).toContain('aria-hidden="true"')
+  })
+})
+
+describe('Clamp', () => {
+  it('单行默认 span.clamp-x；服务端量不出溢出，不带 data-clamped 与 title', () => {
+    const html = renderToString(<Clamp>Sticky Header</Clamp>)
+    expect(html).toContain('<span')
+    expect(html).toContain('class="clamp-x"')
+    expect(html).toContain('Sticky Header')
+    expect(html).not.toContain('data-clamped')
+    expect(html).not.toContain('title=')
+  })
+
+  it('多行用 p.clamp-y，并把行数写进 --clamp-lines', () => {
+    const html = renderToString(
+      <Clamp axis="y" as="p" lines={3} className="text-caption">
+        很长的一句话
+      </Clamp>,
+    )
+    expect(html).toContain('<p')
+    expect(html).toContain('class="clamp-y text-caption"')
+    expect(html).toContain('--clamp-lines:3')
+    expect(html).not.toContain('data-clamped')
   })
 })

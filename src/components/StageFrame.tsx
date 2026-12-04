@@ -4,6 +4,7 @@ import type { DemoShape, StageId } from '../data/types'
 import { useLocale, useT } from '../i18n'
 import { usePrefs } from '../lib/prefs'
 import { Link } from '../lib/router'
+import { Clamp } from './Clamp'
 import { CopyButton } from './CopyButton'
 import { DemoStage } from './DemoStage'
 import { IconArrowUpRight, IconReplay } from './icons'
@@ -66,8 +67,8 @@ export function StageFrame({
     <div className="plate plate-key overflow-hidden">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line px-3 py-2">
         <span className="stamp">{code}</span>
-        <span className="min-w-0 truncate font-display text-[15px] font-semibold text-ink">{title}</span>
-        <span className="hidden min-w-0 truncate font-mono text-[10px] text-muted sm:inline">{titleEn}</span>
+        <Clamp className="min-w-0 font-display text-[15px] font-semibold text-ink">{title}</Clamp>
+        <Clamp className="hidden min-w-0 font-mono text-[10px] text-muted sm:inline">{titleEn}</Clamp>
         <CopyButton
           text={copyValue}
           label={copyLabel}
@@ -121,16 +122,16 @@ export function StageFrame({
           <button
             type="button"
             onClick={onReplay}
-            className="flex cursor-pointer items-center gap-1 rounded-[4px] px-2 py-1 font-mono text-[10px] tracking-wide text-ink-2 transition-colors hover:text-accent"
+            className="flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 font-mono text-[10px] tracking-wide text-ink-2 transition-colors hover:text-accent"
           >
             <IconReplay size={12} />
             {t('stage.replay')}
           </button>
         </div>
 
-        <span className="ml-auto truncate font-mono text-[10px] text-muted">
+        <Clamp className="ml-auto min-w-0 font-mono text-[10px] text-muted">
           {shapeLabel} · {loopLabel}
-        </span>
+        </Clamp>
 
         {liveHref ? (
           <Link
