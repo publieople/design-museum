@@ -15,7 +15,7 @@
 - **感觉导航**：不知道叫什么，就回答「用在哪 / 什么感觉 / 想达到什么」，从候选里挑。
 - **速查表**：勾选这次要用的几个效果，导出一整段需求清单；**会带上你在词条页调过的参数**，不是永远用默认值。
 - **反查**：手里只有一段 CSS 或别人的一句描述？粘进去，按 CSS 属性、关键词和描述相似度给出最可能的效果、匹配度与命中理由。
-- **俗称总表**：259 个俗称、口语说法和英文术语摊在一页，按展厅分组、可搜，点一下进词条。
+- **俗称总表**：279 个俗称、口语说法和英文术语摊在一页，按展厅分组、可搜，点一下进词条。
 - **搜得到**：中文名支持拼音与首字母（`maoboli`、`mbl` → 毛玻璃），还能容忍一两个拼写错误（`backdop filter` 也能找到）。
 
 ## 设置（右上角）
@@ -114,7 +114,7 @@ npm init -y && npm i pinyin-pro@3
 node /home/po/design-museum/scripts/gen-pinyin.mjs
 ```
 
-**俗称总表（`/aliases/`）** 把全站 259 个 `aliases` 摊平成一页：按展厅分组、可搜（复用同一套检索，所以拼音/错别字也能用），每条都链回词条；发现新叫法可以直接去 GitHub 提交。
+**俗称总表（`/aliases/`）** 把全站 279 个 `aliases` 摊平成一页：按展厅分组、可搜（复用同一套检索，所以拼音/错别字也能用），每条都链回词条；发现新叫法可以直接去 GitHub 提交。
 
 **并列对照（`/compare/`）** 把词条里写的「容易搞混」变成左右两张展签：从 44 条词条的 `confusions` 里解析出 **26 对**站内可对照的组合（毛玻璃 × 玻璃拟态、粘性头部 × 粘性堆叠、渐变文字 × 描边文字……），不再只有一边说话——每对两边都写了区别；`/compare/` 支持按名字、别名、编号搜索与按展厅筛选，`?a=<slug>&b=<slug>` 可分享，词条详情里的「并排对照」直接链过来。解析只认归一化后（折全角、大小写、标点）的精确名字或别名——对不上就宁可不给链接，比如「半透明」不是词条。
 
@@ -294,7 +294,7 @@ docs/REDESIGN-PLAN.md         # 这次重设计的分阶段方案与验收记录
 | [`/catalog/index.json`](https://publieople.github.io/design-museum/catalog/index.json) | 分片索引：44 条一句话目录 + 各分片地址 + 标签/别名索引入口 |
 | `/catalog/<展厅>.json`、`.md` | 单个展厅的分片（motion / feedback / layout / visual / type），正文同全量版 |
 | [`/catalog/tags.json`](https://publieople.github.io/design-museum/catalog/tags.json) | 标签 → 词条，用来「找同类效果」 |
-| [`/catalog/aliases.json`](https://publieople.github.io/design-museum/catalog/aliases.json) | 280 条俗称 → 词条，把口语接回正式名 |
+| [`/catalog/aliases.json`](https://publieople.github.io/design-museum/catalog/aliases.json) | 279 条俗称 → 词条，把口语接回正式名 |
 
 长散文刻意不进 JSON（否则会长到 160KB+）：JSON 负责「找到它并拿到需求句」，Markdown 负责「读细节」。分片是给上下文有限的 AI 用的：先读 `catalog/index.json` 找到目标，再只取那一个展厅或那一个标签的分片，不必把 130KB 全量塞进上下文。
 
@@ -396,7 +396,7 @@ gh api -X PATCH repos/publieople/design-museum \
 
 定位不变：**帮人把「我想要那种效果」翻译成一个准确的名字 + 一句 AI 能执行的需求**。零后端、零外部请求、不新增运行时依赖。
 
-当前状态（2026-11-25）：44 条词条（动效 / 交互 / 排版 / 视觉各 9，布局 8）、77 个预渲染页面、24 个现场页（`/live/<slug>/`）、26 对「别搞混」、280 条俗称、457 项测试、104 个 JS chunk；`pnpm check && pnpm build` 全绿，截图矩阵、像素回归、英文正文覆盖与 a11y 自检都挂在测试里。
+当前状态（2026-11-25）：44 条词条（动效 / 交互 / 排版 / 视觉各 9，布局 8）、77 个预渲染页面、24 个现场页（`/live/<slug>/`）、26 对「别搞混」、279 条俗称、457 项测试、104 个 JS chunk；`pnpm check && pnpm build` 全绿，截图矩阵、像素回归、英文正文覆盖与 a11y 自检都挂在测试里。
 
 ### 三条主线
 
@@ -438,7 +438,7 @@ gh api -X PATCH repos/publieople/design-museum \
 
 1. ~~反查：粘贴一段代码或别人的描述 → 说出它叫什么。~~ 已完成：`/reverse/`，CSS 属性 + 关键词 + 描述相似度打分，附命中理由。
 2. ~~拼音搜索（maoboli → 毛玻璃）与错别字容错。~~ 已完成：构建期读音表 + 有界编辑距离，原文命中优先。
-3. ~~俗称总表页：把全站 `aliases` 汇总成可搜、可贡献的一页。~~ 已完成：`/aliases/`，280 条、按展厅分组、可搜。
+3. ~~俗称总表页：把全站 `aliases` 汇总成可搜、可贡献的一页。~~ 已完成：`/aliases/`，279 条、按展厅分组、可搜。
 4. ~~「别搞混」做成双向对比页。~~ 已完成：`/compare/`，从 `confusions` 解析出 26 对，左右展签 + 各自写的区别 + 可分享的 `?a=&b=`。
 5. ~~视觉回归：基线图 + 自动像素比对。~~ 已完成：`pnpm screenshots:baseline` / `pnpm screenshots:diff`（默认阈值 0.2%，差异图与报告在 `.screenshots/diff/`）。
 6. ~~词条扩充：现在 30 条，每厅再加 2 条。~~ 已完成：44 条（动效 / 交互 / 排版 / 视觉各 9 条，布局 8 条），界面与 SEO 文案里的计数已改成动态数字（`{n}` 占位）。
