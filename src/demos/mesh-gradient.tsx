@@ -53,7 +53,7 @@ export default function MeshGradientDemo({ values, replayKey, locale = 'zh' }: D
         </div>
       </div>
       <p
-        className="mt-2 text-center font-mono text-[10px] opacity-60"
+        className="mt-2 text-center tabular-nums text-[12px] opacity-60"
         style={{ color: 'var(--stage-ink)' }}
       >
         {zh ? 'CSS 没有 mesh-gradient 属性，只能一层层叠' : 'CSS has no mesh-gradient property; you stack the layers'}

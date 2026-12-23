@@ -68,7 +68,7 @@ export default function StickyStackDemo({ values, replayKey, locale = 'zh' }: De
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">{title}</span>
-                <span className="font-mono text-[10px] opacity-55">
+                <span className="tabular-nums text-[12px] opacity-55">
                   ${index + 1}/{cards.length}
                 </span>
               </div>
@@ -79,7 +79,7 @@ export default function StickyStackDemo({ values, replayKey, locale = 'zh' }: De
         {/* 让最后一张也有地方吸附并停住；留白不足时后面的卡片永远压不上来 */}
         <div aria-hidden="true" style={{ height: layout.spacer }} />
       </div>
-      <p className="mt-2 text-center font-mono text-[10px] opacity-60">
+      <p className="mt-2 text-center tabular-nums text-[12px] opacity-60">
         {zh
           ? `↑↓ 在框里滚动，${cards.length} 张卡片一张张叠上来；框底那段留白是故意的，真实页面里那里是后续内容`
           : `↑↓ Scroll in the box and the ${cards.length} cards stack one by one. The blank stretch at the bottom is deliberate: in a real page that is the content below.`}

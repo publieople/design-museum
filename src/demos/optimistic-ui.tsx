@@ -89,7 +89,7 @@ export default function OptimisticUiDemo({ values, stage, replayKey, locale = 'z
         color: 'var(--stage-ink)',
       }}
     >
-      <p className="font-mono text-[10px] opacity-60">
+      <p className="tabular-nums text-[12px] opacity-60">
         {zh
           ? `乐观更新 ${optimistic ? '开' : '关'} · 延迟 ${latency}ms · 失败率 ${failureRate}%`
           : `Optimistic ${optimistic ? 'on' : 'off'} · latency ${latency}ms · failure rate ${failureRate}%`}
@@ -108,10 +108,10 @@ export default function OptimisticUiDemo({ values, stage, replayKey, locale = 'z
             >
               <span className="flex-1 text-[11px] leading-snug">{zh ? item.label : item.labelEn}</span>
               {state === 'pending' ? (
-                <span className="font-mono text-[9px] opacity-50">{zh ? '同步中' : 'Syncing'}</span>
+                <span className="tabular-nums text-[10px] opacity-50">{zh ? '同步中' : 'Syncing'}</span>
               ) : null}
               {state === 'error' ? (
-                <span className="font-mono text-[9px]" style={{ color: '#e0533f' }}>
+                <span className="tabular-nums text-[10px]" style={{ color: '#e0533f' }}>
                   {zh ? '失败，已撤销' : 'Failed, reverted'}
                 </span>
               ) : null}
@@ -134,7 +134,7 @@ export default function OptimisticUiDemo({ values, stage, replayKey, locale = 'z
           )
         })}
       </ul>
-      <p className="mt-2 text-center font-mono text-[9px] opacity-45">
+      <p className="mt-2 text-center tabular-nums text-[10px] opacity-45">
         {zh ? '点几次看看失败时怎么回滚' : 'Tap a few times to see the rollback'}
       </p>
     </div>

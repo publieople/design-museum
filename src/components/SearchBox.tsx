@@ -110,9 +110,9 @@ export function SearchBox({
       <div className="relative">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink"
         >
-          <IconSearch size={18} />
+          <IconSearch size={22} />
         </span>
         <input
           ref={inputRef}
@@ -133,7 +133,7 @@ export function SearchBox({
           onFocus={() => setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
-          className="w-full rounded-[10px] border border-line-strong bg-raised py-3 pl-11 pr-16 text-body text-ink outline-none transition-colors placeholder:text-muted hover:border-ink focus:border-ink focus:ring-2 focus:ring-accent/25"
+          className="h-14 w-full rounded-[var(--radius-control)] border-2 border-ink bg-raised pl-13 pr-14 text-[1.0625rem] text-ink outline-none transition-shadow placeholder:text-muted focus:shadow-[0_0_0_4px_var(--accent-soft)]"
         />
         {value ? (
           <button
@@ -144,10 +144,9 @@ export function SearchBox({
               setActive(-1)
               inputRef.current?.focus()
             }}
-            className="absolute right-3 top-1/2 flex -translate-y-1/2 cursor-pointer items-center gap-1 rounded-full p-1 text-muted transition-colors hover:text-accent"
+            className="absolute right-2 top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-ink transition-colors hover:bg-current/10"
           >
-            <IconClose size={14} />
-            <span className="font-mono text-[10px]">ESC</span>
+            <IconClose size={18} />
           </button>
         ) : null}
 
@@ -156,10 +155,10 @@ export function SearchBox({
             id={listId}
             role="listbox"
             aria-label={t('search.suggest')}
-            className="absolute inset-x-0 top-full z-30 mt-1 rounded-[12px] border border-line bg-raised shadow-[var(--shadow-overlay)]"
+            className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-[var(--radius-control)] bg-raised py-1 text-ink shadow-[var(--shadow-overlay)]"
           >
             {hits.map((hit, index) => (
-              <li key={hit.entry.slug} role="none">
+              <li key={hit.entry.slug} role="none" data-hall={hit.entry.category}>
                 <button
                   type="button"
                   id={`${listId}-${index}`}
@@ -170,15 +169,13 @@ export function SearchBox({
                     go(hit.entry.slug)
                   }}
                   onMouseEnter={() => setActive(index)}
-                  className={`flex w-full cursor-pointer items-baseline gap-3 px-3 py-2 text-left transition-colors ${
+                  className={`flex w-full cursor-pointer items-baseline gap-3 px-4 py-2 text-left transition-colors ${
                     index === active ? 'bg-surface' : ''
                   }`}
                 >
                   <span className="stamp">{hit.entry.code}</span>
-                  <span className="font-display text-[15px] font-semibold text-ink">
-                    {hit.entry.nameZh}
-                  </span>
-                  <Clamp className="min-w-0 font-mono text-[11px] text-muted">{hit.entry.nameEn}</Clamp>
+                  <span className="font-semibold">{hit.entry.nameZh}</span>
+                  <Clamp className="min-w-0 text-caption text-muted">{hit.entry.nameEn}</Clamp>
                 </button>
               </li>
             ))}
@@ -187,7 +184,7 @@ export function SearchBox({
       </div>
 
       {/* 常驻提示行：拼音提示在左，键盘操作在右。聚焦时不再插入新的一行，页面不会跳动。 */}
-      <p className="mt-2 flex min-h-5 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pl-1 font-mono text-[11px] text-muted">
+      <p className="mt-2 flex min-h-5 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[13px] text-current/80">
         <span>{t('search.pinyinHint')}</span>
         <span className="hidden shrink-0 sm:inline">{t('search.hint')}</span>
       </p>

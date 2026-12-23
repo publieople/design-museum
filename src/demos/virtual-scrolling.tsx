@@ -69,7 +69,7 @@ export default function VirtualScrollingDemo({ values, locale = 'zh' }: DemoProp
                 }}
               >
                 <span>{zh ? '第 ' + (row + 1) + ' 条' : 'Row ' + (row + 1)}</span>
-                <span className="font-mono text-[10px]" style={{ color: 'var(--stage-muted)' }}>
+                <span className="tabular-nums text-[12px]" style={{ color: 'var(--stage-muted)' }}>
                   {row + 1}
                 </span>
               </div>
@@ -79,7 +79,7 @@ export default function VirtualScrollingDemo({ values, locale = 'zh' }: DemoProp
       </div>
       <p className="mt-2 flex items-center justify-between text-[11px]" style={{ color: 'var(--stage-muted)' }}>
         <span>{pick(T.hint, locale)}</span>
-        <span className="font-mono">
+        <span className="tabular-nums">
           {pick(T.rendered, locale)} {window_.count} / {total} {pick(T.rows, locale)}
         </span>
       </p>

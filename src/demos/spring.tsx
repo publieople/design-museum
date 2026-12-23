@@ -103,7 +103,7 @@ export default function SpringDemo({ values, replayKey, locale = 'zh' }: DemoPro
 
   return (
     <div className="w-full max-w-xs">
-      <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">spring physics</p>
+      <p className="tabular-nums text-[12px] tracking-widest opacity-60">spring physics</p>
       <p className="mt-0.5 text-[11px] opacity-70">
         {pick(T.blurb, locale)}
       </p>
@@ -132,7 +132,7 @@ export default function SpringDemo({ values, replayKey, locale = 'zh' }: DemoPro
         />
       </div>
 
-      <div className="mt-2 flex items-center justify-between font-mono text-[10px] opacity-70">
+      <div className="mt-2 flex items-center justify-between tabular-nums text-[12px] opacity-70">
         <span>{pick(T.overshoot, locale)} {overshoot.toFixed(1)}%</span>
         <span>{status}</span>
       </div>
@@ -140,12 +140,12 @@ export default function SpringDemo({ values, replayKey, locale = 'zh' }: DemoPro
       <button
         type="button"
         onClick={() => setLocalRun((n) => n + 1)}
-        className="mt-3 cursor-pointer rounded border px-2 py-1 font-mono text-[10px] uppercase tracking-widest"
+        className="mt-3 cursor-pointer rounded border px-2 py-1 tabular-nums text-[12px] tracking-widest"
         style={{ borderColor: 'color-mix(in srgb, var(--stage-ink) 25%, transparent)' }}
       >
         {pick(T.replay, locale)}
       </button>
-      <p className="mt-2 font-mono text-[10px] opacity-60">
+      <p className="mt-2 tabular-nums text-[12px] opacity-60">
         stiffness {stiffness} · damping {damping} · mass {mass}
       </p>
     </div>

@@ -7,11 +7,7 @@ interface SwitchProps {
   className?: string
 }
 
-/**
- * 自绘开关：胶囊轨道 + 抬起的圆片。
- * 轨道两态的差别不只是颜色——「关」是内凹的次级面，「开」是实心朱红，
- * 圆片位置也跟着变，所以不靠颜色也能看出状态（WCAG 1.4.11）。
- */
+/** 自绘开关：滑块位置和填充都变，所以不靠颜色也看得出状态（WCAG 1.4.11） */
 export function Switch({ checked, onChange, label, labelId, className = '' }: SwitchProps) {
   return (
     <button
@@ -21,14 +17,14 @@ export function Switch({ checked, onChange, label, labelId, className = '' }: Sw
       aria-label={label}
       aria-labelledby={label ? undefined : labelId}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150 ${
-        checked ? 'border-accent bg-accent' : 'border-line-strong bg-surface'
+      className={`inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-[var(--radius-control)] border-2 p-0.5 transition-colors duration-150 ${
+        checked ? 'border-accent bg-accent' : 'border-line-strong bg-transparent'
       }${className ? ` ${className}` : ''}`}
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none size-4 rounded-full bg-raised shadow-[var(--shadow-4)] transition-transform duration-150 ${
-          checked ? 'translate-x-[1.15rem]' : 'translate-x-0.5'
+        className={`pointer-events-none h-full w-4 rounded-[2px] transition-transform duration-150 ${
+          checked ? 'translate-x-5 bg-accent-ink' : 'translate-x-0 bg-line-strong'
         }`}
       />
     </button>

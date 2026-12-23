@@ -53,12 +53,12 @@ export default function GradientBorderDemo({ values, replayKey, locale = 'zh' }:
       </div>
       <div className="mt-3 flex items-center gap-2">
         <span
-          className="rounded-full px-3 py-1 font-mono text-[10px]"
+          className="rounded-full px-3 py-1 tabular-nums text-[12px]"
           style={ringStyle(width, angle, hue, 999, animated)}
         >
           {zh ? '了解更多' : 'Learn more'}
         </span>
-        <span className="font-mono text-[10px] opacity-60">{zh ? '同一个渐变，小元素也能用' : 'The same gradient works on small elements too'}</span>
+        <span className="tabular-nums text-[12px] opacity-60">{zh ? '同一个渐变，小元素也能用' : 'The same gradient works on small elements too'}</span>
       </div>
     </div>
   )

@@ -60,13 +60,13 @@ export default function GrainNoiseDemo({ values, replayKey, locale = 'zh' }: Dem
           className="absolute inset-y-0 left-1/2 w-px"
           style={{ background: 'rgba(255,255,255,0.4)' }}
         />
-        <div className="absolute inset-x-0 bottom-0 flex justify-between p-3 font-mono text-[10px] text-white/85">
+        <div className="absolute inset-x-0 bottom-0 flex justify-between p-3 tabular-nums text-[12px] text-white/85">
           <span>{zh ? '有噪点' : 'With grain'}</span>
           <span>{zh ? '无噪点' : 'No grain'}</span>
         </div>
       </div>
       <p
-        className="mt-2 text-center font-mono text-[10px] opacity-60"
+        className="mt-2 text-center tabular-nums text-[12px] opacity-60"
         style={{ color: 'var(--stage-ink)' }}
       >
         {zh

@@ -306,48 +306,48 @@ export default function ViewTransitionsLive() {
               {pick(T.title, locale)}
             </h2>
             <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-            <p className="mt-2 flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="mt-2 flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)} ↓
             </p>
           </div>
 
           <div className="flex justify-center lg:justify-end">
-            <div className="w-full max-w-sm border border-line-strong bg-raised p-6">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-raised p-6">
+              <div className="flex items-center justify-between tabular-nums text-[13px] text-muted">
                 <span>{pick(T.statusTitle, locale)}</span>
                 <span className="stamp">M-07</span>
               </div>
               <dl className="mt-5 flex flex-col">
                 <div className="flex items-baseline justify-between border-b border-line py-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <dt className="tabular-nums text-[13px] text-muted">
                     {pick(T.labelApi, locale)}
                   </dt>
-                  <dd className={'font-mono text-[12px] ' + (supported ? 'text-accent' : 'text-ink')}>
+                  <dd className={'tabular-nums text-[13px] ' + (supported ? 'text-accent' : 'text-ink')}>
                     {supported ? pick(T.apiYes, locale) : pick(T.apiNo, locale)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between border-b border-line py-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <dt className="tabular-nums text-[13px] text-muted">
                     {pick(T.labelMotion, locale)}
                   </dt>
-                  <dd className="font-mono text-[12px] text-ink">
+                  <dd className="tabular-nums text-[13px] text-ink">
                     {reduced ? pick(T.motionOn, locale) : pick(T.motionOff, locale)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between border-b border-line py-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <dt className="tabular-nums text-[13px] text-muted">
                     {pick(T.labelView, locale)}
                   </dt>
-                  <dd className="font-mono text-[12px] text-ink">
+                  <dd className="tabular-nums text-[13px] text-ink">
                     {view === 'a' ? pick(T.currentA, locale) : pick(T.currentB, locale)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between py-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <dt className="tabular-nums text-[13px] text-muted">
                     {pick(T.labelNames, locale)}
                   </dt>
-                  <dd className="font-mono text-[12px] text-ink">{pick(T.namesValue, locale)}</dd>
+                  <dd className="tabular-nums text-[13px] text-ink">{pick(T.namesValue, locale)}</dd>
                 </div>
               </dl>
               <p className="mt-4 border-t border-line pt-3 text-caption text-muted">{statusText}</p>
@@ -367,7 +367,7 @@ export default function ViewTransitionsLive() {
                 aria-pressed={view === 'a'}
                 aria-disabled={busy}
                 className={
-                  'border px-3 py-1.5 font-mono text-[11px] transition-colors ' +
+                  'border px-3 py-1.5 tabular-nums text-[13px] transition-colors ' +
                   (view === 'a'
                     ? 'border-ink bg-ink text-canvas'
                     : 'border-line-strong bg-transparent text-ink-2 hover:border-ink hover:text-ink')
@@ -381,7 +381,7 @@ export default function ViewTransitionsLive() {
                 aria-pressed={view === 'b'}
                 aria-disabled={busy}
                 className={
-                  'border px-3 py-1.5 font-mono text-[11px] transition-colors ' +
+                  'border px-3 py-1.5 tabular-nums text-[13px] transition-colors ' +
                   (view === 'b'
                     ? 'border-ink bg-ink text-canvas'
                     : 'border-line-strong bg-transparent text-ink-2 hover:border-ink hover:text-ink')
@@ -392,7 +392,7 @@ export default function ViewTransitionsLive() {
             </div>
           </div>
 
-          <p className="mt-3 font-mono text-[11px] text-muted" aria-live="polite">
+          <p className="mt-3 tabular-nums text-[13px] text-muted" aria-live="polite">
             {statusText}
           </p>
 
@@ -427,9 +427,9 @@ export default function ViewTransitionsLive() {
                       (index > 0 ? 'border-t border-line' : '')
                     }
                   >
-                    <span className="font-mono text-[11px] text-muted">{row.code}</span>
+                    <span className="tabular-nums text-[13px] text-muted">{row.code}</span>
                     <span className="font-display text-h3 text-ink">{pick(row.name, locale)}</span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">
+                    <span className="tabular-nums text-[13px] text-accent">
                       {row.kind}
                     </span>
                   </div>
@@ -458,7 +458,7 @@ export default function ViewTransitionsLive() {
               </div>
               <div
                 style={{ viewTransitionName: SHARED_CARD }}
-                className="grid gap-8 border border-line bg-surface p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]"
+                className="grid gap-8 rounded-[var(--radius-card)] bg-surface p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]"
               >
                 <div className="flex flex-col gap-4">
                   <p className="font-display text-h3 text-ink">{pick(T.viewB.oneLiner, locale)}</p>
@@ -495,7 +495,7 @@ export default function ViewTransitionsLive() {
               <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
                 {'0' + (index + 1)}
               </span>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 {pick(T.chapters, locale).replace('{n}', '0' + (index + 1))}
               </p>
             </div>
@@ -505,11 +505,11 @@ export default function ViewTransitionsLive() {
               </h2>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">{(locale === 'en' ? section.figure.en : section.figure.zh).join('\n')}</pre>
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">{(locale === 'en' ? section.figure.en : section.figure.zh).join('\n')}</pre>
             {index === 3 ? (
               <div className="grid gap-3 sm:grid-cols-3 md:col-span-2 md:col-start-2">
                 {T.guards.map((guard) => (
-                  <div key={guard.code} className="flex flex-col gap-2 border border-line bg-surface p-4">
+                  <div key={guard.code} className="flex flex-col gap-2 rounded-[var(--radius-card)] bg-surface p-4">
                     <div className="flex items-center justify-between">
                       <span className="label-mono">{pick(guard.title, locale)}</span>
                       <span className="stamp">{guard.code}</span>
@@ -533,7 +533,7 @@ export default function ViewTransitionsLive() {
                   key={row.name.zh}
                   className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-4 border-b border-line py-3"
                 >
-                  <span className="font-mono text-[11px] text-ink">{pick(row.name, locale)}</span>
+                  <span className="tabular-nums text-[13px] text-ink">{pick(row.name, locale)}</span>
                   <span className="text-caption text-ink-2">{pick(row.does, locale)}</span>
                 </div>
               ))}
@@ -566,14 +566,14 @@ export default function ViewTransitionsLive() {
               {reduced ? 'reduced-motion' : supported ? 'view-transition' : 'no-api'}
             </span>
           </div>
-          <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {SNIPPET}
           </pre>
           <div className="flex flex-col gap-3">
             <p className="max-w-[70ch] text-caption text-ink-2">{pick(T.codeNote, locale)}</p>
             <Link
               to={entryPath('view-transitions')}
-              className="text-link self-start font-mono text-[11px] text-accent no-underline"
+              className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
             >
               {pick(T.back, locale)} →
             </Link>

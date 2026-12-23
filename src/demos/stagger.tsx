@@ -33,7 +33,7 @@ export default function StaggerDemo({ values, replayKey, locale = 'zh' }: DemoPr
                 }),
           }}
         >
-          <span className="font-mono text-[11px] opacity-50">0{index + 1}</span>
+          <span className="tabular-nums text-[12px] opacity-50">0{index + 1}</span>
           <span className="ml-2">{label}</span>
         </li>
       ))}

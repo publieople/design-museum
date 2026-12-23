@@ -292,7 +292,7 @@ function SpotCard({ active, background }: { active: boolean; background: string 
         <p className="label-mono text-accent">{pick(T.cardEyebrow, locale)}</p>
         <p className="mt-3 font-display text-h3 text-ink">{pick(T.cardTitle, locale)}</p>
         <p className="mt-2 max-w-[36ch] text-caption text-ink-2">{pick(T.cardBody, locale)}</p>
-        <p className="mt-8 font-mono text-[10px] text-muted">{pick(T.cardMeta, locale)}</p>
+        <p className="mt-8 tabular-nums text-[13px] text-muted">{pick(T.cardMeta, locale)}</p>
       </div>
     </div>
   )
@@ -361,7 +361,7 @@ export default function SpotlightGlowLive() {
               {pick(T.title, locale)}
             </h2>
             <p className="mt-5 max-w-[58ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-            <p className="mt-5 flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="mt-5 flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)}
             </p>
@@ -378,7 +378,7 @@ export default function SpotlightGlowLive() {
             {T.specRows.map((row) => (
               <div key={row.label.en} className="bg-canvas/95 px-4 py-3">
                 <dt className="label-mono">{pick(row.label, locale)}</dt>
-                <dd className="mt-1 font-mono text-[12px] text-ink">{row.value}</dd>
+                <dd className="mt-1 tabular-nums text-[13px] text-ink">{row.value}</dd>
               </div>
             ))}
           </dl>
@@ -399,7 +399,7 @@ export default function SpotlightGlowLive() {
               >
                 {'0' + (index + 1)}
               </span>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              <p className="mt-2 tabular-nums text-[13px] text-muted">
                 spotlight
               </p>
             </div>
@@ -413,7 +413,7 @@ export default function SpotlightGlowLive() {
               <p className="mt-3 text-body text-ink-2">{pick(section.body, locale)}</p>
               {index === 0 ? <SpotCard active={live} background={CARD_GLOW} /> : null}
             </div>
-            <pre className="well self-start overflow-x-auto p-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="well self-start overflow-x-auto p-3 font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </div>
@@ -427,7 +427,7 @@ export default function SpotlightGlowLive() {
             <p className="mt-3 text-body text-ink-2">{pick(T.themeBody, locale)}</p>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="relative min-h-[14rem] overflow-hidden border border-line-strong bg-surface p-5">
+            <div className="relative min-h-[14rem] overflow-hidden rounded-[var(--radius-card)] bg-surface p-5">
               <div
                 aria-hidden="true"
                 className="live-spot"
@@ -473,7 +473,7 @@ export default function SpotlightGlowLive() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {CSS_SNIPPET}
           </pre>
         </div>
@@ -486,10 +486,10 @@ export default function SpotlightGlowLive() {
             <span className="label-mono">pointermove</span>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {JS_SNIPPET}
             </pre>
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {CSS_SNIPPET}
             </pre>
           </div>
@@ -499,7 +499,7 @@ export default function SpotlightGlowLive() {
             </p>
             <Link
               to={entryPath('spotlight-glow')}
-              className="text-link self-start bg-canvas/95 px-5 py-4 font-mono text-[11px] text-accent no-underline"
+              className="text-link self-start bg-canvas/95 px-5 py-4 tabular-nums text-[13px] text-accent no-underline"
             >
               {pick(T.back, locale)} →
             </Link>

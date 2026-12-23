@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { IconSettings } from './icons'
 import { Switch } from './Switch'
 import { STAGES, stageHint, stageLabel } from '../data/taxonomy'
 import { useT, useLocale } from '../i18n'
@@ -28,10 +29,10 @@ function Chip({
       aria-pressed={active}
       title={title}
       onClick={onClick}
-      className={`cursor-pointer rounded-full border px-3 py-1 text-xs transition-colors ${
+      className={`cursor-pointer rounded-[var(--radius-control)] px-2.5 py-1 text-caption transition-colors ${
         active
-          ? 'border-accent bg-accent/10 text-accent'
-          : 'border-line text-muted hover:border-ink/40 hover:text-ink'
+          ? 'bg-ink text-canvas'
+          : 'bg-current/8 hover:bg-current/16'
       }`}
     >
       {children}
@@ -96,22 +97,18 @@ export function SettingsMenu({
             return !prev
           })
         }
-        className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1 text-sm text-muted transition-colors hover:border-ink hover:text-ink sm:px-2.5"
+        className="flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-control)] text-body transition-colors hover:bg-current/12"
       >
-        <span aria-hidden="true" className="font-mono text-xs">
-          ⌘
-        </span>
-        {/* 窄屏只留图标：粘性头部多占一行就得一直吃掉正文高度。
-            文字用 sr-only 留在无障碍树里，按钮的可读名称不受影响。 */}
-        <span className={inDrawer ? '' : 'sr-only sm:not-sr-only'}>{t('settings.open')}</span>
+        <IconSettings size={20} />
+        <span className={inDrawer ? '' : 'sr-only'}>{t('settings.open')}</span>
       </button>
 
       {open ? (
         <div
           className={
             inDrawer
-              ? 'mt-2 w-full rounded-[16px] border border-line bg-raised p-4'
-              : 'absolute right-0 top-full z-40 mt-2 w-80 rounded-[16px] border border-line-strong bg-raised p-4 shadow-[var(--shadow-overlay)]'
+              ? 'mt-3 w-full'
+              : 'absolute right-0 top-full z-40 mt-2 w-84 rounded-[var(--radius-panel)] bg-raised p-5 text-ink shadow-[var(--shadow-overlay)]'
           }
         >
           <div className="flex flex-col gap-4">
@@ -194,14 +191,17 @@ export function SettingsMenu({
               <button
                 type="button"
                 onClick={resetPrefs}
-                className="cursor-pointer font-mono text-[11px] text-muted underline decoration-dotted hover:text-accent"
+                className="text-link cursor-pointer text-caption"
               >
                 {t('settings.reset')}
               </button>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
-                className="cursor-pointer font-mono text-[11px] text-muted hover:text-ink"
+                onClick={() => {
+                  setOpen(false)
+                  onOpenChange?.(false)
+                }}
+                className="text-link cursor-pointer text-caption"
               >
                 {t('settings.close')}
               </button>

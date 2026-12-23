@@ -254,7 +254,7 @@ export default function MeshGradientLive() {
               {pick(T.title, locale)}
             </h2>
             <p className="mt-5 max-w-[58ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-            <p className="mt-5 flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="mt-5 flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)} ↓
             </p>
@@ -267,7 +267,7 @@ export default function MeshGradientLive() {
             {T.specRows.map((row) => (
               <div key={row.label.en} className="bg-canvas/95 px-4 py-3">
                 <dt className="label-mono">{pick(row.label, locale)}</dt>
-                <dd className="mt-1 font-mono text-[12px] text-ink">{row.value}</dd>
+                <dd className="mt-1 tabular-nums text-[13px] text-ink">{row.value}</dd>
               </div>
             ))}
           </dl>
@@ -288,7 +288,7 @@ export default function MeshGradientLive() {
               >
                 {'0' + (index + 1)}
               </span>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              <p className="mt-2 tabular-nums text-[13px] text-muted">
                 {pick(T.specRows[0].label, locale)}
               </p>
             </div>
@@ -301,7 +301,7 @@ export default function MeshGradientLive() {
               </h2>
               <p className="mt-3 text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="well self-start overflow-x-auto p-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="well self-start overflow-x-auto p-3 font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </div>
@@ -376,7 +376,7 @@ export default function MeshGradientLive() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {CSS_SNIPPET}
           </pre>
         </div>
@@ -389,14 +389,14 @@ export default function MeshGradientLive() {
             <span className="label-mono">5 + 1</span>
           </div>
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {CSS_SNIPPET}
             </pre>
             <div className="flex flex-col gap-3 bg-canvas/95 px-5 py-4">
               <p className="text-caption text-ink-2">{pick(T.codeNote, locale)}</p>
               <Link
                 to={entryPath('mesh-gradient')}
-                className="text-link self-start font-mono text-[11px] text-accent no-underline"
+                className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
               >
                 {pick(T.back, locale)} →
               </Link>

@@ -23,13 +23,13 @@ export default function TextBalanceDemo({ values, stage, replayKey, locale = 'zh
   return (
     <div key={replayKey} data-stage={stage} className="flex w-full max-w-xs flex-col gap-3">
       <div className="rounded-lg border p-3" style={{ borderColor: line }}>
-        <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">text-wrap: wrap</p>
+        <p className="tabular-nums text-[12px] tracking-widest opacity-60">text-wrap: wrap</p>
         <p className="mt-1 text-sm leading-snug" style={{ maxWidth: width + 'ch', textWrap: 'wrap' }}>
           {text}
         </p>
       </div>
       <div className="rounded-lg border p-3" style={{ borderColor: line }}>
-        <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">{'text-wrap: ' + mode}</p>
+        <p className="tabular-nums text-[12px] tracking-widest opacity-60">{'text-wrap: ' + mode}</p>
         <p className="mt-1 text-sm leading-snug" style={{ maxWidth: width + 'ch', textWrap: mode }}>
           {text}
         </p>

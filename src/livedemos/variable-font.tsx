@@ -176,7 +176,7 @@ export default function VariableFontLive() {
   const requested = Math.min(range.max, Math.max(range.min, wght))
   const effective = quantize(requested, steps, range.min, range.max)
   const snapped = nearestStatic(requested, STATIC_STOPS[family])
-  const fontFamily = family === 'display' ? 'var(--font-display)' : 'var(--font-mono)'
+  const fontFamily = family === 'display' ? 'var(--font-specimen)' : 'var(--font-mono)'
 
   const ruler = useMemo(() => {
     const marks = [300, 350, 400, 450, 500, 550, 600, 650, 700]
@@ -212,7 +212,7 @@ export default function VariableFontLive() {
           <p className="label-mono text-accent">{pick(T.eyebrow, locale)}</p>
           <h2
             className="max-w-[18ch] break-words font-display text-display leading-[1.03]"
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 300 }}
+            style={{ fontFamily: 'var(--font-specimen)', fontWeight: 300 }}
           >
             {pick(T.title, locale)}
             <span style={{ fontWeight: 700 }}>{pick(T.titleBold, locale)}</span>
@@ -348,7 +348,7 @@ export default function VariableFontLive() {
                 <div key={item.mark} className="flex flex-col gap-1">
                   <span
                     className="break-words leading-none"
-                    style={{ fontFamily: 'var(--font-display)', fontWeight: item.mark, fontSize: '1.75rem' }}
+                    style={{ fontFamily: 'var(--font-specimen)', fontWeight: item.mark, fontSize: '1.75rem' }}
                   >
                     Aa
                   </span>

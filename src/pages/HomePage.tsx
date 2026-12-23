@@ -1,289 +1,232 @@
-import { useMemo, useState, type ReactNode } from 'react'
-import { ENTRY_META } from '../data/meta'
-import { CATEGORIES, categoryBlurb } from '../data/taxonomy'
-import { useLocale, useT } from '../i18n'
+import { useMemo, useRef, useState } from 'react'
+import { ENTRY_META, featuredMeta } from '../data/meta'
+import { categoryOf } from '../data/taxonomy'
+import type { EntryMeta } from '../data/types'
+import { useLocale, useT, type StringKey } from '../i18n'
+import type { Locale } from '../lib/prefs'
+import { usePrefs } from '../lib/prefs'
 import { resolveMeta } from '../lib/localize'
+import { loopPolicy } from '../lib/loop'
+import { useReplayKey } from '../lib/replay'
 import { Link } from '../lib/router'
-import { searchEntries } from '../lib/search'
-import { Button } from '../components/Button'
-import { ChapterEnd } from '../components/ChapterEnd'
-import { Clamp } from '../components/Clamp'
-import { EmptyState } from '../components/EmptyState'
-import { HeroStage } from '../components/HeroStage'
+import { markExhibit } from '../lib/viewTransition'
+import { useInView } from '../lib/viewport'
+import { DemoRunner } from '../components/DemoRunner'
+import { DemoStage } from '../components/DemoStage'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { SearchBox } from '../components/SearchBox'
-import { SpecimenRail } from '../components/SpecimenRail'
-import { StatBand } from '../components/StatBand'
+import { hangsOnWall, resolveStage, wallStageFor } from '../components/stageStyles'
 import { IconArrowRight } from '../components/icons'
 
-/** 正在展出的三件：按展厅动线手挑（质感 → 动效 → 布局），不跟首屏排序走 */
-const FEATURED_SLUGS = ['frosted-glass', 'stagger', 'sticky-header']
+/** 平面图上每间厅挂哪一件：挑尺寸小、自己会动或一碰就有反应的 */
+const ROOM_SLUGS = ['stagger', 'frosted-glass', 'typewriter', 'marquee', 'dock-magnify']
 
-const FEATURED = FEATURED_SLUGS.flatMap((slug) => {
-  const entry = ENTRY_META.find((item) => item.slug === slug)
-  return entry ? [entry] : []
-})
+const ROOMS = ROOM_SLUGS.flatMap((slug) => ENTRY_META.find((entry) => entry.slug === slug) ?? [])
 
-/** 横滑带：手挑的三件打头，其余按编号补满一屏半，剩下的交给「浏览全部」 */
-const RAIL = [
-  ...FEATURED,
-  ...ENTRY_META.filter((entry) => !FEATURED_SLUGS.includes(entry.slug)),
-].slice(0, 12)
+/** 一次性动画每隔这么久重放一遍，不然平面图过几秒就静止了 */
+const ROOM_REPLAY_MS = 5200
 
-const TOOLS = [
-  { to: '/reverse', title: 'nav.reverse', desc: 'home.reverseDesc' },
-  { to: '/aliases', title: 'nav.aliases', desc: 'home.aliasDesc' },
-  { to: '/feel', title: 'nav.feel', desc: 'home.feelDesc' },
-  { to: '/cheatsheet', title: 'nav.cheatsheet', desc: 'home.sheetDesc' },
-] as const
+const ROUTES: { to: string; have: StringKey; sample: StringKey; tool: StringKey; code?: boolean }[] = [
+  { to: '/reverse', have: 'home.haveCss', sample: 'home.haveCssSample', tool: 'nav.reverse', code: true },
+  { to: '/feel', have: 'home.haveFeel', sample: 'home.haveFeelSample', tool: 'nav.feel' },
+  { to: '/compare', have: 'home.havePair', sample: 'home.havePairSample', tool: 'nav.compare' },
+  { to: '/cheatsheet', have: 'home.havePage', sample: 'home.havePageSample', tool: 'nav.cheatsheet' },
+]
 
-function SectionHead({
-  index,
-  title,
-  action,
-}: {
-  index: string
-  title: ReactNode
-  action?: ReactNode
-}) {
+const CJK = /[\u4e00-\u9fff]/
+
+/** 每件展品取一个最像人话的叫法：中文界面取第一个中文俗称，英文界面取第一个英文的 */
+function nicknameOf(entry: EntryMeta, locale: Locale): string {
+  const wantsCjk = locale !== 'en'
   return (
-    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-line-strong pb-2">
-      <h2 className="flex items-baseline gap-3 font-display text-h2 text-ink">
-        <span aria-hidden="true" className="font-mono text-[11px] tracking-[0.08em] text-accent">
-          {index}
-        </span>
-        {title}
-      </h2>
-      {action}
-    </div>
+    entry.aliases.find((alias) => CJK.test(alias) === wantsCjk) ??
+    (wantsCjk ? entry.nameZh : entry.nameEn)
   )
 }
 
-function MoreLink({ to, children }: { to: string; children: ReactNode }) {
+/** 平面图里的一间厅：厅名写在墙上，墙上挂一件活的展品，下面贴它的名字 */
+function Room({ entry }: { entry: EntryMeta }) {
+  const t = useT()
+  const locale = useLocale()
+  const { stage: stagePref } = usePrefs()
+  const { ref, inView } = useInView<HTMLElement>({ rootMargin: '120px' })
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const [replayKey, replay] = useReplayKey()
+
+  const hall = categoryOf(entry.category)
+  const resolved = resolveMeta(entry, locale)
+  const wall = hangsOnWall(entry, stagePref)
+  const stage = wall ? wallStageFor(entry) : resolveStage(entry, stagePref)
+  const count = ENTRY_META.filter((item) => item.category === entry.category).length
+
   return (
-    <Link
-      to={to}
-      className="group inline-flex items-center gap-1 font-mono text-[11px] text-muted no-underline transition-colors hover:text-accent"
+    <section
+      ref={ref}
+      data-hall={entry.category}
+      className="plan-room wall exhibit flex flex-col gap-4 p-5 sm:p-6"
     >
-      {children}
-      <IconArrowRight size={12} />
-    </Link>
+      <h2 className="text-h2">
+        <Link
+          to={`/browse?cat=${hall.id}`}
+          className="group flex items-baseline justify-between gap-4 no-underline"
+        >
+          <span className="decoration-2 underline-offset-[0.2em] group-hover:underline">
+            {locale === 'en' ? hall.nameEn : hall.nameZh}
+          </span>
+          <span className="whitespace-nowrap font-sans text-caption font-semibold tracking-normal">
+            {t('home.unit', { n: count })}
+          </span>
+        </Link>
+      </h2>
+
+      <div ref={stageRef} className="niche relative grid min-h-44 flex-1 overflow-hidden xl:min-h-0">
+        <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
+          <DemoStage
+            fill
+            wall={wall}
+            stage={stage}
+            shape={entry.demo.shape}
+            loopable={loopPolicy(entry) === 'replay'}
+            autoReplayMs={ROOM_REPLAY_MS}
+            onReplay={replay}
+            className="min-h-0 min-w-0"
+          >
+            {inView ? (
+              <DemoRunner
+                slug={entry.slug}
+                values={entry.defaults}
+                stage={stage}
+                replayKey={replayKey}
+                fit
+              />
+            ) : null}
+          </DemoStage>
+        </ErrorBoundary>
+        <span aria-hidden="true" className="stage-light" />
+      </div>
+
+      <Link
+        to={`/entry/${entry.slug}`}
+        onClick={() => markExhibit(stageRef.current)}
+        className="wall-label flex w-fit items-baseline gap-2.5 px-3 py-1.5 text-caption no-underline"
+      >
+        <span className="font-semibold">{locale === 'en' ? resolved.nameEn : resolved.nameZh}</span>
+        <span className="text-muted">{locale === 'en' ? resolved.nameZh : resolved.nameEn}</span>
+      </Link>
+    </section>
   )
 }
 
+/**
+ * 首页就是一张平面图：大厅里说清楚这是什么、给一个搜索框；
+ * 五间厅围着它，每间都有一件展品正在动。
+ */
 export function HomePage() {
   const t = useT()
   const locale = useLocale()
   const [query, setQuery] = useState('')
-  const hits = useMemo(
-    () => (query ? searchEntries(ENTRY_META, query).slice(0, 8) : []),
-    [query],
+  const nicknames = useMemo(
+    () => featuredMeta().map((entry) => ({ entry, text: nicknameOf(entry, locale) })),
+    [locale],
   )
 
   return (
-    <div className="flex flex-col gap-24 pb-6">
-      {/* 首屏两栏：左边把话说清楚（标题 / 导语 / 搜索），右边是真演示 */}
-      <section className="grid gap-10 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-start lg:gap-12">
-        <div className="flex min-w-0 flex-col gap-6">
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
-            <p className="label-mono text-accent">{t('home.kicker')}</p>
-            <p className="label-mono">{t('home.eyebrow', { n: ENTRY_META.length })}</p>
-          </div>
-          <h1 className="max-w-[22ch] font-display text-display text-ink">
-            {t('home.h1a')}
-            <br />
-            {t('home.h1b')}
+    <div className="page">
+      <div className="plan">
+        <div className="plan-lobby flex flex-col justify-between gap-10">
+          <h1 className="text-display">
+            <span className="block">{t('home.h1a')}</span>
+            <span className="block">{t('home.h1b')}</span>
           </h1>
-          <p className="max-w-[58ch] text-body text-ink-2">{t('home.lede')}</p>
-        </div>
-
-        <div className="max-w-3xl">
-          <SearchBox value={query} onChange={setQuery} />
-        </div>
-
-        {query && hits.length > 0 ? (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
-              <p className="label-mono text-accent">{t('home.hits', { n: hits.length })}</p>
-              <MoreLink to={'/browse?q=' + encodeURIComponent(query)}>
-                {t('search.browseAll', { n: ENTRY_META.length })}
-              </MoreLink>
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {hits.map(({ entry }) => {
-                const resolved = resolveMeta(entry, locale)
-                return (
-                  <li key={entry.slug}>
-                    <Link
-                      to={'/entry/' + entry.slug}
-                      className="plate plate-interactive flex h-full flex-col gap-1.5 p-4 no-underline"
-                    >
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className="font-display text-h3 text-ink">
-                          {locale === 'en' ? resolved.nameEn : resolved.nameZh}
-                        </span>
-                        <span className="stamp">{resolved.code}</span>
-                      </span>
-                      <span className="font-mono text-[11px] text-muted">
-                        {locale === 'en' ? resolved.nameZh : resolved.nameEn}
-                      </span>
-                      <Clamp axis="y" className="text-caption text-muted">
-                        {resolved.oneLiner}
-                      </Clamp>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
+          <div className="flex max-w-[40rem] flex-col gap-6">
+            <p className="text-[1.0625rem] text-ink-2">{t('home.lede')}</p>
+            <SearchBox value={query} onChange={setQuery} />
+            <Link
+              to="/browse"
+              className="text-link inline-flex items-center gap-2 self-start font-semibold"
+            >
+              {t('home.collection', { n: ENTRY_META.length })}
+              <IconArrowRight size={18} />
+            </Link>
           </div>
-        ) : null}
-
-        {query && hits.length === 0 ? (
-          <EmptyState
-            title={t('home.noHits')}
-            body={t('search.noResultsHint')}
-            action={
-              <Button variant="secondary" size="sm" onClick={() => setQuery('')}>
-                {t('common.clear')}
-              </Button>
-            }
-          />
-        ) : null}
-
         </div>
+        {ROOMS.map((entry) => (
+          <Room key={entry.slug} entry={entry} />
+        ))}
+      </div>
 
-        {/* 右栏展台：真演示自己换展品，搜到东西时让位给结果 */}
-        <div className="min-w-0">{query ? null : <HeroStage />}</div>
+      <section className="py-20 sm:py-28">
+        <h2 className="text-h1">{t('home.nickTitle')}</h2>
+        <p className="mt-3 text-ink-2">{t('home.nickBody')}</p>
+        <ul className="mt-10 flex flex-wrap gap-x-[0.9em] gap-y-1 text-[clamp(1.25rem,0.9rem+1.5vw,2.125rem)] font-semibold leading-[1.6]">
+          {nicknames.map(({ entry, text }) => (
+            <li key={entry.slug} data-hall={entry.category}>
+              <Link
+                to={`/entry/${entry.slug}`}
+                title={locale === 'en' ? entry.nameEn : entry.nameZh}
+                className="px-1 -mx-1 no-underline transition-colors hover:bg-wall hover:text-wall-ink focus-visible:bg-wall focus-visible:text-wall-ink"
+              >
+                {text}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link to="/aliases" className="text-link text-muted">
+              {t('home.nickAll')}
+            </Link>
+          </li>
+        </ul>
       </section>
 
-      {query ? null : (
-        <>
-          <section className="flex flex-col gap-2">
-            <SectionHead
-              index="01"
-              title={t('home.nowShowing')}
-              action={<MoreLink to="/browse">{t('home.browseAll', { n: ENTRY_META.length })}</MoreLink>}
-            />
-            <SpecimenRail entries={RAIL} total={ENTRY_META.length} />
-            <ChapterEnd />
-          </section>
+      <section className="grid gap-x-16 gap-y-8 pb-20 sm:pb-28 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        <h2 className="text-h2">{t('home.haveTitle')}</h2>
+        <ul className="flex flex-col">
+          {ROUTES.map((item) => (
+            <li key={item.to} className="border-t border-line last:border-b">
+              <Link
+                to={item.to}
+                className="row-link grid items-baseline gap-x-6 gap-y-1 py-5 no-underline sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:px-3"
+              >
+                <span className="text-caption text-muted">{t(item.have)}</span>
+                <span
+                  className={
+                    item.code
+                      ? 'break-words font-mono text-[0.9375rem]'
+                      : 'font-semibold text-[1.0625rem]'
+                  }
+                >
+                  {t(item.sample)}
+                </span>
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  {t(item.tool)}
+                  <IconArrowRight size={18} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-          <StatBand />
-
-          <section>
-            <SectionHead index="02" title={t('home.hallsTitle')} />
-            <ul className="flex flex-col border-t border-line">
-              {CATEGORIES.map((category) => {
-                const count = ENTRY_META.filter((entry) => entry.category === category.id).length
-                return (
-                  <li key={category.id} data-hall={category.id}>
-                    <Link
-                      to={'/browse?cat=' + category.id}
-                      className="row-link group grid grid-cols-[1.5rem_minmax(0,1fr)_auto_1rem] items-baseline gap-x-4 gap-y-1 border-b border-line px-1 py-5 no-underline md:grid-cols-[1.5rem_minmax(0,13rem)_minmax(0,1fr)_auto_1rem]"
-                    >
-                      <span className="font-mono text-[11px] text-[var(--hall)]">{category.letter}</span>
-                      <span className="flex flex-col gap-0.5">
-                        <span className="font-display text-h3 leading-tight text-ink">
-                          {locale === 'en' ? category.nameEn : category.nameZh}
-                        </span>
-                        <span className="font-mono text-[11px] text-muted">
-                          {locale === 'en' ? category.nameZh : category.nameEn}
-                        </span>
-                      </span>
-                      <span className="hidden max-w-[62ch] text-caption text-muted md:block">
-                        {categoryBlurb(category.id, locale)}
-                      </span>
-                      <span className="whitespace-nowrap font-mono text-[11px] text-muted">
-                        {t('home.unit', { n: count })}
-                      </span>
-                      <IconArrowRight
-                        size={14}
-                        className="text-muted transition-colors group-hover:text-accent"
-                      />
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-            <ChapterEnd />
-          </section>
-
-          <section>
-            <SectionHead
-              index="03"
-              title={t('home.toolsTitle')}
-              action={<span className="font-mono text-[11px] text-muted">{t('home.toolsNote')}</span>}
-            />
-            {/* 工具章换成一张两栏的索引纸：格线代替卡片，跟展览章的纸片拉开区别 */}
-            <ul className="grid border-t border-l border-line sm:grid-cols-2">
-              {TOOLS.map((tool, index) => (
-                <li key={tool.to} className="border-b border-r border-line">
-                  <Link to={tool.to} className="group flex h-full flex-col gap-3 p-6 no-underline">
-                    <span className="flex items-baseline justify-between font-mono text-[11px]">
-                      <span className="text-accent" aria-hidden="true">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <IconArrowRight
-                        size={14}
-                        className="text-muted transition-transform duration-150 group-hover:translate-x-[3px] group-hover:text-accent"
-                      />
-                    </span>
-                    <span className="font-display text-h3 leading-tight text-ink">
-                      {t(tool.title)}
-                    </span>
-                    <span className="max-w-[42ch] text-caption text-muted">{t(tool.desc)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <ChapterEnd />
-          </section>
-
-          <section>
-            <SectionHead
-              index="04"
-              title={t('home.howTitle')}
-              action={<MoreLink to="/about">{t('nav.about')}</MoreLink>}
-            />
-            <ol className="grid gap-8 border-t border-line pt-6 md:grid-cols-3">
-              {[
-                { title: t('home.step1Title'), body: t('home.step1Desc') },
-                { title: t('home.step2Title'), body: t('home.step2Desc') },
-                { title: t('home.step3Title'), body: t('home.step3Desc') },
-              ].map((step, index) => (
-                <li key={step.title} className="flex flex-col gap-2">
-                  <span className="font-mono text-[11px] tracking-[0.08em] text-accent">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="font-display text-h3 text-ink">{step.title}</h3>
-                  <p className="max-w-[36ch] text-caption text-muted">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-6 max-w-[52ch] font-mono text-[11px] text-muted">{t('home.stepsNote')}</p>
-          </section>
-
-          <section className="border-t border-line-strong pt-4">
-            <p className="label-mono mb-3">{t('home.categoriesRef')}</p>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px]">
-              {CATEGORIES.map((category) => (
-                <li key={category.id}>
-                  <Link
-                    to={'/browse?cat=' + category.id}
-                    className="text-muted no-underline transition-colors hover:text-accent"
-                  >
-                    <span className="text-ink">
-                      {locale === 'en' ? category.nameEn : category.nameZh}
-                    </span>
-                    <span className="mx-1 opacity-50">/</span>
-                    {locale === 'en' ? category.nameZh : category.nameEn}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
-      )}
+      <section className="bleed bg-ink py-20 text-canvas sm:py-28">
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
+          <h2 className="text-h2 lg:col-span-2">{t('home.sayTitle')}</h2>
+          <div className="flex flex-col gap-4">
+            <p className="text-caption">{t('home.sayBeforeNote')}</p>
+            <p className="text-[clamp(1.25rem,1rem+1vw,1.75rem)] leading-normal opacity-60">
+              {t('home.sayBefore')}
+            </p>
+          </div>
+          <div className="flex flex-col gap-4">
+            <p className="text-caption">{t('home.sayAfterNote')}</p>
+            <p className="text-[clamp(1.25rem,1rem+1vw,1.75rem)] font-semibold leading-normal">
+              {t('home.sayAfter')}
+            </p>
+            <Link to="/about" className="text-link mt-2 self-start text-caption">
+              {t('about.title')}
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

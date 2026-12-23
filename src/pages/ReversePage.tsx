@@ -6,7 +6,6 @@ import { reverseLookup, type ReverseReason, type ReverseResult } from '../lib/re
 import { Link } from '../lib/router'
 import { entryPath } from '../lib/routes'
 import { buttonClass } from '../components/Button'
-import { Clamp } from '../components/Clamp'
 import { EmptyState } from '../components/EmptyState'
 import { Tag } from '../components/Meta'
 import { PageHeader } from '../components/PageHeader'
@@ -32,7 +31,7 @@ function ReasonList({ reasons }: { reasons: ReverseReason[] }) {
     <ul className="flex flex-wrap gap-1.5">
       {reasons.map((reason) => (
         <li key={`${reason.kind}:${reason.value}`}>
-          <Tag>{t(REASON_KEY[reason.kind], { x: reason.value })}</Tag>
+          <Tag code={reason.kind === 'css'}>{t(REASON_KEY[reason.kind], { x: reason.value })}</Tag>
         </li>
       ))}
     </ul>
@@ -62,12 +61,12 @@ export function ReversePage() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="page pb-20">
       <PageHeader title={t('titles.reverse')} lede={t('reverse.lede')} />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         {/* 输入舱：左边贴代码或口语描述，右边立刻给排名 */}
-        <section className="plate flex flex-col gap-3 p-4 lg:sticky lg:top-20 lg:self-start">
+        <section className="flex flex-col gap-3 lg:sticky lg:top-20">
           <label htmlFor="reverse-input" className="label-mono">
             {t('reverse.inputLabel')}
           </label>
@@ -83,7 +82,7 @@ export function ReversePage() {
                 run(input)
               }
             }}
-            className="well scroll-thin min-h-[12rem] max-h-[24rem] w-full bg-surface p-3 font-mono text-[13px] leading-relaxed text-ink outline-none placeholder:text-muted focus:border-accent"
+            className="scroll-thin min-h-[13rem] max-h-[24rem] w-full rounded-[var(--radius-control)] border-2 border-ink bg-raised p-4 font-mono text-caption text-ink outline-none transition-shadow placeholder:text-muted focus:shadow-[0_0_0_4px_var(--accent-soft)]"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -136,12 +135,12 @@ export function ReversePage() {
           ) : (
             <>
               {result.properties.length > 0 ? (
-                <div className="flex flex-col gap-2 border-b border-line pb-4">
-                  <p className="label-mono">{t('reverse.detected', { n: result.properties.length })}</p>
+                <div className="flex flex-col gap-2">
+                  <p className="text-caption text-muted">{t('reverse.detected', { n: result.properties.length })}</p>
                   <ul className="flex flex-wrap gap-1.5">
                     {result.properties.map((property) => (
                       <li key={property}>
-                        <Tag>{property}</Tag>
+                        <Tag code>{property}</Tag>
                       </li>
                     ))}
                   </ul>
@@ -150,51 +149,36 @@ export function ReversePage() {
 
               {result.hits.length > 0 ? (
                 <>
-                  <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
-                    <p className="label-mono">{t('reverse.results', { n: result.hits.length })}</p>
-                    <p className="font-mono text-[10px] text-muted">{t('reverse.rank')}</p>
-                  </div>
-                  <ol className="flex flex-col gap-3">
-                    {result.hits.map((hit, index) => {
+                  <h2 className="text-h2">{t('reverse.results', { n: result.hits.length })}</h2>
+                  <ol className="flex flex-col gap-2">
+                    {result.hits.map((hit) => {
                       const meta = resolveMeta(hit.entry, locale)
                       return (
-                        <li key={hit.entry.slug} className="plate flex flex-col gap-3 p-4">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex min-w-0 flex-col gap-1">
-                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                                <span className="font-mono text-[11px] tabular-nums text-accent">
-                                  {String(index + 1).padStart(2, '0')}
-                                </span>
-                                <h2 className="font-display text-h3 font-semibold text-ink">
-                                  {meta.nameZh}
-                                </h2>
-                                <Clamp className="min-w-0 font-mono text-[11px] text-muted">
-                                  {meta.nameEn}
-                                </Clamp>
-                                <span className="stamp">{meta.code}</span>
-                              </div>
-                              <p className="text-caption text-muted">{meta.oneLiner}</p>
-                            </div>
-                            <p className="shrink-0 font-mono text-[11px] tabular-nums text-ink-2">
+                        <li
+                          key={hit.entry.slug}
+                          data-hall={hit.entry.category}
+                          className="plate relative grid sm:grid-cols-[7rem_minmax(0,1fr)]"
+                        >
+                          <div className="wall relative flex items-end p-3 sm:min-h-32">
+                            <p className="text-caption font-semibold tabular-nums">
                               {t('reverse.score', { n: hit.score })}
                             </p>
                           </div>
-
-                          <div className="h-1 w-full bg-line" aria-hidden="true">
-                            <span
-                              className="block h-full bg-accent"
-                              style={{ width: `${Math.max(2, Math.min(100, hit.score))}%` }}
-                            />
+                          <div className="flex flex-col gap-2 p-5">
+                            <h3 className="flex flex-wrap items-baseline gap-x-3">
+                              <Link
+                                to={entryPath(hit.entry.slug)}
+                                className="text-h2 no-underline after:absolute after:inset-0"
+                              >
+                                {locale === 'en' ? meta.nameEn : meta.nameZh}
+                              </Link>
+                              <span className="font-sans text-body font-medium text-muted">
+                                {locale === 'en' ? meta.nameZh : meta.nameEn}
+                              </span>
+                            </h3>
+                            <p className="text-caption text-ink-2">{meta.oneLiner}</p>
+                            <ReasonList reasons={hit.reasons} />
                           </div>
-
-                          <ReasonList reasons={hit.reasons} />
-
-                          <Link
-                            to={entryPath(hit.entry.slug)}
-                            className="text-link self-start font-mono text-[11px] text-accent no-underline"
-                          >
-                            {t('reverse.open')} →
-                          </Link>
                         </li>
                       )
                     })}

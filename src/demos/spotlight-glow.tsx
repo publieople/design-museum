@@ -82,7 +82,7 @@ export default function SpotlightGlowDemo({ values, replayKey, locale = 'zh' }: 
             {zh ? '把指针移到卡片上，光斑会跟过来；移出去它会回到中心。' : 'Move the pointer onto the card and the glow follows; move it away and the glow returns to the center.'}
           </p>
           <span
-            className="mt-3 inline-block rounded-full px-3 py-1 font-mono text-[10px] text-white"
+            className="mt-3 inline-block rounded-full px-3 py-1 tabular-nums text-[12px] text-white"
             style={{ background: 'rgba(255,255,255,0.14)' }}
           >
             spotlight glow
@@ -90,7 +90,7 @@ export default function SpotlightGlowDemo({ values, replayKey, locale = 'zh' }: 
         </div>
       </div>
       <p
-        className="mt-2 text-center font-mono text-[10px] opacity-60"
+        className="mt-2 text-center tabular-nums text-[12px] opacity-60"
         style={{ color: 'var(--stage-ink)' }}
       >
         {zh ? '关掉「跟随指针」看静态回退' : 'Turn off Follow pointer to see the static fallback'}

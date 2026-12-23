@@ -233,7 +233,7 @@ const INITIAL_RANGE: Range = {
 const INITIAL_RENDERED = INITIAL_RANGE.end - INITIAL_RANGE.start
 
 const BTN =
-  'border border-line px-2 py-1 font-mono text-[10px] text-ink-2 transition-colors hover:border-ink hover:text-ink'
+  'border border-line px-2 py-1 tabular-nums text-[13px] text-ink-2 transition-colors hover:border-ink hover:text-ink'
 const INITIAL_VISIBLE = Math.ceil(DEFAULT_VIEWPORT / ROW_HEIGHT)
 const WINDOW_ROWS_IN_CARD = INITIAL_RENDERED
 
@@ -333,7 +333,7 @@ export default function VirtualScrollingLive() {
       aria-setsize={totalRows}
       aria-posinset={index + 1}
       className={
-        'flex items-center gap-2 border-b border-line px-2 font-mono text-[10px] text-ink-2 sm:gap-3 sm:px-3 sm:text-[11px]' +
+        'flex items-center gap-2 border-b border-line px-2 tabular-nums text-[13px] text-ink-2 sm:gap-3 sm:px-3 sm:text-[13px]' +
         (virtual ? ' absolute inset-x-0' : '')
       }
       style={virtual ? { top: index * ROW_HEIGHT, height: ROW_HEIGHT } : { height: ROW_HEIGHT }}
@@ -364,7 +364,7 @@ export default function VirtualScrollingLive() {
               {pick(T.title, locale)}
             </h2>
             <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-            <p className="mt-2 flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="mt-2 flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)} ↓
             </p>
@@ -372,7 +372,7 @@ export default function VirtualScrollingLive() {
 
           <div className="flex justify-center lg:justify-end">
             <div className="w-full max-w-sm border border-line-strong bg-raised">
-              <div className="flex items-center justify-between px-4 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              <div className="flex items-center justify-between px-4 py-3 tabular-nums text-[13px] text-muted">
                 <span>{pick(T.cardLabel, locale)}</span>
                 <span className="stamp">L-07</span>
               </div>
@@ -380,7 +380,7 @@ export default function VirtualScrollingLive() {
                 {[0, 1, 2].map((index) => (
                   <li
                     key={index}
-                    className="flex items-center gap-2 border-b border-line px-4 font-mono text-[10px] text-ink-2"
+                    className="flex items-center gap-2 border-b border-line px-4 tabular-nums text-[13px] text-ink-2"
                     style={{ height: ROW_HEIGHT }}
                   >
                     <span className="w-[5.2rem] shrink-0 text-muted">{rowCode(index)}</span>
@@ -395,11 +395,11 @@ export default function VirtualScrollingLive() {
               </ul>
               <div className="flex items-baseline justify-between px-4 py-3">
                 <span className="label-mono">{pick(T.cardRows, locale)}</span>
-                <span className="font-mono text-[13px] text-ink">{formatInt(TOTAL)}</span>
+                <span className="tabular-nums text-[13px] text-ink">{formatInt(TOTAL)}</span>
               </div>
               <div className="flex items-baseline justify-between border-t border-line px-4 py-3">
                 <span className="label-mono">{pick(T.cardDom, locale)}</span>
-                <span className="font-mono text-[13px] text-accent">≈ {WINDOW_ROWS_IN_CARD}</span>
+                <span className="tabular-nums text-[13px] text-accent">≈ {WINDOW_ROWS_IN_CARD}</span>
               </div>
               <p className="border-t border-line px-4 py-3 text-caption text-muted">
                 {pick(T.cardNote, locale)}
@@ -411,7 +411,7 @@ export default function VirtualScrollingLive() {
 
       <section aria-labelledby="live-vs-archive" className="px-5 pb-16 sm:px-8">
         <div className="mx-auto flex w-full max-w-[88rem] flex-col">
-          <div className="sticky top-3 z-30 flex flex-col gap-3 border border-line-strong bg-raised p-3 shadow-[var(--shadow-overlay)] sm:p-4">
+          <div className="sticky top-3 z-30 flex flex-col gap-3 rounded-[var(--radius-card)] bg-raised p-3 shadow-[var(--shadow-overlay)] sm:p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <div className="flex items-baseline gap-3">
                 <span className="label-mono text-accent">{pick(T.liveTag, locale)}</span>
@@ -419,12 +419,12 @@ export default function VirtualScrollingLive() {
                   {pick(T.archiveTitle, locale)}
                 </h2>
               </div>
-              <p className="font-mono text-[10px] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 {virtual ? pick(T.modeVirtual, locale) : pick(T.modeCompare, locale)}
               </p>
             </div>
 
-            <dl className="m-0 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[10px] leading-relaxed text-muted">
+            <dl className="m-0 flex flex-wrap gap-x-6 gap-y-1 tabular-nums text-[13px] leading-relaxed text-muted">
               <div className="flex items-baseline gap-1.5">
                 <dt>{pick(T.metricTotal, locale)}</dt>
                 <dd className="m-0 text-ink">{formatInt(totalRows)}</dd>
@@ -469,7 +469,7 @@ export default function VirtualScrollingLive() {
                   {pick(T.enable, locale)}
                 </button>
               )}
-              <span className="font-mono text-[10px] text-muted">
+              <span className="tabular-nums text-[13px] text-muted">
                 {pick(T.archiveLede, locale)}
               </span>
             </div>
@@ -492,7 +492,7 @@ export default function VirtualScrollingLive() {
             {indices.map((index) => row(index))}
           </ul>
 
-          <p className="mt-3 font-mono text-[10px] text-muted">
+          <p className="mt-3 tabular-nums text-[13px] text-muted">
             {pick(virtual ? T.domVirtual : T.domCompare, locale).replace(
               '{n}',
               formatInt(virtual ? range.end - range.start : COMPARE_COUNT),
@@ -512,7 +512,7 @@ export default function VirtualScrollingLive() {
               <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
                 {'0' + (index + 1)}
               </span>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 {pick(T.chapter, locale).replace('{n}', '0' + (index + 1))}
               </p>
             </div>
@@ -522,7 +522,7 @@ export default function VirtualScrollingLive() {
               </h2>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </div>
@@ -547,7 +547,7 @@ export default function VirtualScrollingLive() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {WINDOW_SNIPPET}
           </pre>
         </div>
@@ -560,7 +560,7 @@ export default function VirtualScrollingLive() {
             <span className="label-mono">2</span>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {SPACER_SNIPPET}
             </pre>
             <div className="flex flex-col gap-3">
@@ -568,7 +568,7 @@ export default function VirtualScrollingLive() {
               <p className="text-caption text-muted">{pick(T.reducedNote, locale)}</p>
               <Link
                 to={entryPath('virtual-scrolling')}
-                className="text-link self-start font-mono text-[11px] text-accent no-underline"
+                className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
               >
                 {pick(T.back, locale)} →
               </Link>

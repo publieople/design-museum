@@ -47,7 +47,7 @@ export default function CountUpDemo({ values, stage, replayKey, locale = 'zh' }:
 
   return (
     <div data-stage={stage} className="flex w-full max-w-xs flex-col items-center gap-2">
-      <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">{zh ? '本月活跃用户' : 'Monthly active users'}</p>
+      <p className="tabular-nums text-[12px] tracking-widest opacity-60">{zh ? '本月活跃用户' : 'Monthly active users'}</p>
       <p
         className="font-display text-4xl font-semibold"
         style={{ fontVariantNumeric: 'tabular-nums', minWidth: '6ch', textAlign: 'center', color: 'var(--stage-ink)' }}

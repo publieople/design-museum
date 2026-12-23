@@ -56,13 +56,12 @@ export function CopyButton({
       aria-live="polite"
       className={[
         buttonClass({ variant, size }),
-        copied ? 'border-accent text-accent' : '',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
+      {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
       <span>{copied ? t('common.copied') : label}</span>
     </button>
   )

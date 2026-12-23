@@ -29,7 +29,7 @@ export default function TextStrokeDemo({ values, locale = 'zh' }: DemoProps) {
       >
         {word}
       </span>
-      <span className="font-mono text-[10px]" style={{ color: 'var(--stage-muted)' }}>
+      <span className="tabular-nums text-[12px]" style={{ color: 'var(--stage-muted)' }}>
         {width}px / {size}px · {fill ? pick(T.solid, locale) : pick(T.hollow, locale)}
       </span>
     </div>

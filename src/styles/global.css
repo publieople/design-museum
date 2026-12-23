@@ -1,128 +1,150 @@
 @import 'tailwindcss';
 
 /* ─────────────────────────────────────────────────────────────
-   INDEX / 索引档案 —— 全站视觉基础层
+   上了色的展厅 —— 全站视觉基础层
 
-   这一层只定义"纸张、墨、朱红"三样东西：
-     - canvas  纸面（页面底色）
-     - surface 内嵌区域（输入框、代码块、抽屉）
-     - raised  抬起的纸片（卡片、弹层）
-     - line    发丝线；line-strong 用于二级分隔
-     - ink/ink-2/muted 三级文字
-     - accent  唯一的强调色：朱红，只给"当前项 / 编号 / 动作"
-   装饰只有三样：圆角、细线、mono 小标签；层次靠线和留白。
-   阴影只在三个状态出现——抬起、按下、浮层——静态内容不加。
-   没有渐变光斑、没有网点背景。
+   一条总规矩：颜色只属于墙。
+     - 外壳（顶栏、按钮、正文）全部无彩色：灰泥白、墨、几档灰；
+     - 彩色只有五种，一厅一面墙，元素上写 data-hall 就站进那间厅；
+     - 进了厅，--accent 也跟着换成那一厅的颜色，组件不用管自己在哪。
+   展品挂在墙上的 niche（壁龛）里，旁边贴一张白色 .wall-label（展签）。
    主题由 <html data-theme> 决定：无属性跟随系统，light/dark 手动锁定。
-   展品舞台的背景与这里无关，它由 DemoStage 内联控制。
+   设计说明见 docs/DESIGN.md。
    ───────────────────────────────────────────────────────────── */
+
+/* 标题字体：scripts/gen-display-font.mjs 生成的子集。
+   中文是 Noto Sans SC Black 只留站内用到的字，西文是 Archivo（字重 + 字宽两条轴）。 */
+@font-face {
+  font-family: 'Museum ZH';
+  src: url('../assets/fonts/museum-display-zh.woff2') format('woff2');
+  font-weight: 700 900;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
+
+@font-face {
+  font-family: 'Museum Latin';
+  src: url('../assets/fonts/museum-display-latin.woff2') format('woff2');
+  font-weight: 400 900;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
-  /* 页面滚动条：细一点、拇指跟站内线条同色，不让系统的粗灰条抢戏。
-     只写在根元素上——scrollbar-width / scrollbar-color 不继承，展品舞台里的滚动容器不受影响。 */
+  /* 只写在根元素上：scrollbar-* 不继承，展品舞台里的滚动容器不受影响 */
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
-  --canvas: #f2f0e9;
-  --surface: #f8f6f1;
-  --raised: #fffdf9;
-  --ink: #141414;
-  --ink-2: #3b3a36;
-  --muted: #6b6960;
-  --line: #d9d3c6;
-  --line-strong: #b5ad9c;
-  --accent: #c23b22;
-  --accent-ink: #fffdf9;
-  --accent-soft: color-mix(in srgb, #c23b22 10%, transparent);
-  --selection: color-mix(in srgb, #c23b22 20%, transparent);
-  --overlay: rgba(20, 20, 20, 0.42);
-  /* 展厅色：五厅各一个低饱和色，只给编号、索引字母这类「这是哪一厅」的信号。
-     与 --canvas / --raised 的对比度都 ≥ 5:1（浅色），可以直接当文字色用。 */
-  --hall-motion: #2f4b8f;
-  --hall-feedback: #2c6a4c;
-  --hall-layout: #8a5a1c;
-  --hall-visual: #8a2f6b;
-  --hall-type: #1f6a78;
-  /* 质感层（照 Fluent 2）：圆角 + 两层阴影（主影勾边 / 环境影表距离）+ 顶缘高光。
-     静态内容不加阴影，只有抬起 / 按下 / 浮层三态加。 */
-  --radius-control: 10px;
-  --radius-card: 12px;
-  --radius-panel: 16px;
-  --shadow-2: 0 1px 2px rgba(20, 20, 20, 0.14), 0 0 2px rgba(20, 20, 20, 0.12);
-  --shadow-4: 0 2px 4px rgba(20, 20, 20, 0.14), 0 0 2px rgba(20, 20, 20, 0.12);
-  --shadow-8: 0 4px 8px rgba(20, 20, 20, 0.14), 0 0 2px rgba(20, 20, 20, 0.12);
-  --shadow-16: 0 8px 16px rgba(20, 20, 20, 0.14), 0 0 2px rgba(20, 20, 20, 0.12);
-  --shadow-28: 0 14px 28px rgba(20, 20, 20, 0.24), 0 0 8px rgba(20, 20, 20, 0.2);
-  --shadow-64: 0 32px 64px rgba(20, 20, 20, 0.24), 0 0 8px rgba(20, 20, 20, 0.2);
-  --shadow-inset: inset 0 1px 2px rgba(20, 20, 20, 0.1), inset 0 0 2px rgba(20, 20, 20, 0.08);
-  --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  /* 浮层（对话框、抽屉、浮岛）用最高一档 */
-  --shadow-overlay: var(--shadow-64);
+  --canvas: #eef0f0;
+  --surface: #e3e7e7;
+  --raised: #ffffff;
+  --ink: #15181a;
+  --ink-2: #3a4145;
+  --muted: #596165;
+  --line: #ced4d5;
+  --line-strong: #7b8589;
+  --accent: #15181a;
+  --accent-ink: #ffffff;
+  --accent-soft: color-mix(in srgb, #15181a 9%, transparent);
+  --selection: color-mix(in srgb, #15181a 18%, transparent);
+  --overlay: rgba(12, 14, 16, 0.5);
+
+  /* 五面墙：群青 / 石绿 / 藤黄 / 胭脂 / 朱磦。墙的深浅极性两个主题一致，
+     所以「这面墙上该用深字还是浅字」可以写死在 stageStyles.ts 里。 */
+  --wall-motion: #2a47a8;
+  --wall-feedback: #0f755e;
+  --wall-layout: #efb930;
+  --wall-visual: #ee9fb2;
+  --wall-type: #c23d1a;
+  --wall-ink-light: #ffffff;
+  --wall-ink-dark: #1a1410;
+
+  /* 展厅色的文字版：印在灰泥白上用，对 canvas / raised 都 ≥ 4.5:1 */
+  --hall-motion: #2a47a8;
+  --hall-feedback: #0a6350;
+  --hall-layout: #775200;
+  --hall-visual: #a3284f;
+  --hall-type: #b03412;
+  --hall-ink: #ffffff;
+
+  /* 展签两个主题都是白卡片，只在夜里压暗一档 */
+  --label: #ffffff;
+
+  --radius-control: 4px;
+  --radius-card: 2px;
+  --radius-panel: 6px;
+  --shadow-4: 0 1px 3px rgba(12, 14, 16, 0.24);
+  --shadow-8: 0 2px 8px rgba(12, 14, 16, 0.18);
+  --shadow-16: 0 6px 18px rgba(12, 14, 16, 0.18);
+  --shadow-overlay: 0 24px 60px rgba(12, 14, 16, 0.32);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --canvas: #0e0e10;
-    --surface: #151518;
-    --raised: #1a1a1e;
-    --ink: #f1efe9;
-    --ink-2: #cbc9c1;
-    --muted: #908d84;
-    --line: #2d2c31;
-    --line-strong: #49474f;
-    --accent: #ff614a;
-    --accent-ink: #160b08;
-    --accent-soft: color-mix(in srgb, #ff614a 14%, transparent);
-    --selection: color-mix(in srgb, #ff614a 26%, transparent);
-    --overlay: rgba(0, 0, 0, 0.62);
-    --hall-motion: #8fb0ff;
-    --hall-feedback: #7fd0a8;
-    --hall-layout: #e0b56b;
-    --hall-visual: #e79ad0;
-    --hall-type: #7cc9d8;
-    --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
-    --shadow-4: 0 2px 4px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
-    --shadow-8: 0 4px 8px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
-    --shadow-16: 0 8px 16px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
-    --shadow-28: 0 14px 28px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.2);
-    --shadow-64: 0 32px 64px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.2);
-    --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 2px rgba(0, 0, 0, 0.3);
-    /* 暗色里阴影几乎读不出来，靠这层顶缘高光撑住「抬起的面」 */
-    --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    --shadow-overlay: var(--shadow-64);
+    --canvas: #121416;
+    --surface: #1b1e21;
+    --raised: #22262a;
+    --ink: #f0f2f2;
+    --ink-2: #c7cdce;
+    --muted: #99a2a5;
+    --line: #30363a;
+    --line-strong: #6e787d;
+    --accent: #f0f2f2;
+    --accent-ink: #121416;
+    --accent-soft: color-mix(in srgb, #f0f2f2 12%, transparent);
+    --selection: color-mix(in srgb, #f0f2f2 24%, transparent);
+    --overlay: rgba(0, 0, 0, 0.66);
+    --wall-motion: #263f94;
+    --wall-feedback: #0d6450;
+    --wall-layout: #d8a427;
+    --wall-visual: #d9899d;
+    --wall-type: #a93517;
+    --hall-motion: #a3b7ff;
+    --hall-feedback: #74d0b4;
+    --hall-layout: #efc04a;
+    --hall-visual: #f5a9bc;
+    --hall-type: #ff9673;
+    --hall-ink: #121416;
+    --label: #e4e8e8;
+    --shadow-4: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --shadow-8: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --shadow-16: 0 6px 18px rgba(0, 0, 0, 0.45);
+    --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.6);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #0e0e10;
-  --surface: #151518;
-  --raised: #1a1a1e;
-  --ink: #f1efe9;
-  --ink-2: #cbc9c1;
-  --muted: #908d84;
-  --line: #2d2c31;
-  --line-strong: #49474f;
-  --accent: #ff614a;
-  --accent-ink: #160b08;
-  --accent-soft: color-mix(in srgb, #ff614a 14%, transparent);
-  --selection: color-mix(in srgb, #ff614a 26%, transparent);
-  --overlay: rgba(0, 0, 0, 0.62);
-  --hall-motion: #8fb0ff;
-  --hall-feedback: #7fd0a8;
-  --hall-layout: #e0b56b;
-  --hall-visual: #e79ad0;
-  --hall-type: #7cc9d8;
-  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
-  --shadow-4: 0 2px 4px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
-  --shadow-8: 0 4px 8px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
-  --shadow-16: 0 8px 16px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.14);
-  --shadow-28: 0 14px 28px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.2);
-  --shadow-64: 0 32px 64px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.2);
-  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 2px rgba(0, 0, 0, 0.3);
-  /* 暗色里阴影几乎读不出来，靠这层顶缘高光撑住「抬起的面」 */
-  --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-overlay: var(--shadow-64);
+  --canvas: #121416;
+  --surface: #1b1e21;
+  --raised: #22262a;
+  --ink: #f0f2f2;
+  --ink-2: #c7cdce;
+  --muted: #99a2a5;
+  --line: #30363a;
+  --line-strong: #6e787d;
+  --accent: #f0f2f2;
+  --accent-ink: #121416;
+  --accent-soft: color-mix(in srgb, #f0f2f2 12%, transparent);
+  --selection: color-mix(in srgb, #f0f2f2 24%, transparent);
+  --overlay: rgba(0, 0, 0, 0.66);
+  --wall-motion: #263f94;
+  --wall-feedback: #0d6450;
+  --wall-layout: #d8a427;
+  --wall-visual: #d9899d;
+  --wall-type: #a93517;
+  --hall-motion: #a3b7ff;
+  --hall-feedback: #74d0b4;
+  --hall-layout: #efc04a;
+  --hall-visual: #f5a9bc;
+  --hall-type: #ff9673;
+  --hall-ink: #121416;
+  --label: #e4e8e8;
+  --shadow-4: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-8: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-16: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
 
 @theme inline {
@@ -137,34 +159,37 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-wall: var(--wall);
+  --color-wall-ink: var(--wall-ink);
+  --color-niche: var(--niche);
 
-  --font-sans: ui-sans-serif, system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
-    'Noto Sans SC', sans-serif;
-  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, 'PingFang SC',
+  --font-sans: 'Museum Latin', ui-sans-serif, system-ui, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-display: 'Museum Latin', 'Museum ZH', ui-sans-serif, system-ui, 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* 只给「可变字体」这件展品用：它讲的就是 Space Grotesk 的字重轴，不能跟着站点字体换 */
+  --font-specimen: 'Space Grotesk Variable', ui-sans-serif, system-ui, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
 
-  /* 字阶是档案式的：大标题很紧，正文很宽，小标签全部 mono。
-     caption / micro 同时给 mono 用，不需要再单独记字号。 */
-  --text-display: clamp(2.1rem, 1.2rem + 4vw, 4.25rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.035em;
-  --text-h1: clamp(2rem, 1.35rem + 2.2vw, 3rem);
-  --text-h1--line-height: 1.02;
-  --text-h1--letter-spacing: -0.025em;
-  --text-h2: clamp(1.45rem, 1.2rem + 1vw, 2rem);
-  --text-h2--line-height: 1.1;
-  --text-h2--letter-spacing: -0.02em;
+  --text-display: clamp(2.5rem, 1.1rem + 4.6vw, 5.25rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: clamp(2.25rem, 1.3rem + 3.2vw, 4.25rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.01em;
   --text-h3: 1.1875rem;
-  --text-h3--line-height: 1.3;
-  --text-h3--letter-spacing: -0.01em;
+  --text-h3--line-height: 1.35;
+  --text-h3--letter-spacing: 0;
   --text-body: 1rem;
-  --text-body--line-height: 1.72;
+  --text-body--line-height: 1.75;
   --text-caption: 0.875rem;
-  --text-caption--line-height: 1.5;
-  --text-micro: 0.6875rem;
-  --text-micro--line-height: 1.4;
-  --text-micro--letter-spacing: 0.08em;
+  --text-caption--line-height: 1.6;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.5;
 
   --radius-plate: var(--radius-card);
 }
@@ -185,7 +210,7 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1rem;
-    line-height: 1.72;
+    line-height: 1.75;
     text-autospace: normal;
     -webkit-font-smoothing: antialiased;
   }
@@ -197,28 +222,22 @@
   html.theme-animating .site-header {
     transition:
       background-color 280ms ease,
-      color 280ms ease,
-      border-color 280ms ease;
+      color 280ms ease;
   }
 
   ::selection {
     background: var(--selection);
-    color: var(--ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
 
   a {
     color: inherit;
-    text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
-    text-underline-offset: 0.2em;
-  }
-
-  a:hover {
-    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
   }
 
   h1,
@@ -226,8 +245,14 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 800;
     text-wrap: balance;
+  }
+
+  /* 中文标题优先在标点处换行，免得把一个词拦腰断开；一整句实在放不下才逐字断。 */
+  :is(h1, h2, h3, h4):lang(zh) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
 
   p {
@@ -251,8 +276,7 @@
     field-sizing: content;
   }
 
-  /* 文本域已经按内容长高（field-sizing），拖拽把手就用不上了：
-     系统画的那块斜纹角标和站内圆角对不上，直接去掉。 */
+  /* 文本域已经按内容长高（field-sizing），拖拽把手就用不上了 */
   @supports (field-sizing: content) {
     textarea {
       resize: none;
@@ -274,98 +298,214 @@
   }
 }
 
-/* 展厅色映射：元素上写 data-hall="<展厅 id>"，CSS 变量 --hall 就取到那一厅的颜色。
-   组件里只写 text-[var(--hall)]，不出现具体色值。 */
+/* ── 展厅 ─────────────────────────────────────────────────────
+   元素上写 data-hall="<展厅 id>" 就站进那间厅：
+     --wall / --wall-ink   墙面与墙上的字
+     --niche               壁龛，比墙深一档，展品放在里面
+     --hall                印在灰泥白上的同色文字
+   强调色一并换掉，厅里的按钮、滑杆、当前项自动跟墙走。 */
 [data-hall='motion'] {
   --hall: var(--hall-motion);
+  --wall: var(--wall-motion);
+  --wall-ink: var(--wall-ink-light);
 }
 [data-hall='feedback'] {
   --hall: var(--hall-feedback);
+  --wall: var(--wall-feedback);
+  --wall-ink: var(--wall-ink-light);
 }
 [data-hall='layout'] {
   --hall: var(--hall-layout);
+  --wall: var(--wall-layout);
+  --wall-ink: var(--wall-ink-dark);
 }
 [data-hall='visual'] {
   --hall: var(--hall-visual);
+  --wall: var(--wall-visual);
+  --wall-ink: var(--wall-ink-dark);
 }
 [data-hall='type'] {
   --hall: var(--hall-type);
+  --wall: var(--wall-type);
+  --wall-ink: var(--wall-ink-light);
 }
 
-/* ── 通用工具类 ────────────────────────────────────────────
-   只保留"跨页面语义一致"的几件套；具体排版交给 Tailwind 原子类。
-   ─────────────────────────────────────────────────────────── */
+[data-hall] {
+  --accent: var(--hall);
+  --accent-ink: var(--hall-ink);
+  --accent-soft: color-mix(in srgb, var(--hall) 12%, transparent);
+  --niche: color-mix(in oklab, var(--wall), black 13%);
+}
 
-/* 档案标签：mono、大写、拉开字距。用于小节名、栏目、编号旁边的说明。 */
+.wall {
+  background-color: var(--wall);
+  color: var(--wall-ink);
+}
+
+/* 展签：墙上的白卡片。夜里也是白的，所以里面的文字色固定用浅色主题那一套。 */
+.wall-label {
+  --ink: #15181a;
+  --ink-2: #3a4145;
+  --muted: #555d61;
+  --line: #ced4d5;
+  --line-strong: #7b8589;
+  --surface: #e9ecec;
+  --raised: #ffffff;
+  background: var(--label);
+  color: var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: 0 1px 2px rgba(12, 14, 16, 0.28);
+}
+
+[data-hall='motion'] .wall-label,
+[data-hall='motion'].wall-label {
+  --accent: #2a47a8;
+}
+[data-hall='feedback'] .wall-label,
+[data-hall='feedback'].wall-label {
+  --accent: #0a6350;
+}
+[data-hall='layout'] .wall-label,
+[data-hall='layout'].wall-label {
+  --accent: #775200;
+}
+[data-hall='visual'] .wall-label,
+[data-hall='visual'].wall-label {
+  --accent: #a3284f;
+}
+[data-hall='type'] .wall-label,
+[data-hall='type'].wall-label {
+  --accent: #b03412;
+}
+[data-hall] .wall-label,
+[data-hall].wall-label {
+  --accent-ink: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* ── 版心 ─────────────────────────────────────────────────────
+   页面根元素用 .page；需要顶到屏幕边的墙加 .bleed，里面的内容仍对齐版心。 */
+.page,
+.bleed {
+  display: grid;
+}
+
+.page {
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr)
+    [main-start] minmax(0, 86rem) [main-end]
+    minmax(var(--gutter), 1fr) [full-end];
+}
+
+.page > *,
+.bleed > * {
+  grid-column: main;
+  min-width: 0;
+}
+
+.page > .bleed {
+  grid-column: full;
+  grid-template-columns: subgrid;
+}
+
+/* ── 首页平面图 ───────────────────────────────────────────────
+   五间厅色块相接，之间没有缝也没有线：墙刷到哪，厅就到哪。 */
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: full;
+}
+
+.plan-lobby {
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 4rem);
+}
+
+.plan-room {
+  min-height: 21rem;
+}
+
+@media (min-width: 48rem) {
+  .plan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plan-lobby,
+  .plan-room[data-hall='type'] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 72rem) {
+  .plan {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: clamp(19rem, 40svh, 24rem) clamp(18rem, 38svh, 23rem) clamp(18rem, 38svh, 22rem);
+    grid-template-areas:
+      'lobby lobby lobby lobby lobby lobby lobby motion motion motion motion motion'
+      'lobby lobby lobby lobby lobby lobby lobby visual visual visual visual visual'
+      'type type type type layout layout layout layout layout feedback feedback feedback';
+  }
+  .plan-lobby {
+    grid-area: lobby;
+  }
+  .plan-room[data-hall] {
+    min-height: 0;
+    grid-column: auto;
+  }
+  .plan-room[data-hall='motion'] {
+    grid-area: motion;
+  }
+  .plan-room[data-hall='visual'] {
+    grid-area: visual;
+  }
+  .plan-room[data-hall='type'] {
+    grid-area: type;
+  }
+  .plan-room[data-hall='layout'] {
+    grid-area: layout;
+  }
+  .plan-room[data-hall='feedback'] {
+    grid-area: feedback;
+  }
+}
+
+/* ── 通用工具类 ──────────────────────────────────────────── */
+
+/* 字段名：小节里「这一栏是什么」。类名沿用旧的，现场页还在用。 */
 .label-mono {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
   color: var(--muted);
 }
 
-/* 藏品编号戳：方角、朱红描边与字。整站唯一的"印章"。
-   它出现在卡片图注、详情页展签和筛选栏计数上。 */
+/* 藏品编号：M-01 这一类。 */
 .stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  border-radius: 4px;
-  padding: 0.0625rem 0.3125rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
   line-height: 1.5;
+  white-space: nowrap;
   color: var(--accent);
-  background: transparent;
 }
 
-/* 纸片：静态卡片的唯一外壳。圆角 12（--radius-card）、淡描边、抬起面 + 顶缘高光 + shadow-8。
-   hover 只把线换成半朱红、阴影升一档，不位移——索引页一屏几十张，位移会变成噪音。 */
+/* 白底面板：站在灰泥白上的独立一块（反查输入、现场页卡片）。 */
 .plate {
-  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   border-radius: var(--radius-card);
   background: var(--raised);
-  box-shadow:
-    var(--edge-light),
-    var(--shadow-8);
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    box-shadow 160ms ease;
+  transition: background-color 160ms ease;
 }
 
-.plate-interactive:hover,
-.plate-interactive:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  box-shadow:
-    var(--edge-light),
-    var(--shadow-16);
+.plate-interactive:hover {
+  background: color-mix(in oklab, var(--raised), var(--ink) 4%);
 }
 
-/* 主件（展台）：比普通纸片高一档、描边略深。 */
-.plate-key {
-  border-color: var(--line-strong);
-  box-shadow:
-    var(--edge-light),
-    var(--shadow-16);
-}
-
-/* 内嵌面：输入框、代码块、说明条。比纸片低一档，用内阴影表示「按进去」。 */
+/* 内嵌面：代码块、预览。 */
 .well {
-  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   background: var(--surface);
-  box-shadow: var(--shadow-inset);
 }
 
-/* 分隔线：1px 细线 + 可选的重线。用于页面头、列表行、页脚。 */
 .rule {
   border-top: 1px solid var(--line);
 }
@@ -374,20 +514,19 @@
   border-top: 1px solid var(--line-strong);
 }
 
-/* 可点击的整行（索引表格、俗称总表）。 */
+/* 可点击的整行。 */
 .row-link {
   transition: background-color 140ms ease;
 }
 
 .row-link:hover {
-  background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
-/* 文本链：下划线用细线，hover 才变实。 */
 .text-link {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--ink) 28%, transparent);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 0.22em;
   transition: text-decoration-color 140ms ease;
 }
@@ -396,78 +535,84 @@
   text-decoration-color: currentColor;
 }
 
-/* 自绘滑杆：轨道内凹、已滑部分朱红、拇指是抬起的圆片。
-   --range-pct 由控件按当前值算好传进来，用来画「已滑部分」。 */
+/* 自绘滑杆：--range-pct 由控件按当前值算好传进来，用来画「已滑部分」。 */
 .range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 1.5rem;
+  height: 1.75rem;
+  margin: 0;
   cursor: pointer;
   background: transparent;
-  border-radius: 999px;
 }
 
 .range::-webkit-slider-runnable-track {
-  height: 0.375rem;
-  border-radius: 999px;
+  height: 0.25rem;
   background: linear-gradient(
     to right,
     var(--accent) var(--range-pct, 50%),
-    var(--line) var(--range-pct, 50%)
+    var(--line-strong) var(--range-pct, 50%)
   );
 }
 
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  margin-top: -0.3125rem;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: var(--raised);
-  box-shadow: var(--shadow-4);
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  margin-top: -0.5rem;
+  width: 0.625rem;
+  height: 1.25rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: transform 150ms ease;
 }
 
-.range:hover::-webkit-slider-thumb {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-8);
+.range:active::-webkit-slider-thumb {
+  transform: scaleX(1.4);
 }
 
 .range::-moz-range-track {
-  height: 0.375rem;
-  border-radius: 999px;
-  background: var(--line);
+  height: 0.25rem;
+  background: var(--line-strong);
 }
 
 .range::-moz-range-progress {
-  height: 0.375rem;
-  border-radius: 999px;
+  height: 0.25rem;
   background: var(--accent);
 }
 
 .range::-moz-range-thumb {
-  width: 1rem;
-  height: 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: var(--raised);
-  box-shadow: var(--shadow-4);
-}
-
-.range:hover::-moz-range-thumb {
-  border-color: var(--accent);
+  width: 0.625rem;
+  height: 1.25rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 /* 骨架占位：只在加载态使用。 */
 .skeleton {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  border-radius: 2px;
   animation: museum-pulse 1.4s ease-in-out infinite;
+}
+
+/* 展品悬停：灯打过来，壁龛亮一档。 */
+.niche {
+  background-color: var(--niche);
+}
+
+.exhibit .stage-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(75% 90% at 50% 0%, rgba(255, 255, 255, 0.26), transparent 75%);
+  transition: opacity 260ms ease;
+}
+
+.exhibit:hover .stage-light,
+.exhibit:focus-within .stage-light {
+  opacity: 1;
 }
 
 /* ── 动效 ──────────────────────────────────────────────────── */
@@ -496,78 +641,68 @@
 @keyframes museum-page-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
 @keyframes museum-page-out {
   from {
     opacity: 1;
-    transform: none;
   }
   to {
     opacity: 0;
-    transform: translateY(-4px);
   }
 }
 
+/* 换页：整页淡入淡出，被点的那件展品（view-transition-name: exhibit，
+   见 lib/viewTransition.ts 的 markExhibit）从墙上走到详情页的位置。 */
 @media (prefers-reduced-motion: no-preference) {
   html[data-route-transition] main {
     view-transition-name: museum-page;
   }
 
   ::view-transition-old(museum-page) {
-    animation: museum-page-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
+    animation: museum-page-out 160ms ease-in both;
   }
 
   ::view-transition-new(museum-page) {
-    animation: museum-page-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: museum-page-in 260ms ease-out both;
+  }
+
+  ::view-transition-group(exhibit) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-/* ── 粘性头部 ────────────────────────────────────────────────
-   磨砂顶栏（Fluent 的 acrylic 一档）：纸面 82% + 20px 模糊 + 提饱和，内容从下面穿过去。
-   只给导航层用磨砂，内容层（卡片、展台）保持实心——Apple HIG 的分层规矩。
-   顶部未滚动时刻意只有一条线，滚下去之后用 CSS 滚动驱动动画补上
-   投影与更强的线——不支持时间线的浏览器就一直是一条静态的线。
-   这条动画本身就是站内课程里的「滚动驱动动画」，一行 JS 都没有。 */
+/* 顶栏：进了厅就跟墙同色（Layout 给它写 data-hall），看不出顶栏和墙的接缝。 */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: color-mix(in srgb, var(--canvas) 82%, transparent);
-  backdrop-filter: blur(20px) saturate(1.4);
+  background-color: var(--canvas);
+  color: var(--ink);
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-  border-bottom: 1px solid var(--line);
+}
+
+.site-header[data-hall] {
+  background-color: var(--wall);
+  color: var(--wall-ink);
 }
 
 .site-header[data-hidden='true'] {
   transform: translateY(-102%);
 }
 
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes museum-header-edge {
-      from {
-        border-bottom-color: transparent;
-        box-shadow: 0 0 0 0 rgba(20, 20, 20, 0);
-      }
-      to {
-        border-bottom-color: var(--line-strong);
-        box-shadow: 0 12px 24px -22px rgba(20, 20, 20, 0.5);
-      }
-    }
-
-    .site-header {
-      animation: museum-header-edge linear both;
-      animation-timeline: scroll();
-      animation-range: 0 72px;
-    }
+/* 强制高对比模式会抹掉背景色：展签和按钮靠边框重新立起来。 */
+@media (forced-colors: active) {
+  .wall-label,
+  .plate,
+  .well,
+  .niche {
+    border: 1px solid CanvasText;
   }
 }
 
@@ -594,47 +729,6 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-/* ── 索引档案：横滑带与章节收口 ────────────────────────────
-   这几件只在首页用，是"档案语言"的一部分：章末 × 收口、可横滑的展品带。 */
-
-/* 章末收口：一条点线，两端各一个 ×。纯装饰，读屏跳过。 */
-.chapter-end {
-  position: relative;
-  margin-top: 2.5rem;
-  border-top: 1px dotted var(--line-strong);
-}
-
-.chapter-end::before,
-.chapter-end::after {
-  content: '×';
-  position: absolute;
-  top: -0.7em;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1;
-  color: var(--muted);
-}
-
-.chapter-end::before {
-  left: 0;
-}
-
-.chapter-end::after {
-  right: 0;
-}
-
-/* 横滑展品带：不显示滚动条，靠露出的半张卡暗示还能滑。
-   两端留出与主栏相同的内边距，第一张卡与标题对齐。 */
-.rail {
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 1rem;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.rail::-webkit-scrollbar {
-  display: none;
 }
 
 /* 站内滚动容器（代码块、导出预览、横向筛选条）：细滚动条 + 主题色拇指。
@@ -783,12 +877,4 @@
     linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
-}
-
-/* 数字条：统计数字用等宽数字，避免滚动时宽度跳动。 */
-.stat-num {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-  letter-spacing: -0.03em;
-  line-height: 0.92;
 }

@@ -89,8 +89,8 @@ export const STRINGS = {
 
   'home.eyebrow': { zh: '前端设计博物馆 · FRONTEND DESIGN MUSEUM · {n} 件标本', en: 'FRONTEND DESIGN MUSEUM · {n} specimens' },
   'home.lede': {
-    zh: '用 AI 做网页时最卡的一步，往往不是不会做，而是不知道那个效果叫什么。这里把常见效果都做成活的标本：看到、摸到、把参数调到满意，然后复制成一句 AI 听得懂的需求。',
-    en: 'The hardest step when building with AI is rarely the building — it is not knowing what the effect is called. Every entry here is a live specimen: look at it, touch it, tune the numbers until it feels right, then copy a sentence your AI can act on.',
+    zh: '做网页最卡的一步，常常是不知道那个效果叫什么。在这里找到它，亲手调到满意，再复制成一句 AI 听得懂的需求。',
+    en: 'Often the hard part is not knowing what an effect is called. Find it here, tune it by hand until it feels right, then copy a sentence your AI can act on.',
   },
   'home.h1a': { zh: '先给效果起个名字，', en: 'Name the effect first,' },
   'home.h1b': { zh: '再让 AI 实现它。', en: 'then let AI build it.' },
@@ -158,9 +158,9 @@ export const STRINGS = {
     zh: '可能是链接过期了。全馆共 {n} 件展品，回词条库看看。',
     en: 'The link may be stale. There are {n} specimens — head back to the collection.',
   },
-  'entry.aliases': { zh: '又叫：', en: 'Also called:' },
+  'entry.aliases': { zh: '又叫：', en: 'Also called: ' },
   'entry.whenToUse': { zh: '什么时候用', en: 'When to use it' },
-  'entry.scenes': { zh: '适用场景：', en: 'Where it fits:' },
+  'entry.scenes': { zh: '适用场景：', en: 'Where it fits: ' },
   'entry.unlimited': { zh: '不限', en: 'any' },
   'entry.spec': { zh: '推荐取值', en: 'Suggested values' },
   'entry.confusions': { zh: '别搞混', en: 'Not to be confused with' },
@@ -186,7 +186,7 @@ export const STRINGS = {
   'prompt.toastEn': { zh: '关键词已复制', en: 'Keywords copied' },
   'prompt.toastLink': { zh: '分享链接已复制', en: 'Share link copied' },
 
-  'control.title': { zh: '参数工作台', en: 'Controls' },
+  'control.title': { zh: '调参数', en: 'Controls' },
   'control.reset': { zh: '恢复默认', en: 'Reset' },
 
   'stage.replay': { zh: '重播', en: 'Replay' },
@@ -458,7 +458,7 @@ export const STRINGS = {
 
   'aliases.jump': { zh: '跳到展厅', en: 'Jump to hall' },
   'aliases.groupCount': { zh: '{n} 个俗称', en: '{n} aliases' },
-  'aliases.highlightHint': { zh: '朱红编号为搜索命中的词条', en: 'Red codes mark matching entries' },
+  'aliases.highlightHint': { zh: '着色的说法是直接命中的', en: 'Coloured phrases are direct matches' },
 
   'entry.output': { zh: '输出给 AI', en: 'Output for AI' },
   'entry.tabZh': { zh: '中文需求句', en: 'Brief (Chinese)' },
@@ -552,8 +552,8 @@ export const STRINGS = {
     en: 'Code is MIT, the written content is CC BY 4.0. ',
   },
   'about.licenseFonts': {
-    zh: '字体本地打包、不请求外部 CDN：JetBrains Mono 与 Space Grotesk，均为 SIL Open Font License 1.1。',
-    en: 'Fonts are bundled locally, no external CDN: JetBrains Mono and Space Grotesk, both under the SIL Open Font License 1.1. ',
+    zh: '字体本地打包、不请求外部 CDN：Noto Sans SC、Archivo、JetBrains Mono 与 Space Grotesk，均为 SIL Open Font License 1.1。',
+    en: 'Fonts are bundled locally, no external CDN: Noto Sans SC, Archivo, JetBrains Mono and Space Grotesk, all under the SIL Open Font License 1.1. ',
   },
   'about.licenseEntries': {
     zh: '词条正文是原创归纳，只链接到 MDN、web.dev 与 W3C 规范，那些页面的版权归各自所有者。',
@@ -698,6 +698,32 @@ export const STRINGS = {
   'live.note.scroll-snap': {
     zh: '滚动吸附按整页分节停靠。整页才有真正的「一节一屏」，盒子里只是盒子在停。',
     en: 'Scroll snapping parks one section per screen. Only a whole page gives real one-section-per-screen stops; in a box it is just the box stopping.',
+  },
+  // ── 上了色的展厅 ─────────────────────────────────────────────
+  'stage.wall': { zh: '墙面', en: 'Wall' },
+  'home.collection': { zh: '五个展厅，{n} 件活的展品', en: 'Five halls, {n} live exhibits' },
+  'home.nickTitle': { zh: '你可能是这么叫它的', en: 'You probably call it…' },
+  'home.nickBody': { zh: '点一个说法，看它的正式名字。', en: 'Pick a phrase to see its proper name.' },
+  'home.nickAll': { zh: '全部俗称', en: 'All nicknames' },
+  'home.haveTitle': { zh: '叫不出名字，就从手里有的东西找起', en: 'No name? Start from what you have' },
+  'home.haveCss': { zh: '一段 CSS', en: 'A line of CSS' },
+  'home.haveCssSample': { zh: 'backdrop-filter: blur(20px)', en: 'backdrop-filter: blur(20px)' },
+  'home.haveFeel': { zh: '一种感觉', en: 'A feeling' },
+  'home.haveFeelSample': { zh: '利落、沉稳、活泼，还是柔和？', en: 'Crisp, calm, playful or soft?' },
+  'home.havePair': { zh: '两个分不清的名字', en: 'Two names that blur' },
+  'home.havePairSample': { zh: '毛玻璃和玻璃拟态差在哪？', en: 'Frosted glass or glassmorphism?' },
+  'home.havePage': { zh: '一整页要做的效果', en: 'A whole page to build' },
+  'home.havePageSample': { zh: '勾几件，导出一份需求清单', en: 'Tick a few, export one brief' },
+  'home.sayTitle': { zh: '同一个想法，两种说法', en: 'One idea, said two ways' },
+  'home.sayBeforeNote': { zh: 'AI 只能猜', en: 'AI has to guess' },
+  'home.sayBefore': {
+    zh: '卡片高级一点，鼠标放上去要有感觉。',
+    en: 'Make the card classier, with some feel when you hover it.',
+  },
+  'home.sayAfterNote': { zh: 'AI 能直接照做', en: 'AI can build it' },
+  'home.sayAfter': {
+    zh: '给卡片加悬停抬升（Hover Lift）：上移 6px，投影扩到 24px，200ms ease-out。',
+    en: 'Give the card a hover lift: move up 6px, grow the shadow to 24px, 200ms ease-out.',
   },
 } as const
 

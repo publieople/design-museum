@@ -48,7 +48,7 @@ export default function CharRevealDemo({ values, stage, replayKey, locale = 'zh'
           ))}
         </span>
       </p>
-      <p className="font-mono text-[10px] opacity-60">
+      <p className="tabular-nums text-[12px] opacity-60">
         {zh
           ? '最后一位要等 ' + (duration + (chars.length - 1) * stagger) + 'ms'
           : 'The last character waits ' + (duration + (chars.length - 1) * stagger) + 'ms'}

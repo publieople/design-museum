@@ -16,7 +16,7 @@ export default function VariableFontDemo({ values, stage, replayKey, locale = 'z
   const family = stringValue(values, 'family', 'display')
   const ruler = boolValue(values, 'ruler', true)
   const applied = quantize(wght, steps)
-  const fontClass = family === 'mono' ? 'font-mono' : 'font-display'
+  const fontClass = family === 'mono' ? 'font-mono' : 'font-specimen'
   const settings = '"wght" ' + applied
   const nearest = RULER.reduce((best, value) => (Math.abs(value - applied) < Math.abs(best - applied) ? value : best), RULER[0])
   const line = 'color-mix(in srgb, var(--stage-ink) 22%, transparent)'

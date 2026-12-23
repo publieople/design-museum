@@ -79,7 +79,7 @@ export default function ScrollSnapDemo({ values, replayKey, locale = 'zh' }: Dem
                 background: 'color-mix(in srgb, var(--stage-ink) 10%, transparent)',
               }}
             >
-              <span className="font-mono text-[10px] opacity-55">
+              <span className="tabular-nums text-[12px] opacity-55">
                 ${String(i + 1).padStart(2, '0')}
               </span>
               <span className="text-xs font-medium">{label}</span>
@@ -87,7 +87,7 @@ export default function ScrollSnapDemo({ values, replayKey, locale = 'zh' }: Dem
           )
         })}
       </div>
-      <p className="mt-2 text-center font-mono text-[10px] opacity-60">
+      <p className="mt-2 text-center tabular-nums text-[12px] opacity-60">
         {zh
           ? `横向滑动，停在第 ${index + 1} / ${SLIDES.length} 张`
           : `Swipe sideways, stops on ${index + 1} / ${SLIDES.length}`}

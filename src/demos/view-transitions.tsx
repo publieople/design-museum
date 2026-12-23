@@ -54,7 +54,7 @@ export default function ViewTransitionsDemo({ values, locale = 'zh' }: DemoProps
       <div className="overflow-hidden rounded-xl border" style={frameStyle} aria-label={pick(T.aria, locale)}>
         {open === null ? (
           <div className="flex flex-col gap-2 p-3">
-            <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: 'var(--stage-muted)' }}>
+            <span className="tabular-nums text-[12px] tracking-wider" style={{ color: 'var(--stage-muted)' }}>
               {pick(T.list, locale)}
             </span>
             {CARDS.map((index) => (
@@ -77,7 +77,7 @@ export default function ViewTransitionsDemo({ values, locale = 'zh' }: DemoProps
                   {locale === 'en' ? 'Card ' + (index + 1) : '第 ' + (index + 1) + ' 张卡片'}
                 </span>
                 {index === 0 && shared ? (
-                  <span className="ml-auto font-mono text-[10px]" style={{ color: 'var(--stage-muted)' }}>
+                  <span className="ml-auto tabular-nums text-[12px]" style={{ color: 'var(--stage-muted)' }}>
                     {pick(T.shared, locale)}
                   </span>
                 ) : null}
@@ -86,7 +86,7 @@ export default function ViewTransitionsDemo({ values, locale = 'zh' }: DemoProps
           </div>
         ) : (
           <div className="flex flex-col gap-3 p-3">
-            <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: 'var(--stage-muted)' }}>
+            <span className="tabular-nums text-[12px] tracking-wider" style={{ color: 'var(--stage-muted)' }}>
               {pick(T.detail, locale)}
             </span>
             <span

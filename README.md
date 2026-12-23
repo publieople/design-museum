@@ -40,7 +40,7 @@ pnpm dev          # http://localhost:5173
 ```bash
 pnpm check        # typecheck + lint + test 一条命令（提交门槛）
 pnpm typecheck    # tsc -b，零错误是提交门槛
-pnpm test         # vitest：内容校验 + 条目规范 + 检索 + 参数 URL + 偏好 + i18n + 提示词 + 首屏 meta 同步 + 反查/拼音/俗称/对照/索引数据 + 页面与 demo 渲染冒烟（457 项；含现场页演示冒烟、英文正文覆盖与 a11y 自检）
+pnpm test         # vitest：内容校验 + 条目规范 + 检索 + 参数 URL + 偏好 + i18n + 提示词 + 首屏 meta 同步 + 反查/拼音/俗称/对照/索引数据 + 页面与 demo 渲染冒烟（458 项；含现场页演示冒烟、英文正文覆盖与 a11y 自检）
 pnpm gen:meta     # 改过词条后重新生成首屏用的 meta（src/data/entryMeta.ts）
 pnpm gen:catalog  # 重新生成给 AI 用的目录（public/catalog.json / catalog.md / catalog/ 分片 / llms.txt）
 pnpm validate     # 只跑内容校验
@@ -153,23 +153,21 @@ node /home/po/design-museum/scripts/gen-pinyin.mjs
 
 实现上，注册表在 `src/data/live.ts`（`{ slug, group, noteKey }`，不往 `Entry` 加字段），演示组件在 `src/livedemos/<slug>.tsx`，经 `src/livedemos/registry.ts` 按路由懒加载。现场页的静态 HTML 只渲染「封面」（名字、一句话、为什么需要整页、返回链接），整页演示在客户端挂载——爬虫读到的信息不依赖 JS。只有现场页允许依赖 `window` 滚动；展台 demo 仍必须自带滚动容器（`docs/ENTRY-SPEC.md` 的唯一例外写在现场页这一层）。
 
-### 视觉语言：INDEX / 索引档案
+### 视觉语言：颜色只属于墙
 
-全站把站点当成一座**索引档案室**：纸、墨、朱红三色；圆角 + 1px 线 + mono 小标签；质感层照 Fluent 2——阴影只在「抬起 / 按下 / 浮层」三态出现，磨砂只给导航层；控件全部自绘（`Select` / `Switch` / `Checkbox` / `.range`），不用原生外观。设计 token、字阶、组件清单和「加一个页面」的步骤都在 [docs/DESIGN.md](docs/DESIGN.md)，改页面前先读它。
+全站是一座**有五间彩色展厅的博物馆**：外壳（页头、正文、页脚）没有彩色，颜色只出现在展厅的墙上——动效群青、交互石绿、布局藤黄、视觉胭脂、排版朱磦。走进哪一厅，顶栏、按钮和强调色就换成哪面墙的颜色。设计 token、字阶、组件清单和「加一个页面」的步骤都在 [docs/DESIGN.md](docs/DESIGN.md)，改页面前先读它。
 
-- **外壳**：`max-w-[88rem]` 一栏到底，页面自己决定行宽（列表页铺满、正文页收在 68ch 左右）。顶栏 56px 粘性，桌面上是五个索引入口 + 搜索面板 + 设置；窄屏收进右侧抽屉。
-- **卡片**：`SpecimenPlate` 三种形态（网格 / 头条 / 索引行），缩略图出血到纸边、图注压图下、编号用展厅色；网格 / 头条的舞台 `aspect-[4/3]`，里面的 demo 由 `DemoRunner` 量出自然尺寸后等比缩放到填满舞台（0.7–1.7 倍）——每个 demo 各自按自己的尺寸设计。
-- **列表页**（词条库 / 俗称总表）：左侧粘性索引栏 + 右侧结果；窄屏把索引折成横向条。
-- **词条详情**：左边粘性展台 + 参数工作台，右边「输出舱」（中文需求句 / 英文术语 / 分享链接）与档案分节；参数改动照旧回写 URL。
-- **动效**：只保留 View Transitions（页面进出 200/240ms）、粘性头部的滚动驱动边线，以及 demo 自己的动画；不再做逐卡错峰入场。
-
+- **首页**：五间展厅拼成一张平面图，每间挂一件活的展品。
+- **展品**：`SpecimenPlate` 把演示直接挂在墙上的壁龛里，旁边贴一张白色展签；质感类展品（毛玻璃、发光）保留自己的背景，否则效果不成立。
+- **标题字体**：Archivo + Noto Sans SC Black 的子集，只收标题用到的字。标题里出现新字时要重跑 `scripts/gen-display-font.mjs`，`src/data/displayFont.test.ts` 会拦下漏字。
+- **动效**：点开展品时，它从墙上走到详情页（View Transitions）；悬停是灯光提亮，不位移。`prefers-reduced-motion` 下关闭。
 > 想一次看完所有页面：`pnpm build && pnpm screenshots`，会在 `.screenshots/` 生成 35 个页面 × 3 个宽度的 105 张截图（含 24 个现场页、对照页与 404）。脚本只依赖本机 Chrome，走 DevTools Protocol，不引 puppeteer/playwright；为了「同一个构建 → 同一张图」，它强制 reduced-motion、等网络与 DOM 都安静下来才截。
 >
 > 视觉回归：`pnpm screenshots:baseline` 存基线，`pnpm screenshots:diff` 逐像素比对（阈值默认 0.2%，差异图与报告在 `.screenshots/diff/`，退出码可进门禁）。基线目录已 gitignore，留在本地。
 
 ### 性能
 
-页面与 demo 都是按需加载：`src/demos/registry.ts` 用非 eager 的 `import.meta.glob`，每个 demo 各自成一个 chunk（每个 1–4KB），首页只下载真正挂出来的那几个；`src/App.tsx` 里各页面也是 `lazy`。构建产物 104 个 JS chunk（另有 1 个 CSS 与 8 个字体文件，`dist` 4.7MB）。改之前是单包 433KB（gzip 138KB）；现在首页首屏 26 个请求、约 241KB gzip，其中主包 73.8KB、首屏词条 meta 39.1KB、i18n 18.1KB、两个字体 61KB、CSS 14.4KB（以上为 gzip）；词条详情与速查表还要额外拉完整词条数据，约 338KB / 328KB gzip，对照页 232KB，现场页索引 230KB、单个演示 234KB gzip。拼音表只给检索 chunk 加了约 5.4KB（gzip 约 2.6KB），换页不再重新下载所有 demo。
+页面与 demo 都是按需加载：`src/demos/registry.ts` 用非 eager 的 `import.meta.glob`，每个 demo 各自成一个 chunk（每个 1–4KB），首页只下载真正挂出来的那几个；`src/App.tsx` 里各页面也是 `lazy`。构建产物 107 个 JS chunk（另有 1 个 CSS 与 10 个字体文件，`dist` 4.3MB）。主包 75.1KB、首屏词条 meta 39.1KB、i18n 19.3KB（以上为 gzip）；完整词条数据只在详情页、速查表这类页面按需加载。拼音表只给检索 chunk 加了约 5.4KB（gzip 约 2.6KB），换页不再重新下载所有 demo。
 
 ## 目录结构
 
@@ -212,14 +210,15 @@ src/
 │   ├── loop.ts               # 循环策略：哪些演示该被自动重播
 │   ├── useModal.ts           # 弹层共用行为：焦点陷阱 / 滚动锁 / Esc
 │   └── replay.ts             # 循环重播用的计数器
-├── components/               # 外壳与通用件：Layout / LiveShell / SearchDialog / SearchBox / SpecimenPlate / PageHeader / PromptPanel / ControlPanel / DemoStage / DemoRunner / SettingsMenu / FilterRow / FilterDisclosure / Meta / StepList / EmptyState / Button / icons / NotFound ...
+├── components/               # 外壳与通用件：Layout / LiveShell / SearchDialog / SearchBox / SearchField / HallTabs / EnfiladeMark / SpecimenPlate / PageHeader / PromptPanel / ControlPanel / DemoStage / DemoRunner / StageFrame / SettingsMenu / FilterRow / FilterDisclosure / Meta / EmptyState / Button / icons / NotFound ...
 ├── pages/                    # 页面组件 + routeModules.ts（各页的动态 import 表）
 ├── prerenderApp.tsx          # 预渲染入口：静态 import 页面 + renderToStaticMarkup
-└── styles/global.css         # 设计 token（纸 / 墨 / 朱红）、字阶、主题变量、切换过渡
+└── styles/global.css         # 设计 token（外壳 / 五面墙）、字阶、主题变量、切换过渡
 
 scripts/
 ├── prerender.mjs             # 构建期渲染 77 个地址 + sitemap.xml + 404.html + 墓碑跳转页
 ├── gen-pinyin.mjs            # 生成拼音检索用的汉字读音表（需临时装 pinyin-pro，见 README）
+├── gen-display-font.mjs      # 生成标题字体子集（需临时装 subset-font，见脚本头部）
 ├── gen-catalog.mjs           # pnpm gen:catalog：生成给 AI 的目录、分片与 llms.txt
 ├── screenshots.mjs           # pnpm screenshots：用本机 Chrome（CDP）截 35 页 × 3 宽度（105 张）到 .screenshots/
 ├── visual-diff.mjs           # pnpm screenshots:diff：和基线逐像素比对，PNG 解码用 node:zlib 手写
@@ -239,8 +238,8 @@ docs/ENTRY-SPEC.md            # 条目规范：什么算一条、怎么增删改
 docs/ENTRY-PIPELINE.md        # 词条生产流水线：去哪里找、怎么拆、什么算、怎么验收
 docs/ENTRY-SOURCES.md         # 参考站点分级：可逐组件拆解 / 只取原理与取值 / 仅作灵感
 docs/entry-backlog.json       # 候选池：状态、展厅、来源、备注（pnpm backlog 读写校验）
-docs/DESIGN.md                # 重设计后的设计系统：token、字阶、组件、页面原型、加页面步骤
-docs/REDESIGN-PLAN.md         # 这次重设计的分阶段方案与验收记录
+docs/DESIGN.md                # 设计系统：token、字阶、组件、页面原型、加页面步骤
+docs/REDESIGN-PLAN.md         # 上一版（索引档案）重设计的方案，仅作历史记录
 ```
 
 ## 双语是怎么做的
@@ -381,7 +380,7 @@ gh api -X PATCH repos/publieople/design-museum \
 
 转载或改编内容时请注明「前端设计博物馆」并保留许可声明。
 
-两个字体（JetBrains Mono、Space Grotesk）是 SIL OFL 1.1，许可全文在 `public/licenses/` 下，**会跟着构建进产物**（`dist/licenses/`），站点「怎么用」页也给了入口——OFL 要求许可与字体一起分发。
+四个字体（Noto Sans SC、Archivo、JetBrains Mono、Space Grotesk）都是 SIL OFL 1.1，许可全文在 `public/licenses/` 下，**会跟着构建进产物**（`dist/licenses/`），站点「怎么用」页也给了入口——OFL 要求许可与字体一起分发。
 
 ## 已知限制
 
@@ -396,7 +395,7 @@ gh api -X PATCH repos/publieople/design-museum \
 
 定位不变：**帮人把「我想要那种效果」翻译成一个准确的名字 + 一句 AI 能执行的需求**。零后端、零外部请求、不新增运行时依赖。
 
-当前状态（2026-11-25）：44 条词条（动效 / 交互 / 排版 / 视觉各 9，布局 8）、77 个预渲染页面、24 个现场页（`/live/<slug>/`）、26 对「别搞混」、279 条俗称、457 项测试、104 个 JS chunk；`pnpm check && pnpm build` 全绿，截图矩阵、像素回归、英文正文覆盖与 a11y 自检都挂在测试里。
+当前状态（2026-12-23）：44 条词条（动效 / 交互 / 排版 / 视觉各 9，布局 8）、77 个预渲染页面、24 个现场页（`/live/<slug>/`）、26 对「别搞混」、279 条俗称、458 项测试、107 个 JS chunk；`pnpm check && pnpm build` 全绿，截图矩阵、像素回归、英文正文覆盖与 a11y 自检都挂在测试里。
 
 ### 三条主线
 

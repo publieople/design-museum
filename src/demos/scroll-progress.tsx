@@ -71,11 +71,11 @@ export default function ScrollProgressDemo({ values, replayKey, locale = 'zh' }:
       <style>{KEYFRAMES}</style>
 
       <div className="flex items-baseline justify-between gap-2">
-        <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">
+        <p className="tabular-nums text-[12px] tracking-widest opacity-60">
           scroll progress
         </p>
         <span
-          className="rounded border px-1.5 py-0.5 font-mono text-[9px]"
+          className="rounded border px-1.5 py-0.5 tabular-nums text-[10px]"
           style={{ borderColor: 'color-mix(in srgb, var(--stage-ink) 22%, transparent)' }}
         >
           {cssTimeline ? pick(T.native, locale) : pick(T.fallback, locale)}
@@ -124,35 +124,35 @@ export default function ScrollProgressDemo({ values, replayKey, locale = 'zh' }:
           </div>
 
           <div className="px-4 pb-4 pt-3">
-            <p className="font-mono text-[10px] opacity-50">{pick(T.hint, locale)}</p>
+            <p className="tabular-nums text-[12px] opacity-50">{pick(T.hint, locale)}</p>
             <p className="mt-2 font-display text-[15px] font-semibold leading-snug">
               {zh ? '读完这一页，线就满了' : 'Reach the end and the line is full'}
             </p>
             <div className="mt-3 flex flex-col gap-3">
               {CHAPTERS.map((chapter) => (
                 <section key={chapter} className="border-t pt-2" style={{ borderColor: 'color-mix(in srgb, var(--stage-ink) 10%, transparent)' }}>
-                  <p className="font-mono text-[9px] uppercase tracking-widest opacity-45">
+                  <p className="tabular-nums text-[10px] tracking-widest opacity-45">
                     {pick(T.chapter, locale).replace('{n}', String(chapter))}
                   </p>
                   <p className="mt-1 text-[11px] leading-relaxed opacity-75">{pick(T.body, locale)}</p>
                 </section>
               ))}
             </div>
-            <p className="mt-4 border-t pt-2 text-center font-mono text-[10px] uppercase tracking-widest opacity-50" style={{ borderColor: 'color-mix(in srgb, var(--stage-ink) 10%, transparent)' }}>
+            <p className="mt-4 border-t pt-2 text-center tabular-nums text-[12px] tracking-widest opacity-50" style={{ borderColor: 'color-mix(in srgb, var(--stage-ink) 10%, transparent)' }}>
               {pick(T.done, locale)}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="mt-2 flex items-baseline justify-between gap-2 font-mono text-[10px] opacity-60">
+      <div className="mt-2 flex items-baseline justify-between gap-2 tabular-nums text-[12px] opacity-60">
         <span>
           {pick(T.readout, locale)} {percent}%
         </span>
         <span>{height}px</span>
       </div>
       {!supported && mode !== 'js' ? (
-        <p className="mt-1 font-mono text-[10px] leading-relaxed opacity-55">{pick(T.unsupported, locale)}</p>
+        <p className="mt-1 tabular-nums text-[12px] leading-relaxed opacity-55">{pick(T.unsupported, locale)}</p>
       ) : null}
     </div>
   )

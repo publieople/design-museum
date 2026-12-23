@@ -46,7 +46,7 @@ export default function TabularNumbersDemo({ values, locale = 'zh' }: DemoProps)
         <span className="text-[11px]" style={{ color: 'var(--stage-muted)' }}>
           {pick(T.label, locale)}
         </span>
-        <span className="font-mono text-lg" style={numberStyle}>
+        <span className="tabular-nums text-lg" style={numberStyle}>
           {value.toLocaleString(locale === 'en' ? 'en-US' : 'zh-CN')}
         </span>
       </div>
@@ -59,7 +59,7 @@ export default function TabularNumbersDemo({ values, locale = 'zh' }: DemoProps)
           <span className="text-[11px]" style={{ color: 'var(--stage-muted)' }}>
             {locale === 'en' ? 'proportional' : '默认比例数字'}
           </span>
-          <span className="font-mono text-lg" style={{ ...numberStyle, fontVariantNumeric: 'proportional-nums' }}>
+          <span className="tabular-nums text-lg" style={{ ...numberStyle, fontVariantNumeric: 'proportional-nums' }}>
             {value.toLocaleString(locale === 'en' ? 'en-US' : 'zh-CN')}
           </span>
         </div>
@@ -71,7 +71,7 @@ export default function TabularNumbersDemo({ values, locale = 'zh' }: DemoProps)
         </span>
         <div className="mt-1 flex flex-col gap-1">
           {PRICES.map((price) => (
-            <span key={price} className="font-mono text-xs" style={numberStyle}>
+            <span key={price} className="tabular-nums text-xs" style={numberStyle}>
               {price}
             </span>
           ))}

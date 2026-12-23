@@ -176,7 +176,7 @@ export default function ScrollDrivenLive() {
         />
       </div>
 
-      <div className="pointer-events-none fixed right-4 top-4 z-40 max-w-[24ch] text-right font-mono text-[10px] leading-relaxed text-muted">
+      <div className="pointer-events-none fixed right-4 top-4 z-40 max-w-[24ch] text-right tabular-nums text-[13px] leading-relaxed text-muted">
         <p className="text-ink">
           {pick(T.progress, locale)} <span ref={readoutRef} className="text-accent">0%</span>
         </p>
@@ -195,7 +195,7 @@ export default function ScrollDrivenLive() {
                 {pick(T.title, locale)}
               </h2>
               <p className="max-w-[54ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-              <p className="mt-2 flex items-center gap-2 font-mono text-[11px] text-muted">
+              <p className="mt-2 flex items-center gap-2 tabular-nums text-[13px] text-muted">
                 <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
                 {pick(T.hint, locale)} ↓
               </p>
@@ -203,10 +203,10 @@ export default function ScrollDrivenLive() {
 
             <div className="flex justify-center lg:justify-end">
               <div
-                className="live-sda-card w-full max-w-sm border border-line-strong bg-raised p-6"
+                className="live-sda-card w-full max-w-sm rounded-[var(--radius-card)] bg-raised p-6"
                 style={live ? undefined : { transform: 'none' }}
               >
-                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                <div className="flex items-center justify-between tabular-nums text-[13px] text-muted">
                   <span>{pick(T.cardLabel, locale)}</span>
                   <span className="stamp">M-06</span>
                 </div>
@@ -240,7 +240,7 @@ export default function ScrollDrivenLive() {
               <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
                 {'0' + (index + 1)}
               </span>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 {pick(T.chapter, locale).replace('{n}', '0' + (index + 1))}
               </p>
             </div>
@@ -250,7 +250,7 @@ export default function ScrollDrivenLive() {
               </h2>
               <p className="text-body text-ink-2">{pick(chapter.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">{chapter.figure.join('\n')}</pre>
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">{chapter.figure.join('\n')}</pre>
           </div>
         </section>
       ))}
@@ -261,13 +261,13 @@ export default function ScrollDrivenLive() {
             <h2 className="font-display text-h3 text-ink">{pick(T.codeTitle, locale)}</h2>
             <span className="label-mono">4 + 1</span>
           </div>
-          <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {SNIPPET}
           </pre>
           <p className="max-w-[60ch] text-caption text-muted">{pick(T.codeNote, locale)}</p>
           <Link
             to={entryPath('scroll-driven')}
-            className="text-link self-start font-mono text-[11px] text-accent no-underline"
+            className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
           >
             {pick(T.back, locale)} →
           </Link>

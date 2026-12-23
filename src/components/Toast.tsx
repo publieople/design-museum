@@ -45,15 +45,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="pointer-events-none fixed bottom-4 left-4 z-50 flex flex-col items-start gap-2"
+        className="pointer-events-none fixed inset-x-4 bottom-5 z-50 flex flex-col items-center gap-2"
       >
         {items.map((item) => (
           <div
             key={item.id}
-            className={`rounded-[12px] border px-3 py-1.5 font-mono text-[11px] tracking-[0.02em] shadow-[var(--shadow-overlay)] ${
+            className={`rounded-[var(--radius-control)] px-4 py-2 text-caption font-semibold shadow-[var(--shadow-overlay)] ${
               item.tone === 'error'
-                ? 'border-accent bg-raised text-accent'
-                : 'border-line-strong bg-raised text-ink'
+                ? 'border-2 border-current bg-raised text-ink'
+                : 'bg-ink text-canvas'
             }`}
           >
             {item.message}

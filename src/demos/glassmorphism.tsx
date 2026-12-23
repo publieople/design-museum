@@ -55,7 +55,7 @@ export default function GlassmorphismDemo({ values, locale = 'zh' }: DemoProps) 
             {zh ? '背后是彩色色斑，面板把颜色透一点上来，再被模糊开。' : 'Color blobs sit behind; the panel lets some color through and blurs it.'}
           </p>
           <span
-            className="mt-3 inline-block rounded-full px-3 py-1 font-mono text-[10px]"
+            className="mt-3 inline-block rounded-full px-3 py-1 tabular-nums text-[12px]"
             style={{ background: 'rgba(255,255,255,0.22)' }}
           >
             glassmorphism
@@ -63,7 +63,7 @@ export default function GlassmorphismDemo({ values, locale = 'zh' }: DemoProps) 
         </div>
       </div>
       <p
-        className="mt-2 text-center font-mono text-[10px] opacity-60"
+        className="mt-2 text-center tabular-nums text-[12px] opacity-60"
         style={{ color: 'var(--stage-ink)' }}
       >
         {zh ? '把「描边不透明度」拖到 0，玻璃感就塌了' : 'Drag Border opacity to 0 and the glass collapses'}

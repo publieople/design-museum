@@ -98,6 +98,20 @@ export function withRouteTransition(apply: () => void) {
   }
 }
 
+const EXHIBIT_NAME = 'exhibit'
+let marked: HTMLElement | null = null
+
+/**
+ * 点墙上的展品时叫它一声：给它的壁龛起名 exhibit，和详情页的展台配成一对，
+ * 转场时浏览器就会把它从墙上移到新位置。
+ * 同一时刻只能有一个元素叫这个名字（重名会让整次转场作废），所以先摘掉上一个。
+ */
+export function markExhibit(element: HTMLElement | null) {
+  marked?.style.removeProperty('view-transition-name')
+  element?.style.setProperty('view-transition-name', EXHIBIT_NAME)
+  marked = element
+}
+
 /** 把主题偏好落到 <html data-theme>；system 时移除属性，交给 CSS 媒体查询 */
 export function applyTheme(theme: ThemeMode) {
   if (typeof document === 'undefined') return

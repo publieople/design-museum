@@ -22,13 +22,13 @@ export default function FluidTypeDemo({ values, stage, replayKey, locale = 'zh' 
         className="rounded-xl border p-3"
         style={{ width: boxWidth + '%', containerType: 'inline-size', borderColor: line, background: fill }}
       >
-        <p className="font-mono text-[10px] tracking-widest opacity-60">{zh ? 'cqw 容器' : 'cqw container'}</p>
+        <p className="tabular-nums text-[12px] tracking-widest opacity-60">{zh ? 'cqw 容器' : 'cqw container'}</p>
         <h3 className="font-display font-semibold leading-[1.15]" style={{ fontSize: formula }}>
           {zh ? '流体的字' : 'Fluid type'}
         </h3>
         <p className="mt-1 text-[11px] leading-relaxed opacity-70">{zh ? NOTE.zh : NOTE.en}</p>
       </div>
-      <p className="font-mono text-[10px] opacity-60">{formula}</p>
+      <p className="tabular-nums text-[12px] opacity-60">{formula}</p>
     </div>
   )
 }

@@ -38,10 +38,10 @@ export function LiveShell({
   const { prev, next } = liveNeighbours(demo.slug)
 
   return (
-    <div className="min-h-svh bg-canvas text-ink">
+    <div data-hall={entry.category} className="min-h-svh bg-canvas text-ink">
       <a
         href="#live-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:border focus:border-ink focus:bg-raised focus:px-3 focus:py-2 focus:text-caption"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-ink focus:px-4 focus:py-2 focus:text-caption focus:text-canvas"
       >
         {t('nav.skip')}
       </a>
@@ -56,53 +56,42 @@ export function LiveShell({
         aria-label={t('live.badge')}
         className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-3 sm:justify-start sm:px-4 sm:pb-4"
       >
-        <div className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[16px] border border-line-strong bg-raised px-3 py-2 font-mono text-[11px] shadow-[var(--shadow-overlay)]">
+        <div className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] flex-wrap items-center gap-x-4 gap-y-1 rounded-[var(--radius-control)] bg-wall px-4 py-2 text-caption text-wall-ink shadow-[var(--shadow-overlay)]">
           <Link
             to={entryPath(entry.slug)}
-            className="no-underline text-ink-2 hover:text-accent"
+            className="py-1 font-semibold no-underline hover:underline"
             aria-label={t('live.backEntry')}
           >
             ← {t('live.backEntry')}
           </Link>
-          <span aria-hidden="true" className="hidden text-line-strong sm:inline">
-            |
-          </span>
-          <span className="hidden text-muted sm:inline">{t('live.badge')}</span>
-          <span className="font-semibold text-ink">{entry.code}</span>
-          <span className="text-ink">{locale === 'en' ? entry.nameEn : entry.nameZh}</span>
-          {locale === 'en' ? null : (
-            <span className="hidden text-muted md:inline">{entry.nameEn}</span>
-          )}
+          <span>{locale === 'en' ? entry.nameEn : entry.nameZh}</span>
           {reduced ? (
-            <span className="hidden text-accent sm:inline">{t('live.reduced')}</span>
+            <span className="hidden sm:inline">{t('live.reduced')}</span>
           ) : null}
 
-          <span aria-hidden="true" className="mx-1 hidden text-line-strong sm:inline">
-            |
-          </span>
           <Link
             to={liveDemoPath(prev.slug)}
             aria-label={t('live.prev')}
             title={t('live.prev')}
-            className="flex items-center gap-1 no-underline text-ink-2 hover:text-accent"
+            className="-mx-1 flex size-9 items-center justify-center rounded-[var(--radius-control)] hover:bg-current/15"
           >
-            <IconArrowRight size={13} className="rotate-180" />
+            <IconArrowRight size={18} className="rotate-180" />
           </Link>
           <Link
             to={liveDemoPath(next.slug)}
             aria-label={t('live.next')}
             title={t('live.next')}
-            className="flex items-center gap-1 no-underline text-ink-2 hover:text-accent"
+            className="-mx-1 flex size-9 items-center justify-center rounded-[var(--radius-control)] hover:bg-current/15"
           >
-            <IconArrowRight size={13} />
+            <IconArrowRight size={18} />
           </Link>
           <Link
             to="/live"
-            className="ml-1 border border-line px-1.5 py-0.5 no-underline text-muted hover:border-ink hover:text-ink"
+            className="py-1 no-underline hover:underline"
           >
             {t('live.index')}
           </Link>
-          <span className="hidden text-muted lg:inline">{t('live.closeHint')}</span>
+          <span className="hidden opacity-85 lg:inline">{t('live.closeHint')}</span>
         </div>
       </nav>
     </div>

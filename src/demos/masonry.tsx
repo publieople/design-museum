@@ -61,15 +61,15 @@ export default function MasonryDemo({ values, locale = 'zh' }: DemoProps) {
                 background: 'color-mix(in srgb, var(--stage-ink) 9%, transparent)',
               }}
             >
-              <span className="font-mono text-[10px] opacity-55">
-                ${String(index + 1).padStart(2, '0')}
+              <span className="tabular-nums text-[12px] opacity-55">
+                {String(index + 1).padStart(2, '0')}
               </span>
               <span className="ml-1.5 text-[11px]">{label}</span>
             </button>
           )
         })}
       </div>
-      <p className="mt-2 text-center font-mono text-[10px] opacity-60">
+      <p className="mt-2 text-center tabular-nums text-[12px] opacity-60">
         {zh
           ? `点方块换高度 · ${masonry ? '按列填充' : '按行对齐'}`
           : `Tap a tile to resize - ${masonry ? 'fills by column' : 'aligns by row'}`}

@@ -4,51 +4,41 @@ import type { DemoShape, StageId } from '../data/types'
 import { useLocale, useT } from '../i18n'
 import { usePrefs } from '../lib/prefs'
 import { Link } from '../lib/router'
-import { Clamp } from './Clamp'
-import { CopyButton } from './CopyButton'
 import { DemoStage } from './DemoStage'
 import { IconArrowUpRight, IconReplay } from './icons'
 
 interface StageFrameProps {
-  code: string
-  title: string
-  titleEn: string
   shape: DemoShape
-  shapeLabel: string
-  loopLabel: string
-  /** 随参数实时生成的复制内容 */
-  copyValue: string
-  copyLabel: string
-  copyToast?: string
-  liveHref?: string
   stage: StageId
-  onStageChange: (stage: StageId) => void
+  /** 正直接挂在展厅墙上 */
+  wall: boolean
+  /** 这件展品能不能上墙；不能时不给「墙面」这个选项 */
+  canHang: boolean
+  /** null = 交还给墙面（或展品默认背景） */
+  onStageChange: (stage: StageId | null) => void
   onReplay: () => void
   loopable: boolean
+  liveHref?: string
   hint?: 'stage.needsScroll' | 'stage.tapToTry' | null
   children: ReactNode
 }
 
-/**
- * 详情页的演示窗口：顶栏放编号、名称与常驻的「复制给 AI」，
- * 舞台下方一排参数与重播，底栏给形态、循环与现场页入口。
- * 复制按钮跟着舞台粘性列一起停住，滚到参数工作台时也够得着。
- */
+function toolClass(active: boolean): string {
+  return `inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-caption no-underline transition-colors ${
+    active ? 'bg-wall-ink font-semibold text-wall' : 'hover:bg-current/14'
+  }`
+}
+
+/** 详情页的展台：一个大壁龛，下面一排换背景、循环、慢放、重播。 */
 export function StageFrame({
-  code,
-  title,
-  titleEn,
   shape,
-  shapeLabel,
-  loopLabel,
-  copyValue,
-  copyLabel,
-  copyToast,
-  liveHref,
   stage,
+  wall,
+  canHang,
   onStageChange,
   onReplay,
   loopable,
+  liveHref,
   hint = null,
   children,
 }: StageFrameProps) {
@@ -56,92 +46,77 @@ export function StageFrame({
   const locale = useLocale()
   const { loop, slow, setPref } = usePrefs()
 
-  const chip = (active: boolean) =>
-    [
-      'cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] tracking-wide transition-colors',
-      active ? 'bg-ink text-canvas' : 'text-ink-2 hover:text-accent',
-    ].join(' ')
-
-  // 展台是详情页的主件：墨线描边，控件与输出舱都退一档
   return (
-    <div className="plate plate-key overflow-hidden">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line px-3 py-2">
-        <span className="stamp">{code}</span>
-        <Clamp className="min-w-0 font-display text-[15px] font-semibold text-ink">{title}</Clamp>
-        <Clamp className="hidden min-w-0 font-mono text-[10px] text-muted sm:inline">{titleEn}</Clamp>
-        <CopyButton
-          text={copyValue}
-          label={copyLabel}
-          toastMessage={copyToast}
-          className="ml-auto"
-          variant="primary"
-          size="sm"
-        />
-      </div>
-
+    <div className="flex h-full min-w-0 flex-col">
       <DemoStage
-        flush
-        chrome={false}
+        wall={wall}
         stage={stage}
         shape={shape}
         loopable={loopable}
         hint={hint}
-        onStageChange={onStageChange}
         onReplay={onReplay}
+        className="flex min-h-[22rem] flex-1 flex-col justify-center [view-transition-name:exhibit] lg:min-h-[31rem]"
       >
         {children}
       </DemoStage>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-2 py-2">
-        <div
-          role="group"
-          aria-label={t('entry.stageGroup')}
-          className="flex overflow-hidden rounded-[10px] border border-line"
-        >
-          {STAGES.map((item) => (
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <div role="group" aria-label={t('entry.stageGroup')} className="-ml-1 flex flex-wrap gap-0.5">
+          {canHang ? (
             <button
-              key={item.id}
               type="button"
-              title={stageHint(item.id, locale)}
-              aria-pressed={item.id === stage}
-              onClick={() => onStageChange(item.id)}
-              className={chip(item.id === stage)}
+              aria-pressed={wall}
+              onClick={() => onStageChange(null)}
+              className={toolClass(wall)}
             >
-              {stageLabel(item.id, locale)}
+              {t('stage.wall')}
             </button>
-          ))}
+          ) : null}
+          {STAGES.map((item) => {
+            const active = !wall && item.id === stage
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={stageHint(item.id, locale)}
+                aria-pressed={active}
+                onClick={() => onStageChange(item.id)}
+                className={toolClass(active)}
+              >
+                {stageLabel(item.id, locale)}
+              </button>
+            )
+          })}
         </div>
 
-        <div className="flex items-center gap-0.5">
-          <button type="button" aria-pressed={loop} onClick={() => setPref('loop', !loop)} className={chip(loop)}>
-            {t('stage.loop')}
-          </button>
-          <button type="button" aria-pressed={slow} onClick={() => setPref('slow', !slow)} className={chip(slow)}>
-            {t('stage.slow')}
+        <div className="-mx-1 flex flex-wrap gap-0.5">
+          <button type="button" onClick={onReplay} className={toolClass(false)}>
+            <IconReplay size={16} />
+            {t('stage.replay')}
           </button>
           <button
             type="button"
-            onClick={onReplay}
-            className="flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 font-mono text-[10px] tracking-wide text-ink-2 transition-colors hover:text-accent"
+            aria-pressed={loop}
+            onClick={() => setPref('loop', !loop)}
+            className={toolClass(loop)}
           >
-            <IconReplay size={12} />
-            {t('stage.replay')}
+            {t('stage.loop')}
           </button>
-        </div>
-
-        <Clamp className="ml-auto min-w-0 font-mono text-[10px] text-muted">
-          {shapeLabel} · {loopLabel}
-        </Clamp>
-
-        {liveHref ? (
-          <Link
-            to={liveHref}
-            className="inline-flex items-center gap-1 font-mono text-[10px] text-accent no-underline hover:underline"
+          <button
+            type="button"
+            aria-pressed={slow}
+            onClick={() => setPref('slow', !slow)}
+            className={toolClass(slow)}
           >
-            {t('live.open')}
-            <IconArrowUpRight size={12} />
-          </Link>
-        ) : null}
+            {t('stage.slow')}
+          </button>
+          {liveHref ? (
+            <Link to={liveHref} className={toolClass(false)}>
+              {t('live.open')}
+              <IconArrowUpRight size={16} />
+            </Link>
+          ) : null}
+        </div>
       </div>
     </div>
   )

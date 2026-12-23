@@ -12,40 +12,32 @@ import { NotFound } from '../components/NotFound'
 
 function Cover({
   t,
-  code,
-  nameZh,
-  nameEn,
+  title,
+  subtitle,
   oneLiner,
   note,
   reduced,
 }: {
   t: Translate
-  code: string
-  nameZh: string
-  nameEn: string
+  title: string
+  subtitle: string
   oneLiner: string
   note: string
   reduced: boolean
 }) {
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-[88rem] flex-col justify-between gap-16 px-5 pb-28 pt-16 sm:px-8">
+    <div className="wall flex min-h-svh w-full flex-col justify-between gap-16 px-[clamp(1.25rem,4vw,4rem)] pb-28 pt-16">
       <div className="flex flex-col gap-5">
-        <p className="label-mono text-accent">
-          {t('live.badge')} · {code} · {nameEn}
-        </p>
-        <p className="max-w-[16ch] font-display text-display font-semibold leading-[1.06] text-ink">
-          {nameZh}
-        </p>
-        <p className="max-w-[52ch] text-body text-ink-2">{oneLiner}</p>
-        <p className="max-w-[58ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
-          {note}
-        </p>
-        {reduced ? <p className="font-mono text-[11px] text-accent">{t('live.reduced')}</p> : null}
+        <p className="font-display text-display font-extrabold">{title}</p>
+        <p className="text-h2 font-semibold">{subtitle}</p>
+        <p className="max-w-[40em] text-body">{oneLiner}</p>
+        <p className="max-w-[40em] text-body">{note}</p>
+        {reduced ? <p className="text-caption">{t('live.reduced')}</p> : null}
       </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4 font-mono text-[11px] text-muted">
+      <div className="flex flex-wrap items-center gap-3 text-caption">
         <span
           aria-hidden="true"
-          className="inline-block h-2 w-2 bg-accent"
+          className="inline-block h-2 w-2 bg-current"
           style={{ animation: 'museum-pulse 1.4s ease-in-out infinite' }}
         />
         <span>{t('live.loading')}</span>
@@ -78,9 +70,9 @@ export function LivePage({ slug }: { slug?: string }) {
 
   if (!demo || !meta || !loader || !Demo) {
     return (
-      <div className="mx-auto w-full max-w-[88rem] px-5 py-12 sm:px-8">
+      <main id="live-main">
         <NotFound />
-      </div>
+      </main>
     )
   }
 
@@ -88,9 +80,8 @@ export function LivePage({ slug }: { slug?: string }) {
   const cover = (
     <Cover
       t={t}
-      code={meta.code}
-      nameZh={meta.nameZh}
-      nameEn={meta.nameEn}
+      title={locale === 'en' ? meta.nameEn : meta.nameZh}
+      subtitle={locale === 'en' ? meta.nameZh : meta.nameEn}
       oneLiner={resolved.oneLiner}
       note={t(demo.noteKey)}
       reduced={reduced}

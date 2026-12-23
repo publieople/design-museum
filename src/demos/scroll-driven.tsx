@@ -93,9 +93,9 @@ export default function ScrollDrivenDemo({ values, replayKey, locale = 'zh' }: D
       <style>{KEYFRAMES}</style>
 
       <div className="flex items-baseline justify-between">
-        <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">scroll driven</p>
+        <p className="tabular-nums text-[12px] tracking-widest opacity-60">scroll driven</p>
         <span
-          className="rounded border px-1.5 py-0.5 font-mono text-[9px]"
+          className="rounded border px-1.5 py-0.5 tabular-nums text-[10px]"
           style={{ borderColor: 'color-mix(in srgb, var(--stage-ink) 22%, transparent)' }}
         >
           {native ? 'animation-timeline' : pick(T.fallback, locale)}
@@ -143,7 +143,7 @@ export default function ScrollDrivenDemo({ values, replayKey, locale = 'zh' }: D
             />
           </div>
 
-          <p className="mb-3 px-3 pt-3 font-mono text-[10px] opacity-60">
+          <p className="mb-3 px-3 pt-3 tabular-nums text-[12px] opacity-60">
             {pick(T.hint, locale)}
           </p>
           <div className="flex flex-col gap-2.5 px-3 pb-3">
@@ -169,7 +169,7 @@ export default function ScrollDrivenDemo({ values, replayKey, locale = 'zh' }: D
                     animationRange: native ? 'entry 0% cover ' + cover + '%' : 'normal',
                   }}
                 >
-                  <span className="font-mono text-[10px] opacity-50">0{position + 1}</span>
+                  <span className="tabular-nums text-[12px] opacity-50">0{position + 1}</span>
                   <span className="ml-2 text-[11px]">
                     {zh ? `第 ${index} 张卡片，滚到它就转正。` : `Card ${index}, straightens up as you scroll to it.`}
                   </span>
@@ -180,10 +180,10 @@ export default function ScrollDrivenDemo({ values, replayKey, locale = 'zh' }: D
         </div>
       </div>
 
-      <p className="mt-2 font-mono text-[10px] opacity-60">
+      <p className="mt-2 tabular-nums text-[12px] opacity-60">
         {footer}
       </p>
-      <p className="mt-1 font-mono text-[10px] opacity-50">
+      <p className="mt-1 tabular-nums text-[12px] opacity-50">
         {zh
           ? `最大旋转 ${rotate}deg · 降级时长 ${duration}ms`
           : `Max rotation ${rotate}deg · Fallback duration ${duration}ms`}

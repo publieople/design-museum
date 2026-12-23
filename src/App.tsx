@@ -1,6 +1,7 @@
 import { Suspense, useEffect } from 'react'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/Toast'
+import { ENTRY_META } from './data/meta'
 import { translate } from './i18n'
 import { lazyWithRetry } from './lib/lazyWithRetry'
 import { pageFor } from './lib/pageFor'
@@ -59,11 +60,17 @@ function Routes() {
     // 现场页的标题由页面自己写（要带词条名），这里别用站点标题盖掉它
     if (liveDetail) return
     const base = translate(locale, 'site.name')
+    // 词条页带上词条名，和预渲染写进 HTML 的标题一致
+    const entry = head === 'entry' ? ENTRY_META.find((item) => item.slug === param) : undefined
+    if (entry) {
+      document.title = `${locale === 'en' ? entry.nameEn : entry.nameZh} · ${base}`
+      return
+    }
     const titleKey = head && !devOnly ? TITLE_KEYS[head] : undefined
     document.title = titleKey
       ? `${translate(locale, titleKey)} · ${base}`
       : `${base} · ${translate(locale, 'site.tagline')}`
-  }, [head, devOnly, liveDetail, locale])
+  }, [head, param, devOnly, liveDetail, locale])
 
   return <Suspense fallback={<RouteFallback />}>{pageFor(head, param, PAGES, devOnly)}</Suspense>
 }

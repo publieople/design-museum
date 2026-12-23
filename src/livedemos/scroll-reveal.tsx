@@ -257,14 +257,14 @@ function ContrastPanel({
         <span className="label-mono text-ink-2">{label}</span>
         <span className="stamp">{code}</span>
       </figcaption>
-      <p className="font-mono text-[11px] text-accent">{count}</p>
+      <p className="tabular-nums text-[13px] text-accent">{count}</p>
       <ul className="flex flex-col">
         {rows.map((row, index) => (
           <li
             key={row.text + index}
             className="flex items-center gap-3 border-b border-line py-2 last:border-b-0"
           >
-            <span className="font-mono text-[10px] text-muted">
+            <span className="tabular-nums text-[13px] text-muted">
               {String(index + 1).padStart(2, '0')}
             </span>
             <span className={row.moves ? 'text-caption text-ink' : 'text-caption text-muted'}>
@@ -274,8 +274,8 @@ function ContrastPanel({
               aria-hidden="true"
               className={
                 row.moves
-                  ? 'ml-auto font-mono text-[11px] text-accent'
-                  : 'ml-auto font-mono text-[11px] text-muted'
+                  ? 'ml-auto tabular-nums text-[13px] text-accent'
+                  : 'ml-auto tabular-nums text-[13px] text-muted'
               }
             >
               {row.moves ? '↑' : '—'}
@@ -318,11 +318,11 @@ export default function ScrollRevealLive() {
             {pick(T.title, locale)}
           </h2>
           <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-          <p className="max-w-[58ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
+          <p className="max-w-[58ch] text-caption text-ink-2">
             {pick(T.heroNote, locale)}
           </p>
         </div>
-        <div className="mx-auto flex w-full max-w-[88rem] flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 font-mono text-[11px] text-muted">
+        <div className="mx-auto flex w-full max-w-[88rem] flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 tabular-nums text-[13px] text-muted">
           <span className="stamp">M-04</span>
           <span className="text-ink-2">{status}</span>
           <span className="ml-auto">{pick(T.hint, locale)} ↓</span>
@@ -388,8 +388,8 @@ export default function ScrollRevealLive() {
               rows={rowsFor(false)}
             />
           </div>
-          <p className="font-mono text-[11px] text-muted">{pick(T.legend, locale)}</p>
-          <p className="max-w-[60ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
+          <p className="tabular-nums text-[13px] text-muted">{pick(T.legend, locale)}</p>
+          <p className="max-w-[60ch] text-caption text-ink-2">
             {pick(T.takeaway, locale)}
           </p>
         </div>
@@ -410,7 +410,7 @@ export default function ScrollRevealLive() {
                 className="grid gap-2 border-t border-line py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6 lg:grid-cols-[9rem_minmax(0,0.9fr)_minmax(0,1.1fr)]"
               >
                 <dt className="label-mono text-muted">{pick(spec.label, locale)}</dt>
-                <dd className="font-mono text-[12px] text-ink">
+                <dd className="tabular-nums text-[13px] text-ink">
                   {typeof spec.value === 'string' ? spec.value : pick(spec.value, locale)}
                 </dd>
                 <dd className="text-caption text-ink-2">{pick(spec.note, locale)}</dd>
@@ -432,7 +432,7 @@ export default function ScrollRevealLive() {
             {T.avoid.map((item) => (
               <article key={item.code} className="plate flex flex-col gap-3 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span aria-hidden="true" className="font-mono text-[15px] text-accent">
+                  <span aria-hidden="true" className="tabular-nums text-[15px] text-accent">
                     ×
                   </span>
                   <span className="stamp">{item.code}</span>
@@ -459,17 +459,17 @@ export default function ScrollRevealLive() {
             </div>
             <span className="label-mono">M-04</span>
           </div>
-          <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {SNIPPET}
           </pre>
           <p className="max-w-[64ch] text-caption text-muted">{pick(T.codeNote, locale)}</p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 font-mono text-[11px] text-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 tabular-nums text-[13px] text-muted">
             <span className="stamp">M-04</span>
             <span className="text-ink-2">{status}</span>
           </div>
           <Link
             to={entryPath('scroll-reveal')}
-            className="text-link self-start font-mono text-[11px] text-accent no-underline"
+            className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
           >
             ← {pick(T.back, locale)}
           </Link>

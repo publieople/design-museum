@@ -241,7 +241,7 @@ type CardData = (typeof T.cards)[number]
 function SkeletonCard({ mismatch }: { mismatch: boolean }) {
   const titleH = mismatch ? 'h-3 w-3/5' : 'h-4 w-3/5'
   return (
-    <div className="flex flex-col gap-4 border border-line bg-surface p-4">
+    <div className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-surface p-4">
       <div className="flex items-center gap-3">
         <span className={'live-sk-bone ' + (mismatch ? 'h-6 w-6' : 'h-8 w-8')} />
         <span className={'live-sk-bone ' + (mismatch ? 'h-2 w-16' : 'h-2.5 w-20')} />
@@ -257,16 +257,16 @@ function SkeletonCard({ mismatch }: { mismatch: boolean }) {
 
 function RealCard({ card, locale }: { card: CardData; locale: 'zh' | 'en' }) {
   return (
-    <div className="flex flex-col gap-3 border border-line bg-surface p-4">
+    <div className="flex flex-col gap-3 rounded-[var(--radius-card)] bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <span className="label-mono text-accent">{pick(card.kind, locale)}</span>
-        <span className="font-mono text-[10px] text-muted">{pick(card.meta, locale)}</span>
+        <span className="tabular-nums text-[13px] text-muted">{pick(card.meta, locale)}</span>
       </div>
       <h3 className="font-display text-h3 leading-snug text-ink">{pick(card.title, locale)}</h3>
       <p className="text-caption text-ink-2">{pick(card.body, locale)}</p>
       <div className="mt-auto flex items-center gap-2 border-t border-line pt-3">
         <span className="h-6 w-6 border border-line-strong" aria-hidden="true" />
-        <span className="font-mono text-[10px] text-muted">{pick(card.meta, locale)}</span>
+        <span className="tabular-nums text-[13px] text-muted">{pick(card.meta, locale)}</span>
       </div>
     </div>
   )
@@ -311,7 +311,7 @@ export default function LiveSkeletonShimmer() {
           <button
             type="button"
             onClick={load}
-            className="border border-line-strong bg-raised px-3 py-1.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
+            className="border border-line-strong bg-raised px-3 py-1.5 tabular-nums text-[13px] text-ink transition-colors hover:border-ink"
           >
             {pick(ready ? T.reset : T.loadNow, locale)}
           </button>
@@ -320,7 +320,7 @@ export default function LiveSkeletonShimmer() {
             aria-pressed={mismatch}
             onClick={() => setMismatch((value) => !value)}
             className={
-              'border px-3 py-1.5 font-mono text-[11px] transition-colors ' +
+              'border px-3 py-1.5 tabular-nums text-[13px] transition-colors ' +
               (mismatch
                 ? 'border-accent bg-accent-soft text-ink'
                 : 'border-line-strong bg-raised text-ink hover:border-ink')
@@ -328,7 +328,7 @@ export default function LiveSkeletonShimmer() {
           >
             {pick(mismatch ? T.mismatch : T.mismatchOff, locale)}
           </button>
-          <span className="font-mono text-[10px] text-muted">
+          <span className="tabular-nums text-[13px] text-muted">
             {pick(ready ? T.phaseReady : T.phaseLoading, locale)}
           </span>
         </div>
@@ -343,7 +343,7 @@ export default function LiveSkeletonShimmer() {
           )}
         </div>
 
-        <p className="max-w-[58ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
+        <p className="max-w-[58ch] text-caption text-ink-2">
           {pick(T.heroNote, locale)}
         </p>
       </section>
@@ -367,7 +367,7 @@ export default function LiveSkeletonShimmer() {
               </h2>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </section>
@@ -392,7 +392,7 @@ export default function LiveSkeletonShimmer() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {SNIPPET}
           </pre>
         </div>
@@ -405,7 +405,7 @@ export default function LiveSkeletonShimmer() {
             <span className="label-mono">F-04</span>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {JS_SNIPPET}
             </pre>
             <div className="flex flex-col gap-3">
@@ -415,7 +415,7 @@ export default function LiveSkeletonShimmer() {
           </div>
           <Link
             to={entryPath('skeleton-shimmer')}
-            className="text-link self-start font-mono text-[11px] text-accent no-underline"
+            className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
           >
             {pick(T.back, locale)} →
           </Link>

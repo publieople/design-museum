@@ -189,17 +189,17 @@ export default function FluidTypeLive() {
               {pick(T.title, locale)}
             </h2>
             <p className="max-w-[54ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-            <p className="mt-1 flex items-start gap-2 border-l-2 border-accent pl-3 text-caption text-muted">
+            <p className="mt-1 flex items-start gap-2 text-caption text-muted">
               {pick(T.why, locale)}
             </p>
-            <p className="mt-2 flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="mt-2 flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)}
               <span aria-hidden="true">(375px → 1600px)</span>
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 border-l border-line pl-4 font-mono text-[10px] leading-relaxed text-muted sm:border-l-0 sm:border-t sm:pl-0 sm:pt-4">
+          <div className="flex flex-col gap-3 border-l border-line pl-4 tabular-nums text-[13px] leading-relaxed text-muted sm:border-l-0 sm:border-t sm:pl-0 sm:pt-4">
             {SCALE_ROWS.map((row) => (
               <div key={row.token} className="flex items-baseline justify-between gap-3">
                 <span className="text-ink-2">{row.token}</span>
@@ -225,7 +225,7 @@ export default function FluidTypeLive() {
                 <p className={'min-w-0 break-words font-display font-semibold text-ink ' + row.className}>
                   {pick(T.scaleSample, locale)}
                 </p>
-                <p className="shrink-0 font-mono text-[10px] text-muted">{row.token}</p>
+                <p className="shrink-0 tabular-nums text-[13px] text-muted">{row.token}</p>
               </div>
             ))}
           </div>
@@ -274,7 +274,7 @@ export default function FluidTypeLive() {
                 </div>
               </div>
 
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-4 font-mono text-[11px] sm:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-4 tabular-nums text-[13px] sm:grid-cols-4">
                 <div className="flex flex-col gap-1">
                   <dt className="label-mono">{pick(T.boxLabel, locale)}</dt>
                   <dd className="tabular-nums text-ink">{readout(measured?.box)}</dd>
@@ -294,7 +294,7 @@ export default function FluidTypeLive() {
               </dl>
             </div>
 
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
               {'clamp(1rem,\n  0.4rem + 7cqw,\n  4rem)\n\nclamp(1rem,\n  0.4rem + 7vw,\n  4rem)'}
             </pre>
           </div>
@@ -312,7 +312,7 @@ export default function FluidTypeLive() {
               <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
                 {'0' + (index + 1)}
               </span>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 {pick(T.sectionLabel, locale).replace('{n}', '0' + (index + 1))}
               </p>
             </div>
@@ -322,7 +322,7 @@ export default function FluidTypeLive() {
               </h3>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </div>
@@ -347,7 +347,7 @@ export default function FluidTypeLive() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {CSS_SNIPPET}
           </pre>
         </div>
@@ -360,7 +360,7 @@ export default function FluidTypeLive() {
             <span className="label-mono">clamp()</span>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {CSS_TEXT}
             </pre>
             <div className="flex flex-col gap-3">
@@ -368,7 +368,7 @@ export default function FluidTypeLive() {
               <p className="text-caption text-muted">{pick(T.reducedNote, locale)}</p>
               <Link
                 to={entryPath('fluid-type')}
-                className="text-link self-start font-mono text-[11px] text-accent no-underline"
+                className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
               >
                 {pick(T.back, locale)} →
               </Link>

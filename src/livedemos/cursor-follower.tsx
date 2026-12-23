@@ -401,7 +401,7 @@ export default function CursorFollowerLive() {
             <h2 className="mt-4 font-display text-display leading-[0.98] text-ink">{pick(T.title, locale)}</h2>
             <p className="mt-6 max-w-[58ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
             <p className="mt-3 max-w-[58ch] text-caption text-muted">{pick(T.lede2, locale)}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] text-muted">
+            <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 tabular-nums text-[13px] text-muted">
               <span className={'inline-flex items-center gap-2 ' + (follow ? 'text-ink-2' : 'text-accent')}>
                 <span aria-hidden="true" className={'inline-block h-2 w-2 ' + (follow ? 'bg-accent' : 'bg-line-strong')} />
                 {pick(status, locale)}
@@ -415,7 +415,7 @@ export default function CursorFollowerLive() {
             </div>
           </div>
 
-          <div className="w-full max-w-sm border border-line bg-raised p-5">
+          <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-raised p-5">
             <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2.5">
               <span className="label-mono">{pick(T.layersLabel, locale)}</span>
               <span className="stamp">M-08</span>
@@ -427,7 +427,7 @@ export default function CursorFollowerLive() {
               <span className="absolute left-[60%] top-[60%] h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" />
             </div>
             <p className="mt-2 text-caption text-muted">{pick(T.diagramNote, locale)}</p>
-            <dl className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3 font-mono text-[10px] text-muted">
+            <dl className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3 tabular-nums text-[13px] text-muted">
               <div className="flex items-baseline justify-between gap-3">
                 <dt>{pick(T.layerNative, locale)}</dt>
                 <dd className="text-ink-2">cursor: auto</dd>
@@ -445,7 +445,7 @@ export default function CursorFollowerLive() {
         <div className="border-t border-line pt-4">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="label-mono text-accent">{pick(T.fieldTitle, locale)}</h2>
-            <p className="max-w-[62ch] font-mono text-[11px] text-muted">{pick(T.fieldNote, locale)}</p>
+            <p className="max-w-[62ch] tabular-nums text-[13px] text-muted">{pick(T.fieldNote, locale)}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {HOTSPOTS.map((hotspot) => {
@@ -471,7 +471,7 @@ export default function CursorFollowerLive() {
                   <span
                     aria-hidden="true"
                     className={
-                      'font-mono text-[11px] text-accent transition-opacity duration-150 ' +
+                      'tabular-nums text-[13px] text-accent transition-opacity duration-150 ' +
                       (active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100')
                     }
                   >
@@ -498,7 +498,7 @@ export default function CursorFollowerLive() {
             <ul className="mt-4 flex flex-col gap-3">
               {T.whenList.map((item, index) => (
                 <li key={item.zh} className="flex gap-3 text-body text-ink-2">
-                  <span aria-hidden="true" className="mt-1 font-mono text-[11px] text-accent">
+                  <span aria-hidden="true" className="mt-1 tabular-nums text-[13px] text-accent">
                     {'0' + (index + 1)}
                   </span>
                   <span className="max-w-[46ch]">{pick(item, locale)}</span>
@@ -511,7 +511,7 @@ export default function CursorFollowerLive() {
             <ul className="mt-4 flex flex-col gap-3">
               {T.whenNotList.map((item, index) => (
                 <li key={item.zh} className="flex gap-3 text-body text-muted">
-                  <span aria-hidden="true" className="mt-1 font-mono text-[11px] text-line-strong">
+                  <span aria-hidden="true" className="mt-1 tabular-nums text-[13px] text-line-strong">
                     {'0' + (index + 1)}
                   </span>
                   <span className="max-w-[46ch]">{pick(item, locale)}</span>
@@ -537,7 +537,7 @@ export default function CursorFollowerLive() {
                 className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2"
               >
                 <dt className="text-caption text-muted">{pick(row.label, locale)}</dt>
-                <dd className="font-mono text-[11px] text-ink-2">{pick(row.value, locale)}</dd>
+                <dd className="tabular-nums text-[13px] text-ink-2">{pick(row.value, locale)}</dd>
               </div>
             ))}
           </dl>
@@ -550,11 +550,11 @@ export default function CursorFollowerLive() {
             <h2 className="font-display text-h3 text-ink">{pick(T.codeTitle, locale)}</h2>
             <span className="label-mono">JS</span>
           </div>
-          <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">{SNIPPET}</pre>
+          <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">{SNIPPET}</pre>
           <p className="max-w-[60ch] text-caption text-muted">{pick(T.codeNote, locale)}</p>
           <Link
             to={entryPath('cursor-follower')}
-            className="text-link self-start font-mono text-[11px] text-accent no-underline"
+            className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
           >
             {pick(T.back, locale)} →
           </Link>
