@@ -98,6 +98,30 @@ export function withRouteTransition(apply: () => void) {
   }
 }
 
+/**
+ * 首页换展厅：apply 里要用 flushSync 提交，浏览器才拍得到新的排布。
+ * 期间给 <html> 挂 data-wall-transition，每件展品凭 --tile 各自认领新旧位置（见 global.css）。
+ */
+export function withWallTransition(apply: () => void) {
+  const start = startViewTransition()
+  if (!start || prefersReducedMotion()) {
+    apply()
+    return
+  }
+
+  const root = document.documentElement
+  root.dataset.wallTransition = 'true'
+  const cleanup = () => {
+    delete root.dataset.wallTransition
+  }
+  try {
+    void start.call(document, apply).finished.then(cleanup, cleanup)
+  } catch {
+    cleanup()
+    apply()
+  }
+}
+
 const EXHIBIT_NAME = 'exhibit'
 let marked: HTMLElement | null = null
 
@@ -108,6 +132,10 @@ let marked: HTMLElement | null = null
  */
 export function markExhibit(element: HTMLElement | null) {
   marked?.style.removeProperty('view-transition-name')
+  // 从词条页点「相似展品」时，当前展台也叫这个名字，先让给被点的那件
+  for (const stage of document.querySelectorAll<HTMLElement>('.exhibit-stage')) {
+    stage.style.setProperty('view-transition-name', 'none')
+  }
   element?.style.setProperty('view-transition-name', EXHIBIT_NAME)
   marked = element
 }

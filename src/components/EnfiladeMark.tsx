@@ -1,4 +1,4 @@
-/** 从外到里的五道门：群青 → 石绿 → 朱磦 → 胭脂 → 藤黄，越往里越亮 */
+/** 从外到里的五道门，一间厅一盏灯的颜色 */
 const DOORS = ['motion', 'feedback', 'type', 'visual', 'layout'] as const
 
 /**
@@ -22,7 +22,7 @@ export function EnfiladeMark({ size = 24, className }: { size?: number; classNam
           y={index * 5}
           width={30 - index * 6}
           height={30 - index * 5}
-          fill={`var(--wall-${hall})`}
+          fill={`var(--lamp-${hall})`}
         />
       ))}
     </svg>

@@ -64,29 +64,26 @@ export function preferredStageFor(entry: Pick<EntryMeta, 'category'>): StageId {
   return entry.category === 'visual' ? 'photo' : 'light'
 }
 
-/** 直接挂在展厅墙上：底色与前景都取自 data-hall 给的墙面变量 */
+/** 不垫背景，直接放在展台上：底色透明，让 .niche 的灯光从后面透出来 */
 export const WALL_STYLE: StageStyle = {
-  background: 'var(--niche)',
-  color: 'var(--wall-ink)',
-  muted: 'color-mix(in srgb, var(--wall-ink) 82%, transparent)',
-  dark: true,
+  background: 'transparent',
+  color: 'var(--ink)',
+  muted: 'color-mix(in srgb, var(--ink) 72%, transparent)',
+  dark: false,
   base: 'var(--niche)',
 }
 
-/** 深色墙（配浅色字）的三间厅；藤黄与胭脂是浅墙 */
-const DARK_WALLS = new Set(['motion', 'feedback', 'type'])
-
 /**
- * 展品能不能不隔背景、直接上墙。
- * 质感类不行（毛玻璃后面得有东西可糊）；用户指定了展品背景时听用户的。
+ * 展品默认不隔背景、直接上墙；质感类的 demo 自己带着要糊的画面，也不用垫。
+ * 用户指定了展品背景时听用户的。
  */
-export function hangsOnWall(entry: Pick<EntryMeta, 'category'>, pref: StagePref): boolean {
-  return pref === 'auto' && entry.category !== 'visual'
+export function hangsOnWall(pref: StagePref): boolean {
+  return pref === 'auto'
 }
 
-/** 上墙时告诉 demo 自己站在深墙还是浅墙前：有些 demo 会据此挑卡片底色 */
-export function wallStageFor(entry: Pick<EntryMeta, 'category'>): StageId {
-  return DARK_WALLS.has(entry.category) ? 'dark' : 'light'
+/** 展台跟着界面主题走，demo 要知道自己站在深底还是浅底前：有些会据此挑卡片底色 */
+export function wallStageFor(dark: boolean): StageId {
+  return dark ? 'dark' : 'light'
 }
 
 /**

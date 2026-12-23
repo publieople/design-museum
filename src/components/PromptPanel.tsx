@@ -54,7 +54,7 @@ export function PromptPanel({ entry, values, stage }: PromptPanelProps) {
   ] as const
 
   return (
-    <section aria-label={t('prompt.title')} className="wall-label px-5 pb-5 pt-4">
+    <section aria-label={t('prompt.title')} className="border-t border-line py-5">
       <h2 className="text-h3">{t('prompt.title')}</h2>
       <p className="text-micro text-muted">
         {entry.controls.length > 0 ? t('prompt.live') : t('prompt.fixed')}
@@ -90,7 +90,7 @@ export function PromptPanel({ entry, values, stage }: PromptPanelProps) {
           hidden={tab !== item.id}
           className="mt-3"
         >
-          <p className={`scroll-thin max-h-56 overflow-y-auto ${item.className}`}>{item.text}</p>
+          <p className={`well scroll-thin max-h-44 overflow-y-auto px-4 py-3 ${item.className}`}>{item.text}</p>
           {item.id === 'link' ? (
             <p className="mt-2 text-micro text-muted">{t('prompt.shareHint')}</p>
           ) : null}
@@ -100,7 +100,7 @@ export function PromptPanel({ entry, values, stage }: PromptPanelProps) {
             toastMessage={item.toast}
             variant="primary"
             size="md"
-            className="mt-4 w-full"
+            className="mt-3 w-full"
           />
         </div>
       ))}

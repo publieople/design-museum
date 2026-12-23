@@ -20,23 +20,23 @@ interface SpecimenPlateProps {
 }
 
 /**
- * 墙上的一件展品：壁龛里是活的演示，下面贴一张白色展签。
+ * 墙上的一件展品：展台里是活的演示，下面是名字和一句话说明。
  *
- * 自己带 data-hall，所以放在哪一厅的墙上、或者放在没有墙的混排结果里都成立。
- * 进视口才挂 demo；悬停时灯打亮壁龛，不位移。
+ * 自己带 data-hall，所以跨厅混排时也认得自己那盏灯。
+ * 进视口才挂 demo；悬停时灯亮起来，不位移。
  */
 export function SpecimenPlate({ entry }: SpecimenPlateProps) {
   const t = useT()
   const locale = useLocale()
-  const { stage: stagePref } = usePrefs()
+  const { stage: stagePref, dark } = usePrefs()
   const { ref, inView } = useInView<HTMLLIElement>({ rootMargin: '240px' })
   const nicheRef = useRef<HTMLDivElement | null>(null)
   const [replayKey, replay] = useReplayKey()
 
   const resolved = useMemo(() => resolveMeta(entry, locale), [entry, locale])
   const values = useMemo(() => entry.defaults, [entry])
-  const wall = hangsOnWall(entry, stagePref)
-  const stage = wall ? wallStageFor(entry) : resolveStage(entry, stagePref)
+  const wall = hangsOnWall(stagePref)
+  const stage = wall ? wallStageFor(dark) : resolveStage(entry, stagePref)
 
   const hint = thumbHintKey(entry)
   const title = locale === 'en' ? resolved.nameEn : resolved.nameZh
@@ -44,7 +44,7 @@ export function SpecimenPlate({ entry }: SpecimenPlateProps) {
 
   return (
     <li ref={ref} data-hall={entry.category} className="exhibit relative flex flex-col">
-      <div ref={nicheRef} className="niche relative overflow-hidden">
+      <div ref={nicheRef} className="niche">
         {hasDemo(entry.slug) ? (
           <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
             <DemoStage
@@ -64,10 +64,9 @@ export function SpecimenPlate({ entry }: SpecimenPlateProps) {
         ) : (
           <div aria-hidden="true" className="aspect-[4/3] w-full" />
         )}
-        <span aria-hidden="true" className="stage-light" />
       </div>
 
-      <div className="wall-label mt-3 flex w-[86%] flex-1 flex-col px-3.5 pb-3 pt-2.5">
+      <div className="mt-3 flex flex-1 flex-col">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="text-h3">
             <Link
@@ -84,7 +83,7 @@ export function SpecimenPlate({ entry }: SpecimenPlateProps) {
           <span className="stamp">{resolved.code}</span>
         </div>
         <div className="flex items-baseline justify-between gap-3">
-          <Clamp className="min-w-0 text-caption font-medium text-ink-2">{subtitle}</Clamp>
+          <Clamp className="min-w-0 text-caption text-ink-2">{subtitle}</Clamp>
           {hint ? <span className="shrink-0 text-micro text-muted">{t(hint)}</span> : null}
         </div>
         <Clamp as="p" axis="y" lines={2} className="mt-1 text-[13px] leading-relaxed text-muted">

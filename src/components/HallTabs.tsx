@@ -11,7 +11,7 @@ interface HallTabsProps {
   onSelect: (value: string) => void
 }
 
-/** 选展厅：每个选项是一块刷了那面墙颜色的漆样。窄屏横滑。 */
+/** 选展厅：每间厅带着自己那盏灯的颜色，选中的底块在选项之间滑动。窄屏横滑。 */
 export function HallTabs({ active, onSelect }: HallTabsProps) {
   const t = useT()
   const locale = useLocale()
@@ -30,7 +30,7 @@ export function HallTabs({ active, onSelect }: HallTabsProps) {
     <nav
       ref={ref}
       aria-label={t('browse.railHint')}
-      className="edge-fade-x -m-1 flex gap-1.5 overflow-x-auto p-1 [scrollbar-width:none]"
+      className="edge-fade-x -m-1 flex min-w-0 gap-0.5 overflow-x-auto p-1 [scrollbar-width:none]"
     >
       {items.map((item) => {
         const selected = active === item.id
@@ -39,18 +39,21 @@ export function HallTabs({ active, onSelect }: HallTabsProps) {
             key={item.id || 'all'}
             type="button"
             data-hall={item.id || undefined}
-            aria-current={selected ? 'page' : undefined}
+            aria-current={selected ? 'true' : undefined}
             onClick={() => onSelect(item.id)}
-            className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-4 text-caption font-semibold ${
-              item.id ? 'bg-wall text-wall-ink' : 'bg-ink text-canvas'
-            } ${
-              selected
-                ? 'underline decoration-2 underline-offset-[0.35em]'
-                : 'decoration-1 underline-offset-[0.35em] hover:underline'
+            className={`relative isolate flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-3.5 text-caption transition-colors ${
+              selected ? 'text-ink' : 'text-ink-2 hover:bg-current/6'
             }`}
           >
-            {item.name}
-            <span className="font-normal tabular-nums">{item.count}</span>
+            {selected ? (
+              <span
+                aria-hidden="true"
+                className="hall-pill absolute inset-0 -z-10 rounded-[inherit] bg-accent-soft"
+              />
+            ) : null}
+            {item.id ? <span aria-hidden="true" className="lamp-dot" /> : null}
+            <span className="font-medium">{item.name}</span>
+            <span className="tabular-nums text-muted">{item.count}</span>
           </button>
         )
       })}

@@ -133,7 +133,7 @@ export function SearchBox({
           onFocus={() => setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
-          className="h-14 w-full rounded-[var(--radius-control)] border-2 border-ink bg-raised pl-13 pr-14 text-[1.0625rem] text-ink outline-none transition-shadow placeholder:text-muted focus:shadow-[0_0_0_4px_var(--accent-soft)]"
+          className="h-14 w-full rounded-[var(--radius-control)] border border-line-strong bg-raised pl-13 pr-14 text-[1.0625rem] text-ellipsis text-ink outline-none transition-[border-color,box-shadow] placeholder:text-muted focus:border-ink focus:shadow-[0_0_0_4px_var(--accent-soft)]"
         />
         {value ? (
           <button

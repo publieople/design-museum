@@ -5,16 +5,17 @@ import { useLocale, useT } from '../i18n'
 import { usePrefs } from '../lib/prefs'
 import { Link } from '../lib/router'
 import { DemoStage } from './DemoStage'
+import { STAGE_STYLES } from './stageStyles'
 import { IconArrowUpRight, IconReplay } from './icons'
 
 interface StageFrameProps {
   shape: DemoShape
   stage: StageId
-  /** 正直接挂在展厅墙上 */
+  /** 正直接放在展台的灯下 */
   wall: boolean
-  /** 这件展品能不能上墙；不能时不给「墙面」这个选项 */
+  /** 这件展品能不能不垫背景；不能时不给「墙面」这个选项 */
   canHang: boolean
-  /** null = 交还给墙面（或展品默认背景） */
+  /** null = 交还给灯光（或展品默认背景） */
   onStageChange: (stage: StageId | null) => void
   onReplay: () => void
   loopable: boolean
@@ -24,12 +25,14 @@ interface StageFrameProps {
 }
 
 function toolClass(active: boolean): string {
-  return `inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-caption no-underline transition-colors ${
-    active ? 'bg-wall-ink font-semibold text-wall' : 'hover:bg-current/14'
+  return `inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] px-3 text-caption no-underline transition-colors ${
+    active ? 'bg-current/8 font-medium' : 'text-ink-2 hover:bg-current/6'
   }`
 }
 
-/** 详情页的展台：一个大壁龛，下面一排换背景、循环、慢放、重播。 */
+const WALL_SWATCH = 'linear-gradient(to bottom, var(--lamp), var(--niche) 90%)'
+
+/** 详情页的展台：占满主画面，下面一条工具栏换背景、重播、循环、慢放。 */
 export function StageFrame({
   shape,
   stage,
@@ -46,47 +49,62 @@ export function StageFrame({
   const locale = useLocale()
   const { loop, slow, setPref } = usePrefs()
 
-  return (
-    <div className="flex h-full min-w-0 flex-col">
-      <DemoStage
-        wall={wall}
-        stage={stage}
-        shape={shape}
-        loopable={loopable}
-        hint={hint}
-        onReplay={onReplay}
-        className="flex min-h-[22rem] flex-1 flex-col justify-center [view-transition-name:exhibit] lg:min-h-[31rem]"
-      >
-        {children}
-      </DemoStage>
+  const backdrops = [
+    ...(canHang
+      ? [{ id: null, label: t('stage.wall'), title: t('stage.wall'), fill: WALL_SWATCH }]
+      : []),
+    ...STAGES.map((item) => ({
+      id: item.id,
+      label: stageLabel(item.id, locale),
+      title: `${stageLabel(item.id, locale)} · ${stageHint(item.id, locale)}`,
+      fill: STAGE_STYLES[item.id].background,
+    })),
+  ]
+  const current = wall ? null : stage
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-        <div role="group" aria-label={t('entry.stageGroup')} className="-ml-1 flex flex-wrap gap-0.5">
-          {canHang ? (
-            <button
-              type="button"
-              aria-pressed={wall}
-              onClick={() => onStageChange(null)}
-              className={toolClass(wall)}
-            >
-              {t('stage.wall')}
-            </button>
-          ) : null}
-          {STAGES.map((item) => {
-            const active = !wall && item.id === stage
+  return (
+    <div className="min-w-0">
+      <div className="niche exhibit-stage" data-lit={wall}>
+        <DemoStage
+          wall={wall}
+          stage={stage}
+          shape={shape}
+          loopable={loopable}
+          hint={hint}
+          onReplay={onReplay}
+          className="flex min-h-[22rem] flex-col justify-center lg:min-h-[max(26rem,min(calc(100svh-17.5rem),60vw))]"
+        >
+          {children}
+        </DemoStage>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div role="group" aria-label={t('entry.stageGroup')} className="flex items-center gap-1">
+          {backdrops.map((item) => {
+            const active = item.id === current
             return (
               <button
-                key={item.id}
+                key={item.id ?? 'wall'}
                 type="button"
-                title={stageHint(item.id, locale)}
+                title={item.title}
+                aria-label={item.label}
                 aria-pressed={active}
                 onClick={() => onStageChange(item.id)}
-                className={toolClass(active)}
+                className={`flex size-9 cursor-pointer items-center justify-center rounded-full border-2 transition-colors ${
+                  active ? 'border-ink' : 'border-transparent hover:border-line-strong'
+                }`}
               >
-                {stageLabel(item.id, locale)}
+                <span
+                  aria-hidden="true"
+                  className="size-6 rounded-full border border-current/20"
+                  style={{ background: item.fill }}
+                />
               </button>
             )
           })}
+          <span aria-hidden="true" className="ml-2 text-caption text-muted">
+            {backdrops.find((item) => item.id === current)?.label}
+          </span>
         </div>
 
         <div className="-mx-1 flex flex-wrap gap-0.5">

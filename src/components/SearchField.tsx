@@ -19,7 +19,7 @@ export function SearchField({
   placeholder,
 }: SearchFieldProps) {
   return (
-    <div className="flex h-12 items-center gap-3 rounded-[var(--radius-control)] border-2 border-ink bg-raised pl-3.5 pr-1.5 transition-shadow focus-within:shadow-[0_0_0_4px_var(--accent-soft)]">
+    <div className="flex h-12 items-center gap-3 rounded-[var(--radius-control)] border border-line-strong bg-raised pl-3.5 pr-1.5 transition-[border-color,box-shadow] focus-within:border-ink focus-within:shadow-[0_0_0_4px_var(--accent-soft)]">
       <IconSearch size={20} className="shrink-0" />
       <input
         id={id}

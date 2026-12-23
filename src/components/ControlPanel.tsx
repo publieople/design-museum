@@ -22,7 +22,7 @@ export function ControlPanel({ controls, values, onChange, onReset }: ControlPan
   if (controls.length === 0) return null
 
   return (
-    <section aria-label={t('control.title')} className="wall-label px-5 pb-5 pt-4">
+    <section aria-label={t('control.title')} className="border-t border-line py-5">
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 className="text-h3">{t('control.title')}</h2>
         <button type="button" onClick={onReset} className="text-link cursor-pointer text-caption text-ink-2">
@@ -40,7 +40,7 @@ export function ControlPanel({ controls, values, onChange, onReset }: ControlPan
               <label key={control.id} className="flex flex-col">
                 <span className="flex items-baseline justify-between gap-3 text-caption">
                   <span>{control.label}</span>
-                  <span className="font-bold tabular-nums text-accent">
+                  <span className="font-medium tabular-nums">
                     {formatControl(control, values)}
                   </span>
                 </span>

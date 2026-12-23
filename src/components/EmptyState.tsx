@@ -12,7 +12,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex min-h-64 flex-col items-start justify-end gap-2 rounded-[var(--radius-card)] bg-surface p-6 sm:p-8">
-      <p className="max-w-[28ch] font-display text-h3 font-extrabold text-ink">{title}</p>
+      <p className="max-w-[28ch] font-display text-h3 font-medium text-ink">{title}</p>
       {body ? <p className="max-w-[44ch] text-caption text-muted">{body}</p> : null}
       {action ? <div className="mt-3">{action}</div> : null}
     </div>

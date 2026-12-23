@@ -80,7 +80,7 @@ export default function ScrollSnapDemo({ values, replayKey, locale = 'zh' }: Dem
               }}
             >
               <span className="tabular-nums text-[12px] opacity-55">
-                ${String(i + 1).padStart(2, '0')}
+                {String(i + 1).padStart(2, '0')}
               </span>
               <span className="text-xs font-medium">{label}</span>
             </div>

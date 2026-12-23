@@ -86,6 +86,8 @@ interface PrefsApi extends Prefs {
   resetPrefs: () => void
   /** 系统当前是不是深色，theme=system 时用来解出实际主题 */
   systemDark: boolean
+  /** 界面现在实际是不是深色 */
+  dark: boolean
 }
 
 const PrefsContext = createContext<PrefsApi | null>(null)
@@ -144,7 +146,14 @@ export function PrefsProvider({
   }, [])
 
   const api = useMemo<PrefsApi>(
-    () => ({ ...prefs, setPref, setPrefAnimated, resetPrefs, systemDark }),
+    () => ({
+      ...prefs,
+      setPref,
+      setPrefAnimated,
+      resetPrefs,
+      systemDark,
+      dark: prefs.theme === 'dark' || (prefs.theme === 'system' && systemDark),
+    }),
     [prefs, setPref, setPrefAnimated, resetPrefs, systemDark],
   )
 

@@ -111,7 +111,7 @@ export function CheatSheetPage() {
             if (group.length === 0) return null
             return (
               <fieldset key={category.id} data-hall={category.id} className="min-w-0">
-                <legend className="wall mb-2 w-full px-3 py-2 font-display text-h3 font-extrabold">
+                <legend className="wall mb-2 w-full px-3 py-2 font-display text-h3 font-medium">
                   {locale === 'en' ? category.nameEn : category.nameZh}
                 </legend>
                 <ul className="grid gap-x-6 sm:grid-cols-2">

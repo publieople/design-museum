@@ -28,7 +28,7 @@ import { StageFrame } from '../components/StageFrame'
 import { hangsOnWall, resolveStage, wallStageFor } from '../components/stageStyles'
 import { IconExternal } from '../components/icons'
 
-/** 墙下面的一节说明 */
+/** 展台下面的一节说明 */
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
@@ -40,7 +40,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function BulletList({ items }: { items: string[] }) {
   return (
-    <ul className="flex list-disc flex-col gap-2 pl-5 text-ink-2 marker:text-accent">
+    <ul className="flex list-disc flex-col gap-2 pl-5 text-ink-2 marker:text-line-strong">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -49,15 +49,15 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 /**
- * 词条页：站在一件展品前面。
- * 上半页是那间厅的墙——名字、展台、参数、给 AI 的那句话都在一屏里；
- * 走下墙才是要读的东西：什么时候用、和谁容易混、哪里会踩坑。
+ * 词条页：一张工作台。
+ * 左边展台占满主画面，右边一栏是参数和给 AI 的那句话，跟着滚动停在原位；
+ * 展台往下才是要读的东西：什么时候用、和谁容易混、哪里会踩坑。
  */
 export function EntryDetailPage({ slug }: { slug?: string }) {
   const t = useT()
   const locale = useLocale()
   const route = useRoute()
-  const { stage: stagePref } = usePrefs()
+  const { stage: stagePref, dark } = usePrefs()
   const entry = findEntry(slug)
 
   // 初值从 URL 读一次：分享链接会带着别人调好的参数
@@ -112,179 +112,174 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
   }
 
   const category = categoryOf(entry.category)
-  const canHang = entry.category !== 'visual'
-  const wall = stageOverride === null && hangsOnWall(entry, stagePref)
-  const stage = stageOverride ?? (wall ? wallStageFor(entry) : resolveStage(entry, stagePref))
+  const canHang = hangsOnWall(stagePref)
+  const wall = stageOverride === null && canHang
+  const stage = stageOverride ?? (wall ? wallStageFor(dark) : resolveStage(entry, stagePref))
   const title = locale === 'en' ? resolved.nameEn : resolved.nameZh
   const subtitle = locale === 'en' ? resolved.nameZh : resolved.nameEn
 
   return (
     <article data-hall={entry.category} className="page">
-      <div className="wall bleed pb-14 pt-6">
-        <div>
-          <header className="grid items-end gap-x-12 gap-y-4 pb-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
-            <div className="flex flex-col gap-3">
-              <nav aria-label="breadcrumb" className="text-caption">
-                <Link to={`/browse?cat=${category.id}`} className="text-link">
-                  {locale === 'en' ? category.nameEn : category.nameZh}
-                </Link>
-                <span className="ml-3 tabular-nums">{resolved.code}</span>
-              </nav>
-              <h1 className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-                <span className="text-display">{title}</span>
-                <span className="text-h2 font-semibold">{subtitle}</span>
-              </h1>
-            </div>
-            <div className="flex flex-col gap-2">
-              <p className="text-body font-medium">{resolved.oneLiner}</p>
-              {resolved.aliases.length > 0 ? (
-                <p className="text-caption">
-                  {t('entry.aliases')}
-                  {resolved.aliases.join(locale === 'en' ? ', ' : '、')}
-                </p>
-              ) : null}
-            </div>
-          </header>
+      <div className="grid gap-x-10 gap-y-5 pb-24 pt-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_auto_1fr] xl:grid-cols-[minmax(0,1fr)_23rem]">
+        <header className="flex flex-col gap-1">
+          <nav aria-label="breadcrumb" className="flex items-center gap-2 text-caption text-muted">
+            <span aria-hidden="true" className="lamp-dot" />
+            <Link to={`/browse?cat=${category.id}`} className="no-underline hover:underline">
+              {locale === 'en' ? category.nameEn : category.nameZh}
+            </Link>
+            <span className="tabular-nums">{resolved.code}</span>
+          </nav>
+          <h1 className="flex flex-wrap items-baseline gap-x-4">
+            <span className="text-h1">{title}</span>
+            <span className="text-h3 font-normal text-muted">{subtitle}</span>
+          </h1>
+        </header>
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
-            {hasDemo(entry.slug) ? (
-              <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
-                <StageFrame
-                  shape={entry.demo.shape}
-                  stage={stage}
-                  wall={wall}
-                  canHang={canHang}
-                  loopable={shouldAutoLoop(entry)}
-                  liveHref={hasLiveDemo(entry.slug) ? liveDemoPath(entry.slug) : undefined}
-                  hint={interactionHintKey(entry)}
-                  onStageChange={(next) => {
-                    dirty.current = true
-                    setStageOverride(next)
-                  }}
-                  onReplay={replay}
-                >
-                  <DemoRunner
-                    slug={entry.slug}
-                    values={values}
-                    stage={stage}
-                    replayKey={replayKey}
-                    className={entry.demo.shape === 'stage' ? 'lg:[zoom:1.3]' : ''}
-                  />
-                </StageFrame>
-              </ErrorBoundary>
-            ) : (
-              <p className="niche p-8">{t('entry.demoMissing')}</p>
-            )}
-
-            <div className="flex min-w-0 flex-col gap-4">
-              <ControlPanel
-                controls={resolved.controls}
+        {hasDemo(entry.slug) ? (
+          <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
+            <StageFrame
+              shape={entry.demo.shape}
+              stage={stage}
+              wall={wall}
+              canHang={canHang}
+              loopable={shouldAutoLoop(entry)}
+              liveHref={hasLiveDemo(entry.slug) ? liveDemoPath(entry.slug) : undefined}
+              hint={interactionHintKey(entry)}
+              onStageChange={(next) => {
+                dirty.current = true
+                setStageOverride(next)
+              }}
+              onReplay={replay}
+            >
+              <DemoRunner
+                slug={entry.slug}
                 values={values}
-                onChange={(id, value) => {
-                  dirty.current = true
-                  setValues((prev) => ({ ...prev, [id]: value }))
-                }}
-                onReset={() => {
-                  dirty.current = true
-                  setValues(defaultValues(entry))
-                  setStageOverride(null)
-                }}
+                stage={stage}
+                replayKey={replayKey}
+                className={entry.demo.shape === 'stage' ? 'lg:[zoom:1.5]' : ''}
               />
-              <PromptPanel entry={resolved} values={values} stage={stageOverride} />
-            </div>
+            </StageFrame>
+          </ErrorBoundary>
+        ) : (
+          <p className="niche p-8">{t('entry.demoMissing')}</p>
+        )}
+
+        <aside className="scroll-thin min-w-0 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:-mx-2 lg:max-h-[calc(100svh-6rem)] lg:self-start lg:overflow-y-auto lg:px-2">
+          <div className="flex flex-col gap-2 pb-6 pt-1">
+            <p>{resolved.oneLiner}</p>
+            {resolved.aliases.length > 0 ? (
+              <p className="text-caption text-muted">
+                {t('entry.aliases')}
+                {resolved.aliases.join(locale === 'en' ? ', ' : '、')}
+              </p>
+            ) : null}
           </div>
-        </div>
-      </div>
+          <ControlPanel
+            controls={resolved.controls}
+            values={values}
+            onChange={(id, value) => {
+              dirty.current = true
+              setValues((prev) => ({ ...prev, [id]: value }))
+            }}
+            onReset={() => {
+              dirty.current = true
+              setValues(defaultValues(entry))
+              setStageOverride(null)
+            }}
+          />
+          <PromptPanel entry={resolved} values={values} stage={stageOverride} />
+        </aside>
 
-      <div className="grid gap-x-16 gap-y-12 py-16 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="flex max-w-[44em] flex-col gap-12">
-          <Section title={t('entry.whenToUse')}>
-            <BulletList items={resolved.whenToUse} />
-            <p className="text-caption text-muted">
-              {t('entry.scenes')}
-              {resolved.scenes
-                .map((scene) => sceneLabel(scene, locale))
-                .join(locale === 'en' ? ', ' : '、') || t('entry.unlimited')}
-            </p>
-          </Section>
+        <div className="grid content-start gap-x-14 gap-y-12 pt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+          <div className="flex max-w-[44em] flex-col gap-12">
+            <Section title={t('entry.whenToUse')}>
+              <BulletList items={resolved.whenToUse} />
+              <p className="text-caption text-muted">
+                {t('entry.scenes')}
+                {resolved.scenes
+                  .map((scene) => sceneLabel(scene, locale))
+                  .join(locale === 'en' ? ', ' : '、') || t('entry.unlimited')}
+              </p>
+            </Section>
 
-          {resolved.confusions.length > 0 ? (
-            <Section title={t('entry.confusions')}>
-              <ul className="flex flex-col gap-6">
-                {resolved.confusions.map((item) => {
-                  const target = resolveConfusionTarget(item.with, ENTRY_META)
-                  const targetMeta = target ? resolveMeta(target, locale) : null
-                  return (
-                    <li key={item.with} className="flex flex-col gap-1">
-                      <p className="font-semibold">{t('entry.confusionWith', { x: item.with })}</p>
-                      <p className="text-ink-2">{item.diff}</p>
-                      {targetMeta ? (
-                        <Link
-                          to={comparePath(entry.slug, targetMeta.slug)}
-                          className="text-link self-start text-caption text-accent"
-                        >
-                          {t('entry.openCompare', {
-                            x: locale === 'en' ? targetMeta.nameEn : targetMeta.nameZh,
-                          })}
-                        </Link>
-                      ) : null}
-                    </li>
-                  )
-                })}
+            {resolved.confusions.length > 0 ? (
+              <Section title={t('entry.confusions')}>
+                <ul className="flex flex-col gap-6">
+                  {resolved.confusions.map((item) => {
+                    const target = resolveConfusionTarget(item.with, ENTRY_META)
+                    const targetMeta = target ? resolveMeta(target, locale) : null
+                    return (
+                      <li key={item.with} className="flex flex-col gap-1">
+                        <p className="font-semibold">{t('entry.confusionWith', { x: item.with })}</p>
+                        <p className="text-ink-2">{item.diff}</p>
+                        {targetMeta ? (
+                          <Link
+                            to={comparePath(entry.slug, targetMeta.slug)}
+                            className="text-link self-start text-caption text-accent"
+                          >
+                            {t('entry.openCompare', {
+                              x: locale === 'en' ? targetMeta.nameEn : targetMeta.nameZh,
+                            })}
+                          </Link>
+                        ) : null}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </Section>
+            ) : null}
+
+            {resolved.pitfalls.length > 0 ? (
+              <Section title={t('entry.pitfalls')}>
+                <BulletList items={resolved.pitfalls} />
+              </Section>
+            ) : null}
+
+            <Section title={t('entry.reducedMotion')}>
+              <p className="text-ink-2">{resolved.reducedMotion}</p>
+            </Section>
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-12">
+            {resolved.spec.length > 0 ? (
+              <Section title={t('entry.spec')}>
+                <dl className="flex flex-col text-caption">
+                  {resolved.spec.map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex justify-between gap-6 border-b border-line py-2 first:pt-0"
+                    >
+                      <dt className="shrink-0 text-muted">{item.label}</dt>
+                      <dd className="text-right font-medium">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Section>
+            ) : null}
+
+            <Section title={t('entry.keywords')}>
+              <ul className="flex flex-wrap gap-1.5">
+                {resolved.keywords.map((keyword) => (
+                  <li key={keyword}>
+                    <Tag>{keyword}</Tag>
+                  </li>
+                ))}
               </ul>
             </Section>
-          ) : null}
 
-          {resolved.pitfalls.length > 0 ? (
-            <Section title={t('entry.pitfalls')}>
-              <BulletList items={resolved.pitfalls} />
-            </Section>
-          ) : null}
-
-          <Section title={t('entry.reducedMotion')}>
-            <p className="text-ink-2">{resolved.reducedMotion}</p>
-          </Section>
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-12">
-          {resolved.spec.length > 0 ? (
-            <Section title={t('entry.spec')}>
-              <dl className="flex flex-col text-caption">
-                {resolved.spec.map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex justify-between gap-6 border-b border-line py-2 first:pt-0"
-                  >
-                    <dt className="shrink-0 text-muted">{item.label}</dt>
-                    <dd className="text-right font-medium">{item.value}</dd>
-                  </div>
+            <Section title={t('entry.refs')}>
+              <ul className="flex flex-col gap-1.5 text-caption">
+                {resolved.refs.map((ref) => (
+                  <li key={ref.url}>
+                    <a href={ref.url} target="_blank" rel="noreferrer" className="text-link">
+                      {ref.label}
+                      <IconExternal size={13} className="ml-1 inline align-[-0.1em]" />
+                    </a>
+                  </li>
                 ))}
-              </dl>
+              </ul>
             </Section>
-          ) : null}
-
-          <Section title={t('entry.keywords')}>
-            <ul className="flex flex-wrap gap-1.5">
-              {resolved.keywords.map((keyword) => (
-                <li key={keyword}>
-                  <Tag>{keyword}</Tag>
-                </li>
-              ))}
-            </ul>
-          </Section>
-
-          <Section title={t('entry.refs')}>
-            <ul className="flex flex-col gap-1.5 text-caption">
-              {resolved.refs.map((ref) => (
-                <li key={ref.url}>
-                  <a href={ref.url} target="_blank" rel="noreferrer" className="text-link">
-                    {ref.label}
-                    <IconExternal size={13} className="ml-1 inline align-[-0.1em]" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Section>
+          </div>
         </div>
       </div>
 

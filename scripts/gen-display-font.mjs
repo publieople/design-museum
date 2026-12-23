@@ -53,7 +53,7 @@ mkdirSync(OUT_DIR, { recursive: true })
 
 const zh = await subsetFont(readFileSync(join(TOOLS, 'NotoSansSC.ttf')), chars, {
   targetFormat: 'woff2',
-  variationAxes: { wght: 900 },
+  variationAxes: { wght: 500 },
 })
 writeFileSync(join(OUT_DIR, 'museum-display-zh.woff2'), zh)
 

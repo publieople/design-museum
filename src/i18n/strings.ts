@@ -137,8 +137,8 @@ export const STRINGS = {
   'browse.tryFeel': { zh: '试试按感觉找 →', en: 'Try find by feel →' },
 
   'search.placeholder': {
-    zh: '试试「毛玻璃」「maoboli」「backdrop blur」…',
-    en: 'Try “frosted glass”, “maoboli”, “backdrop blur”…',
+    zh: '试试「毛玻璃」或「backdrop blur」',
+    en: 'Try “frosted glass” or “backdrop blur”',
   },
   'search.pinyinHint': {
     zh: '支持拼音与首字母：maoboli / mbl 都能找到毛玻璃',

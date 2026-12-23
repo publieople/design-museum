@@ -35,7 +35,7 @@ export function FilterRow({
   const large = size === 'lg'
   return (
     <fieldset className={`min-w-0 border-0 p-0${className ? ` ${className}` : ''}`}>
-      <legend className={large ? 'mb-3 font-display text-h2 font-extrabold' : 'label-mono mb-2'}>
+      <legend className={large ? 'mb-3 font-display text-h2 font-medium' : 'label-mono mb-2'}>
         {legend}
       </legend>
       <div className={`flex flex-wrap ${large ? 'gap-2' : 'gap-1.5'}`}>

@@ -32,11 +32,11 @@ import { hangsOnWall, resolveStage, wallStageFor } from '../components/stageStyl
 function Half({ entry, diff }: { entry: EntryMeta; diff: string | null }) {
   const t = useT()
   const locale = useLocale()
-  const { stage: stagePref } = usePrefs()
+  const { stage: stagePref, dark } = usePrefs()
   const [replayKey, replay] = useReplayKey()
   const resolved = resolveMeta(entry, locale)
-  const wall = hangsOnWall(entry, stagePref)
-  const stage = wall ? wallStageFor(entry) : resolveStage(entry, stagePref)
+  const wall = hangsOnWall(stagePref)
+  const stage = wall ? wallStageFor(dark) : resolveStage(entry, stagePref)
   const title = locale === 'en' ? resolved.nameEn : resolved.nameZh
 
   return (

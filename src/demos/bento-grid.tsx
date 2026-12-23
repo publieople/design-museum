@@ -61,7 +61,7 @@ export default function BentoGridDemo({ values, locale = 'zh' }: DemoProps) {
             >
               <span className="text-[11px] font-medium">{label}</span>
               <span className="tabular-nums text-[12px] opacity-55">
-                ${col}×${span.row}
+                {col}×{span.row}
               </span>
             </button>
           )

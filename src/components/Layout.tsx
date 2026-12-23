@@ -1,10 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ENTRY_META } from '../data/meta'
 import { CATEGORIES } from '../data/taxonomy'
-import type { CategoryId } from '../data/types'
 import { useLocale, useT } from '../i18n'
 import { useHeaderHidden } from '../lib/headerScroll'
-import { Link, useRoute, type Route } from '../lib/router'
+import { Link, useRoute } from '../lib/router'
 import { useModal } from '../lib/useModal'
 import { EnfiladeMark } from './EnfiladeMark'
 import { SearchDialog } from './SearchDialog'
@@ -12,7 +10,7 @@ import { SettingsMenu } from './SettingsMenu'
 import { IconClose, IconMenu, IconSearch } from './icons'
 
 const REPO_URL = 'https://github.com/publieople/design-museum'
-const GUTTER = 'px-[clamp(1.25rem,4vw,4rem)]'
+const GUTTER = 'px-[clamp(1.25rem,2.5vw,2.5rem)]'
 
 interface NavItem {
   to: string
@@ -23,20 +21,9 @@ function isActive(path: string, to: string): boolean {
   return path === to || path.startsWith(`${to}/`)
 }
 
-/** 当前地址站在哪一厅：词条页看词条，词条库看 ?cat=；其余页面在大厅，没有墙色 */
-function hallOf(route: Route): CategoryId | undefined {
-  const [head, slug] = route.segments
-  if (head === 'entry') return ENTRY_META.find((entry) => entry.slug === slug)?.category
-  if (head === 'browse') {
-    const cat = route.query.get('cat')
-    return CATEGORIES.find((category) => category.id === cat)?.id
-  }
-  return undefined
-}
-
 /**
  * 全站外壳：顶栏（馆标 / 导航 / 搜索 / 设置）、主栏、页脚。
- * 主栏不限宽：墙要能刷到屏幕边，版心由页面根元素的 .page 管。
+ * 主栏不限宽，版心由页面根元素的 .page 管。
  */
 export function Layout({ children }: { children: ReactNode }) {
   const t = useT()
@@ -88,14 +75,13 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <header
         className="site-header"
-        data-hall={hallOf(route)}
         data-hidden={headerHidden && !settingsOpen && !drawerOpen ? 'true' : undefined}
         onFocusCapture={() => setHeaderHidden(false)}
       >
         <div className={`flex h-16 items-center justify-between gap-3 sm:gap-6 ${GUTTER}`}>
           <Link to="/" className="flex min-w-0 items-center gap-2.5 no-underline">
             <EnfiladeMark size={26} />
-            <span className="font-display text-[0.9375rem] font-extrabold leading-tight sm:text-[1.0625rem]">
+            <span className="font-display text-[0.9375rem] font-medium leading-tight sm:text-[1.0625rem]">
               {t('site.name')}
             </span>
           </Link>
@@ -109,8 +95,8 @@ export function Layout({ children }: { children: ReactNode }) {
                     key={item.to}
                     to={item.to}
                     aria-current={active ? 'page' : undefined}
-                    className={`whitespace-nowrap py-1 text-[0.9375rem] decoration-2 underline-offset-[0.45em] ${
-                      active ? 'font-semibold underline' : 'no-underline hover:underline'
+                    className={`whitespace-nowrap py-1 text-[0.9375rem] transition-colors ${
+                      active ? 'font-medium text-ink no-underline' : 'text-muted no-underline hover:text-ink'
                     }`}
                   >
                     {item.label}
@@ -181,7 +167,7 @@ export function Layout({ children }: { children: ReactNode }) {
                       key={item.to}
                       to={item.to}
                       aria-current={active ? 'page' : undefined}
-                      className={`py-2 font-display text-[1.375rem] font-extrabold decoration-2 underline-offset-[0.3em] ${
+                      className={`py-2 font-display text-[1.375rem] font-medium decoration-2 underline-offset-[0.3em] ${
                         active ? 'underline' : 'no-underline'
                       }`}
                     >

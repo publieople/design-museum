@@ -91,12 +91,10 @@ export function SettingsMenu({
       <button
         type="button"
         aria-expanded={open}
-        onClick={() =>
-          setOpen((prev) => {
-            onOpenChange?.(!prev)
-            return !prev
-          })
-        }
+        onClick={() => {
+          setOpen(!open)
+          onOpenChange?.(!open)
+        }}
         className="flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-control)] text-body transition-colors hover:bg-current/12"
       >
         <IconSettings size={20} />

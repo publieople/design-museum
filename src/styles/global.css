@@ -1,23 +1,23 @@
 @import 'tailwindcss';
 
 /* ─────────────────────────────────────────────────────────────
-   上了色的展厅 —— 全站视觉基础层
+   白盒展厅 —— 全站视觉基础层
 
-   一条总规矩：颜色只属于墙。
-     - 外壳（顶栏、按钮、正文）全部无彩色：灰泥白、墨、几档灰；
-     - 彩色只有五种，一厅一面墙，元素上写 data-hall 就站进那间厅；
-     - 进了厅，--accent 也跟着换成那一厅的颜色，组件不用管自己在哪。
-   展品挂在墙上的 niche（壁龛）里，旁边贴一张白色 .wall-label（展签）。
+   一条总规矩：墙是白的，颜色来自展品和灯。
+     - 外壳与墙面只有中性色；
+     - 五间厅各有一盏灯（--lamp），元素上写 data-hall 就站到那盏灯下面；
+     - 灯只在三种时候亮：悬停、选中那间厅、站在词条页的展台前。
+   展品放在 .niche（展台）里，灯光画在展品后面，不会给展品染色。
    主题由 <html data-theme> 决定：无属性跟随系统，light/dark 手动锁定。
    设计说明见 docs/DESIGN.md。
    ───────────────────────────────────────────────────────────── */
 
 /* 标题字体：scripts/gen-display-font.mjs 生成的子集。
-   中文是 Noto Sans SC Black 只留站内用到的字，西文是 Archivo（字重 + 字宽两条轴）。 */
+   中文是 Noto Sans SC Medium 只留站内用到的字，西文是 Archivo（字重 + 字宽两条轴）。 */
 @font-face {
   font-family: 'Museum ZH';
   src: url('../assets/fonts/museum-display-zh.woff2') format('woff2');
-  font-weight: 700 900;
+  font-weight: 500;
   font-display: swap;
   unicode-range: U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
 }
@@ -35,116 +35,104 @@
   /* 只写在根元素上：scrollbar-* 不继承，展品舞台里的滚动容器不受影响 */
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
-  --canvas: #eef0f0;
-  --surface: #e3e7e7;
+  --canvas: #ffffff;
+  --surface: #f3f3f4;
   --raised: #ffffff;
-  --ink: #15181a;
-  --ink-2: #3a4145;
-  --muted: #596165;
-  --line: #ced4d5;
-  --line-strong: #7b8589;
-  --accent: #15181a;
+  --ink: #111113;
+  --ink-2: #3f3f45;
+  --muted: #696970;
+  --line: #e4e4e7;
+  --line-strong: #8b8b93;
+  --accent: #111113;
   --accent-ink: #ffffff;
-  --accent-soft: color-mix(in srgb, #15181a 9%, transparent);
-  --selection: color-mix(in srgb, #15181a 18%, transparent);
-  --overlay: rgba(12, 14, 16, 0.5);
+  --accent-soft: color-mix(in srgb, #111113 8%, transparent);
+  --selection: color-mix(in srgb, #111113 16%, transparent);
+  --overlay: rgba(17, 17, 19, 0.4);
+  --niche: #f3f3f4;
 
-  /* 五面墙：群青 / 石绿 / 藤黄 / 胭脂 / 朱磦。墙的深浅极性两个主题一致，
-     所以「这面墙上该用深字还是浅字」可以写死在 stageStyles.ts 里。 */
-  --wall-motion: #2a47a8;
-  --wall-feedback: #0f755e;
-  --wall-layout: #efb930;
-  --wall-visual: #ee9fb2;
-  --wall-type: #c23d1a;
-  --wall-ink-light: #ffffff;
-  --wall-ink-dark: #1a1410;
+  /* 五盏灯：只当光和小色点用，不印文字 */
+  --lamp-motion: #4361ff;
+  --lamp-feedback: #00bd7e;
+  --lamp-layout: #ffb700;
+  --lamp-visual: #ff5aa5;
+  --lamp-type: #ff6426;
+  --lamp-strength: 62%;
 
-  /* 展厅色的文字版：印在灰泥白上用，对 canvas / raised 都 ≥ 4.5:1 */
-  --hall-motion: #2a47a8;
-  --hall-feedback: #0a6350;
-  --hall-layout: #775200;
-  --hall-visual: #a3284f;
-  --hall-type: #b03412;
+  /* 灯色的文字版：对 canvas / surface 都 ≥ 4.5:1 */
+  --hall-motion: #2f49dc;
+  --hall-feedback: #00704a;
+  --hall-layout: #835500;
+  --hall-visual: #bd1763;
+  --hall-type: #b83806;
   --hall-ink: #ffffff;
 
-  /* 展签两个主题都是白卡片，只在夜里压暗一档 */
-  --label: #ffffff;
-
-  --radius-control: 4px;
-  --radius-card: 2px;
-  --radius-panel: 6px;
-  --shadow-4: 0 1px 3px rgba(12, 14, 16, 0.24);
-  --shadow-8: 0 2px 8px rgba(12, 14, 16, 0.18);
-  --shadow-16: 0 6px 18px rgba(12, 14, 16, 0.18);
-  --shadow-overlay: 0 24px 60px rgba(12, 14, 16, 0.32);
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 12px;
+  --shadow-4: 0 1px 2px rgba(17, 17, 19, 0.12);
+  --shadow-8: 0 2px 10px rgba(17, 17, 19, 0.1);
+  --shadow-16: 0 8px 24px rgba(17, 17, 19, 0.12);
+  --shadow-overlay: 0 24px 64px rgba(17, 17, 19, 0.2);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --canvas: #121416;
-    --surface: #1b1e21;
-    --raised: #22262a;
-    --ink: #f0f2f2;
-    --ink-2: #c7cdce;
-    --muted: #99a2a5;
-    --line: #30363a;
-    --line-strong: #6e787d;
-    --accent: #f0f2f2;
-    --accent-ink: #121416;
-    --accent-soft: color-mix(in srgb, #f0f2f2 12%, transparent);
-    --selection: color-mix(in srgb, #f0f2f2 24%, transparent);
-    --overlay: rgba(0, 0, 0, 0.66);
-    --wall-motion: #263f94;
-    --wall-feedback: #0d6450;
-    --wall-layout: #d8a427;
-    --wall-visual: #d9899d;
-    --wall-type: #a93517;
-    --hall-motion: #a3b7ff;
-    --hall-feedback: #74d0b4;
-    --hall-layout: #efc04a;
-    --hall-visual: #f5a9bc;
-    --hall-type: #ff9673;
-    --hall-ink: #121416;
-    --label: #e4e8e8;
-    --shadow-4: 0 1px 3px rgba(0, 0, 0, 0.5);
-    --shadow-8: 0 2px 8px rgba(0, 0, 0, 0.4);
-    --shadow-16: 0 6px 18px rgba(0, 0, 0, 0.45);
-    --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.6);
+    --canvas: #0f0f11;
+    --surface: #1a1a1d;
+    --raised: #1f1f23;
+    --ink: #f4f4f5;
+    --ink-2: #cdcdd3;
+    --muted: #9c9ca5;
+    --line: #2b2b30;
+    --line-strong: #72727b;
+    --accent: #f4f4f5;
+    --accent-ink: #0f0f11;
+    --accent-soft: color-mix(in srgb, #f4f4f5 11%, transparent);
+    --selection: color-mix(in srgb, #f4f4f5 24%, transparent);
+    --overlay: rgba(0, 0, 0, 0.64);
+    --niche: #1a1a1d;
+    --lamp-strength: 44%;
+    --hall-motion: #a6b5ff;
+    --hall-feedback: #62dcaf;
+    --hall-layout: #ffcb52;
+    --hall-visual: #ff9fca;
+    --hall-type: #ff9f78;
+    --hall-ink: #0f0f11;
+    --shadow-4: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-8: 0 2px 10px rgba(0, 0, 0, 0.4);
+    --shadow-16: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.6);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #121416;
-  --surface: #1b1e21;
-  --raised: #22262a;
-  --ink: #f0f2f2;
-  --ink-2: #c7cdce;
-  --muted: #99a2a5;
-  --line: #30363a;
-  --line-strong: #6e787d;
-  --accent: #f0f2f2;
-  --accent-ink: #121416;
-  --accent-soft: color-mix(in srgb, #f0f2f2 12%, transparent);
-  --selection: color-mix(in srgb, #f0f2f2 24%, transparent);
-  --overlay: rgba(0, 0, 0, 0.66);
-  --wall-motion: #263f94;
-  --wall-feedback: #0d6450;
-  --wall-layout: #d8a427;
-  --wall-visual: #d9899d;
-  --wall-type: #a93517;
-  --hall-motion: #a3b7ff;
-  --hall-feedback: #74d0b4;
-  --hall-layout: #efc04a;
-  --hall-visual: #f5a9bc;
-  --hall-type: #ff9673;
-  --hall-ink: #121416;
-  --label: #e4e8e8;
-  --shadow-4: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --shadow-8: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-16: 0 6px 18px rgba(0, 0, 0, 0.45);
-  --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --canvas: #0f0f11;
+  --surface: #1a1a1d;
+  --raised: #1f1f23;
+  --ink: #f4f4f5;
+  --ink-2: #cdcdd3;
+  --muted: #9c9ca5;
+  --line: #2b2b30;
+  --line-strong: #72727b;
+  --accent: #f4f4f5;
+  --accent-ink: #0f0f11;
+  --accent-soft: color-mix(in srgb, #f4f4f5 11%, transparent);
+  --selection: color-mix(in srgb, #f4f4f5 24%, transparent);
+  --overlay: rgba(0, 0, 0, 0.64);
+  --niche: #1a1a1d;
+  --lamp-strength: 44%;
+  --hall-motion: #a6b5ff;
+  --hall-feedback: #62dcaf;
+  --hall-layout: #ffcb52;
+  --hall-visual: #ff9fca;
+  --hall-type: #ff9f78;
+  --hall-ink: #0f0f11;
+  --shadow-4: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-8: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow-16: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.6);
 }
 
 @theme inline {
@@ -159,8 +147,7 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
-  --color-wall: var(--wall);
-  --color-wall-ink: var(--wall-ink);
+  --color-lamp: var(--lamp);
   --color-niche: var(--niche);
 
   --font-sans: 'Museum Latin', ui-sans-serif, system-ui, 'PingFang SC', 'Hiragino Sans GB',
@@ -172,18 +159,18 @@
   --font-specimen: 'Space Grotesk Variable', ui-sans-serif, system-ui, 'PingFang SC',
     'Microsoft YaHei', sans-serif;
 
-  --text-display: clamp(2.5rem, 1.1rem + 4.6vw, 5.25rem);
-  --text-display--line-height: 1.08;
-  --text-display--letter-spacing: -0.02em;
-  --text-h1: clamp(2.25rem, 1.3rem + 3.2vw, 4.25rem);
-  --text-h1--line-height: 1.1;
-  --text-h1--letter-spacing: -0.015em;
-  --text-h2: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-  --text-h2--line-height: 1.2;
-  --text-h2--letter-spacing: -0.01em;
-  --text-h3: 1.1875rem;
-  --text-h3--line-height: 1.35;
-  --text-h3--letter-spacing: 0;
+  --text-display: clamp(2.125rem, 1.2rem + 3.7vw, 4.75rem);
+  --text-display--line-height: 1.12;
+  --text-display--letter-spacing: -0.035em;
+  --text-h1: clamp(2rem, 1.4rem + 2vw, 3.25rem);
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h2: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.4;
+  --text-h3--letter-spacing: -0.005em;
   --text-body: 1rem;
   --text-body--line-height: 1.75;
   --text-caption: 0.875rem;
@@ -193,6 +180,7 @@
 
   --radius-plate: var(--radius-card);
 }
+
 
 /* ── 基础排版 ─────────────────────────────────────────────── */
 @layer base {
@@ -245,7 +233,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 800;
+    font-weight: 500;
     text-wrap: balance;
   }
 
@@ -298,103 +286,117 @@
   }
 }
 
-/* ── 展厅 ─────────────────────────────────────────────────────
-   元素上写 data-hall="<展厅 id>" 就站进那间厅：
-     --wall / --wall-ink   墙面与墙上的字
-     --niche               壁龛，比墙深一档，展品放在里面
-     --hall                印在灰泥白上的同色文字
-   强调色一并换掉，厅里的按钮、滑杆、当前项自动跟墙走。 */
+/* ── 展厅与灯 ─────────────────────────────────────────────────
+   元素上写 data-hall="<展厅 id>" 就站到那间厅的灯下：
+     --lamp   灯的颜色，只当光和小色点用
+     --hall   同色的文字版
+   强调色一并换掉，厅里的按钮、滑杆、当前项自动跟着走。 */
 [data-hall='motion'] {
   --hall: var(--hall-motion);
-  --wall: var(--wall-motion);
-  --wall-ink: var(--wall-ink-light);
+  --lamp: var(--lamp-motion);
 }
 [data-hall='feedback'] {
   --hall: var(--hall-feedback);
-  --wall: var(--wall-feedback);
-  --wall-ink: var(--wall-ink-light);
+  --lamp: var(--lamp-feedback);
 }
 [data-hall='layout'] {
   --hall: var(--hall-layout);
-  --wall: var(--wall-layout);
-  --wall-ink: var(--wall-ink-dark);
+  --lamp: var(--lamp-layout);
 }
 [data-hall='visual'] {
   --hall: var(--hall-visual);
-  --wall: var(--wall-visual);
-  --wall-ink: var(--wall-ink-dark);
+  --lamp: var(--lamp-visual);
 }
 [data-hall='type'] {
   --hall: var(--hall-type);
-  --wall: var(--wall-type);
-  --wall-ink: var(--wall-ink-light);
+  --lamp: var(--lamp-type);
 }
 
 [data-hall] {
   --accent: var(--hall);
   --accent-ink: var(--hall-ink);
   --accent-soft: color-mix(in srgb, var(--hall) 12%, transparent);
-  --niche: color-mix(in oklab, var(--wall), black 13%);
 }
 
-.wall {
-  background-color: var(--wall);
-  color: var(--wall-ink);
-}
-
-/* 展签：墙上的白卡片。夜里也是白的，所以里面的文字色固定用浅色主题那一套。 */
-.wall-label {
-  --ink: #15181a;
-  --ink-2: #3a4145;
-  --muted: #555d61;
-  --line: #ced4d5;
-  --line-strong: #7b8589;
-  --surface: #e9ecec;
-  --raised: #ffffff;
-  background: var(--label);
-  color: var(--ink);
+/* 展台：中性底，灯光画在 ::before 里，所以永远在展品后面 */
+.niche {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   border-radius: var(--radius-card);
-  box-shadow: 0 1px 2px rgba(12, 14, 16, 0.28);
+  background-color: var(--niche);
 }
 
-[data-hall='motion'] .wall-label,
-[data-hall='motion'].wall-label {
-  --accent: #2a47a8;
+.niche::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-18%);
+  background: radial-gradient(
+    105% 125% at 50% -12%,
+    color-mix(in oklab, var(--lamp, transparent) var(--lamp-strength), var(--niche)),
+    color-mix(in oklab, var(--lamp, transparent) calc(var(--lamp-strength) * 0.45), var(--niche)) 48%,
+    var(--niche) 88%
+  );
+  transition:
+    opacity 420ms ease,
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-[data-hall='feedback'] .wall-label,
-[data-hall='feedback'].wall-label {
-  --accent: #0a6350;
+
+.exhibit:hover .niche::before,
+.exhibit:focus-within .niche::before,
+.niche[data-lit='true']::before {
+  opacity: 1;
+  transform: none;
 }
-[data-hall='layout'] .wall-label,
-[data-hall='layout'].wall-label {
-  --accent: #775200;
+
+.exhibit-stage {
+  view-transition-name: exhibit;
 }
-[data-hall='visual'] .wall-label,
-[data-hall='visual'].wall-label {
-  --accent: #a3284f;
+
+/* 中性色块：清单抬头、索引卡。铺满整屏的 .bleed 不垫底色，墙就是页面本身。 */
+.wall {
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  color: var(--ink);
 }
-[data-hall='type'] .wall-label,
-[data-hall='type'].wall-label {
-  --accent: #b03412;
+
+.wall.bleed {
+  border-radius: 0;
+  background-color: transparent;
 }
-[data-hall] .wall-label,
-[data-hall].wall-label {
-  --accent-ink: #ffffff;
-  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+
+.wall-label {
+  border-radius: var(--radius-card);
+  background: var(--raised);
+  color: var(--ink);
+}
+
+/* 展厅的小色点 */
+.lamp-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--lamp);
 }
 
 /* ── 版心 ─────────────────────────────────────────────────────
-   页面根元素用 .page；需要顶到屏幕边的墙加 .bleed，里面的内容仍对齐版心。 */
+   页面根元素用 .page；需要顶到屏幕边的内容加 .bleed，里面仍对齐版心。 */
 .page,
 .bleed {
   display: grid;
 }
 
 .page {
-  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --gutter: clamp(1.25rem, 2.5vw, 2.5rem);
   grid-template-columns:
     [full-start] minmax(var(--gutter), 1fr)
-    [main-start] minmax(0, 86rem) [main-end]
+    [main-start] minmax(0, 104rem) [main-end]
     minmax(var(--gutter), 1fr) [full-end];
 }
 
@@ -409,62 +411,44 @@
   grid-template-columns: subgrid;
 }
 
-/* ── 首页平面图 ───────────────────────────────────────────────
-   五间厅色块相接，之间没有缝也没有线：墙刷到哪，厅就到哪。 */
-.plan {
+/* ── 首页展品墙 ───────────────────────────────────────────────
+   一排三到四件，同排等高、宽窄不一；每件占几格由 lib/hang.ts 算好写进 --span。 */
+.hang {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-column: full;
+  gap: 1.25rem 0.75rem;
 }
 
-.plan-lobby {
-  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 4rem);
+.hang-item {
+  min-width: 0;
 }
 
-.plan-room {
-  min-height: 21rem;
+.hang-item .niche {
+  height: 14rem;
 }
 
-@media (min-width: 48rem) {
-  .plan {
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .hang {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .plan-lobby,
-  .plan-room[data-hall='type'] {
+  .hang-item[data-wide='true'] {
     grid-column: 1 / -1;
   }
 }
 
-@media (min-width: 72rem) {
-  .plan {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: clamp(19rem, 40svh, 24rem) clamp(18rem, 38svh, 23rem) clamp(18rem, 38svh, 22rem);
-    grid-template-areas:
-      'lobby lobby lobby lobby lobby lobby lobby motion motion motion motion motion'
-      'lobby lobby lobby lobby lobby lobby lobby visual visual visual visual visual'
-      'type type type type layout layout layout layout layout feedback feedback feedback';
+@media (min-width: 64rem) {
+  .hang {
+    grid-template-columns: repeat(24, minmax(0, 1fr));
   }
-  .plan-lobby {
-    grid-area: lobby;
+  .hang-item {
+    grid-column: span var(--span);
   }
-  .plan-room[data-hall] {
-    min-height: 0;
-    grid-column: auto;
+  .hang-item .niche {
+    height: clamp(13rem, min(31svh, 23vw), 22rem);
   }
-  .plan-room[data-hall='motion'] {
-    grid-area: motion;
-  }
-  .plan-room[data-hall='visual'] {
-    grid-area: visual;
-  }
-  .plan-room[data-hall='type'] {
-    grid-area: type;
-  }
-  .plan-room[data-hall='layout'] {
-    grid-area: layout;
-  }
-  .plan-room[data-hall='feedback'] {
-    grid-area: feedback;
+  .hang-item[data-row='3'] .niche,
+  .hang-item[data-row='2'] .niche {
+    height: clamp(15rem, min(37svh, 27vw), 27rem);
   }
 }
 
@@ -473,7 +457,7 @@
 /* 字段名：小节里「这一栏是什么」。类名沿用旧的，现场页还在用。 */
 .label-mono {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -482,22 +466,22 @@
 .stamp {
   font-family: var(--font-display);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
   white-space: nowrap;
-  color: var(--accent);
+  color: var(--muted);
 }
 
-/* 白底面板：站在灰泥白上的独立一块（反查输入、现场页卡片）。 */
+/* 面板：反查输入、现场页卡片。 */
 .plate {
   border-radius: var(--radius-card);
-  background: var(--raised);
+  background: var(--surface);
   transition: background-color 160ms ease;
 }
 
 .plate-interactive:hover {
-  background: color-mix(in oklab, var(--raised), var(--ink) 4%);
+  background: color-mix(in oklab, var(--surface), var(--ink) 4%);
 }
 
 /* 内嵌面：代码块、预览。 */
@@ -548,44 +532,49 @@
 
 .range::-webkit-slider-runnable-track {
   height: 0.25rem;
+  border-radius: 1rem;
   background: linear-gradient(
     to right,
     var(--accent) var(--range-pct, 50%),
-    var(--line-strong) var(--range-pct, 50%)
+    var(--line) var(--range-pct, 50%)
   );
 }
 
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  margin-top: -0.5rem;
-  width: 0.625rem;
-  height: 1.25rem;
-  border: 0;
-  border-radius: 2px;
+  margin-top: -0.4375rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 3px solid var(--canvas);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--accent);
   background: var(--accent);
   transition: transform 150ms ease;
 }
 
 .range:active::-webkit-slider-thumb {
-  transform: scaleX(1.4);
+  transform: scale(1.15);
 }
 
 .range::-moz-range-track {
   height: 0.25rem;
-  background: var(--line-strong);
+  border-radius: 1rem;
+  background: var(--line);
 }
 
 .range::-moz-range-progress {
   height: 0.25rem;
+  border-radius: 1rem;
   background: var(--accent);
 }
 
 .range::-moz-range-thumb {
-  width: 0.625rem;
-  height: 1.25rem;
-  border: 0;
-  border-radius: 2px;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 3px solid var(--canvas);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--accent);
   background: var(--accent);
 }
 
@@ -594,25 +583,6 @@
   background: color-mix(in srgb, var(--ink) 9%, transparent);
   border-radius: 2px;
   animation: museum-pulse 1.4s ease-in-out infinite;
-}
-
-/* 展品悬停：灯打过来，壁龛亮一档。 */
-.niche {
-  background-color: var(--niche);
-}
-
-.exhibit .stage-light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(75% 90% at 50% 0%, rgba(255, 255, 255, 0.26), transparent 75%);
-  transition: opacity 260ms ease;
-}
-
-.exhibit:hover .stage-light,
-.exhibit:focus-within .stage-light {
-  opacity: 1;
 }
 
 /* ── 动效 ──────────────────────────────────────────────────── */
@@ -672,12 +642,26 @@
   }
 
   ::view-transition-group(exhibit) {
-    animation-duration: 420ms;
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 换展厅：留下的展品滑到新位置，其余淡出淡入。
+     名字只在这段时间里给（lib/viewTransition.ts 的 withWallTransition），免得和换页转场抢。 */
+  html[data-wall-transition] .hang-item {
+    view-transition-name: var(--tile);
+  }
+
+  html[data-wall-transition] .hall-pill {
+    view-transition-name: hall-pill;
+  }
+
+  html[data-wall-transition]::view-transition-group(*) {
+    animation-duration: 460ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-/* 顶栏：进了厅就跟墙同色（Layout 给它写 data-hall），看不出顶栏和墙的接缝。 */
 .site-header {
   position: sticky;
   top: 0;
@@ -685,11 +669,6 @@
   background-color: var(--canvas);
   color: var(--ink);
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.site-header[data-hall] {
-  background-color: var(--wall);
-  color: var(--wall-ink);
 }
 
 .site-header[data-hidden='true'] {

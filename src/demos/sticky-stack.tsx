@@ -69,7 +69,7 @@ export default function StickyStackDemo({ values, replayKey, locale = 'zh' }: De
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">{title}</span>
                 <span className="tabular-nums text-[12px] opacity-55">
-                  ${index + 1}/{cards.length}
+                  {index + 1}/{cards.length}
                 </span>
               </div>
               <p className="text-[11px] opacity-70">{pick(card.note, locale)}</p>

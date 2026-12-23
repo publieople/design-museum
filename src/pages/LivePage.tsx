@@ -28,7 +28,7 @@ function Cover({
   return (
     <div className="wall flex min-h-svh w-full flex-col justify-between gap-16 px-[clamp(1.25rem,4vw,4rem)] pb-28 pt-16">
       <div className="flex flex-col gap-5">
-        <p className="font-display text-display font-extrabold">{title}</p>
+        <p className="font-display text-display font-medium">{title}</p>
         <p className="text-h2 font-semibold">{subtitle}</p>
         <p className="max-w-[40em] text-body">{oneLiner}</p>
         <p className="max-w-[40em] text-body">{note}</p>
