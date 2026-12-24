@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { ENTRY_META } from '../data/meta'
 import { useLocale, useT } from '../i18n'
 import { hallSummaries } from '../lib/indexData'
@@ -16,6 +17,29 @@ export function HallTabs({ active, onSelect }: HallTabsProps) {
   const t = useT()
   const locale = useLocale()
   const ref = useEdgeFade<HTMLElement>('x')
+  const pillRef = useRef<HTMLSpanElement | null>(null)
+  const lastBox = useRef<{ left: number; width: number } | null>(null)
+
+  // 底块从上一项滑到这一项：先量出旧位置，再用 transform 补这段距离
+  useLayoutEffect(() => {
+    const pill = pillRef.current
+    const tab = pill?.parentElement
+    if (!pill || !tab) return
+    const box = { left: tab.offsetLeft, width: tab.offsetWidth }
+    const from = lastBox.current
+    lastBox.current = box
+    if (!from || !box.width || (from.left === box.left && from.width === box.width)) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    pill.animate(
+      {
+        transform: [
+          `translateX(${from.left - box.left}px) scaleX(${from.width / box.width})`,
+          'none',
+        ],
+      },
+      { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    )
+  }, [active])
 
   const items = [
     { id: '', name: t('browse.allHalls'), count: ENTRY_META.length },
@@ -47,8 +71,9 @@ export function HallTabs({ active, onSelect }: HallTabsProps) {
           >
             {selected ? (
               <span
+                ref={pillRef}
                 aria-hidden="true"
-                className="hall-pill absolute inset-0 -z-10 rounded-[inherit] bg-accent-soft"
+                className="absolute inset-0 origin-left -z-10 rounded-[inherit] bg-accent-soft"
               />
             ) : null}
             {item.id ? <span aria-hidden="true" className="lamp-dot" /> : null}

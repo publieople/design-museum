@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((item) => (
           <div
             key={item.id}
-            className={`rounded-[var(--radius-control)] px-4 py-2 text-caption font-semibold shadow-[var(--shadow-overlay)] ${
+            className={`toast rounded-[var(--radius-control)] px-4 py-2 text-caption font-semibold shadow-[var(--shadow-overlay)] ${
               item.tone === 'error'
                 ? 'border-2 border-current bg-raised text-ink'
                 : 'bg-ink text-canvas'

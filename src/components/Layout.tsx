@@ -3,8 +3,9 @@ import { CATEGORIES } from '../data/taxonomy'
 import { useLocale, useT } from '../i18n'
 import { useHeaderHidden } from '../lib/headerScroll'
 import { Link, useRoute } from '../lib/router'
+import { usePresence } from '../lib/presence'
 import { useModal } from '../lib/useModal'
-import { EnfiladeMark } from './EnfiladeMark'
+import { MuseumMark } from './MuseumMark'
 import { SearchDialog } from './SearchDialog'
 import { SettingsMenu } from './SettingsMenu'
 import { IconClose, IconMenu, IconSearch } from './icons'
@@ -34,6 +35,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawerRef = useModal(drawerOpen, () => setDrawerOpen(false))
+  const drawerMounted = usePresence(drawerOpen)
 
   const nav: NavItem[] = [
     { to: '/browse', label: t('nav.browse') },
@@ -79,8 +81,8 @@ export function Layout({ children }: { children: ReactNode }) {
         onFocusCapture={() => setHeaderHidden(false)}
       >
         <div className={`flex h-16 items-center justify-between gap-3 sm:gap-6 ${GUTTER}`}>
-          <Link to="/" className="flex min-w-0 items-center gap-2.5 no-underline">
-            <EnfiladeMark size={26} />
+          <Link to="/" className="brand flex min-w-0 items-center gap-2.5 no-underline">
+            <MuseumMark size={28} className="shrink-0" />
             <span className="font-display text-[0.9375rem] font-medium leading-tight sm:text-[1.0625rem]">
               {t('site.name')}
             </span>
@@ -134,10 +136,14 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      {drawerOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
+      {drawerMounted ? (
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          data-state={drawerOpen ? 'open' : 'closed'}
+          inert={!drawerOpen}
+        >
           <div
-            className="absolute inset-0 bg-[var(--overlay)]"
+            className="overlay-fade absolute inset-0 bg-[var(--overlay)]"
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
@@ -147,7 +153,7 @@ export function Layout({ children }: { children: ReactNode }) {
             aria-modal="true"
             aria-label={t('nav.menu')}
             tabIndex={-1}
-            className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col overflow-y-auto bg-raised px-6 py-4 shadow-[var(--shadow-overlay)] focus:outline-none"
+            className="drawer-slide absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col overflow-y-auto bg-raised px-6 py-4 shadow-[var(--shadow-overlay)] focus:outline-none"
           >
             <button
               type="button"
@@ -192,7 +198,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className={`site-footer bg-surface py-12 ${GUTTER}`}>
         <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
           <div className="flex max-w-[34ch] flex-col gap-3">
-            <EnfiladeMark size={56} />
+            <MuseumMark size={56} />
             <p className="text-caption text-ink-2">{t('site.footer')}</p>
           </div>
 

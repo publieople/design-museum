@@ -702,6 +702,8 @@ export const STRINGS = {
   // ── 上了色的展厅 ─────────────────────────────────────────────
   'stage.wall': { zh: '墙面', en: 'Wall' },
   'home.collection': { zh: '五个展厅，{n} 件活的展品', en: 'Five halls, {n} live exhibits' },
+  'home.pause': { zh: '暂停动画', en: 'Pause motion' },
+  'home.play': { zh: '继续播放', en: 'Resume motion' },
   'home.nickTitle': { zh: '你可能是这么叫它的', en: 'You probably call it…' },
   'home.nickBody': { zh: '点一个说法，看它的正式名字。', en: 'Pick a phrase to see its proper name.' },
   'home.nickAll': { zh: '全部俗称', en: 'All nicknames' },

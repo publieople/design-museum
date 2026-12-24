@@ -115,6 +115,22 @@ export function IconExternal(props: IconProps) {
   )
 }
 
+export function IconPause(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8.5 5.5v13M15.5 5.5v13" />
+    </Icon>
+  )
+}
+
+export function IconPlay(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M7.5 5v14l11-7z" />
+    </Icon>
+  )
+}
+
 export function IconReplay(props: IconProps) {
   return (
     <Icon {...props}>

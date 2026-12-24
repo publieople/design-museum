@@ -28,7 +28,7 @@ export interface ButtonClassOptions {
 export function buttonClass({ variant = 'primary', size = 'md' }: ButtonClassOptions = {}): string {
   return [
     'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-control)] border',
-    'font-semibold leading-tight no-underline transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50',
+    'font-semibold leading-tight no-underline transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50',
     VARIANTS[variant],
     SIZES[size],
   ].join(' ')

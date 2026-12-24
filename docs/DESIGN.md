@@ -84,7 +84,7 @@
 | `Tag` / `Kbd`（`Meta.tsx`） | 小标签 / 键帽 |
 | `EmptyState` | 空态 |
 | `Clamp` | 放不下的文字渐隐收尾 |
-| `EnfiladeMark` | 馆标，与 `public/favicon.svg` 同一个图形 |
+| `MuseumMark` | 馆标：D 形展品加一张展签，与 `public/favicon.svg` 同一个图形 |
 | `LiveShell` | 现场页外壳：一条浮动导航 |
 
 常用工具类：`.wall`、`.niche`、`.wall-label`、`.well`（内嵌输入框与代码块）、`.row-link`、`.text-link`、`.range`、`.scroll-thin`、`.edge-fade-x` / `.edge-fade-y`。
@@ -112,8 +112,12 @@
 
 ## 8. 动效与无障碍
 
-- 换页是淡入淡出；被点的展品从墙上走到详情页（`src/lib/viewTransition.ts` 的 `markExhibit`）。
+- 换页是淡入淡出；被点的展品从墙上走到详情页，后退时走回原位（`src/lib/viewTransition.ts`）。
+- 后退会回到离开时的滚动位置；首页选中的展厅记在 `?hall=` 里。
 - 悬停是灯光提亮，不位移。
+- 弹层用 `usePresence` 加 `data-state`：进场约 220ms，退场 160ms。
+- 循环动画优先只动 `transform` / `opacity`；逐帧变化直接写 DOM，不走 state。离屏的展品不播放。
+- 首页自动播放的墙必须留着「暂停动画」按钮。
 - `prefers-reduced-motion` 下关闭位移；会动的展品必须走 `usePrefersReducedMotion()`。
 - 文字对比度 ≥4.5:1，控件边界 ≥3:1，状态不只靠颜色区分。
 - 弹层要有 Esc、焦点陷阱和可读的名字。

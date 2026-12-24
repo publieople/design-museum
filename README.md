@@ -210,7 +210,7 @@ src/
 │   ├── loop.ts               # 循环策略：哪些演示该被自动重播
 │   ├── useModal.ts           # 弹层共用行为：焦点陷阱 / 滚动锁 / Esc
 │   └── replay.ts             # 循环重播用的计数器
-├── components/               # 外壳与通用件：Layout / LiveShell / SearchDialog / SearchBox / SearchField / HallTabs / EnfiladeMark / SpecimenPlate / PageHeader / PromptPanel / ControlPanel / DemoStage / DemoRunner / StageFrame / SettingsMenu / FilterRow / FilterDisclosure / Meta / EmptyState / Button / icons / NotFound ...
+├── components/               # 外壳与通用件：Layout / LiveShell / SearchDialog / SearchBox / SearchField / HallTabs / MuseumMark / SpecimenPlate / PageHeader / PromptPanel / ControlPanel / DemoStage / DemoRunner / StageFrame / SettingsMenu / FilterRow / FilterDisclosure / Meta / EmptyState / Button / icons / NotFound ...
 ├── pages/                    # 页面组件 + routeModules.ts（各页的动态 import 表）
 ├── prerenderApp.tsx          # 预渲染入口：静态 import 页面 + renderToStaticMarkup
 └── styles/global.css         # 设计 token（外壳 / 五面墙）、字阶、主题变量、切换过渡

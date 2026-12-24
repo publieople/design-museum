@@ -18,6 +18,8 @@ interface DemoRunnerProps {
    * 在宽卡片里只占一小块，两边全是空的。
    */
   fit?: boolean
+  /** 停住循环动画（首页的暂停按钮） */
+  paused?: boolean
   className?: string
 }
 
@@ -60,14 +62,17 @@ export function DemoRunner({
   replayKey,
   timeScale,
   fit = false,
+  paused = false,
   className = '',
 }: DemoRunnerProps) {
   const { slow, locale } = usePrefs()
   const hostRef = useRef<HTMLDivElement | null>(null)
   const [scale, setScale] = useState(1)
   const scaleRef = useRef(1)
+  // 缩略图要先量尺寸才知道缩多少：量好之前不露面，免得先大后小跳一下
+  const [ready, setReady] = useState(false)
   const scaleValue = timeScale ?? (slow ? 1 / 3 : 1)
-  useTimeScale(hostRef, scaleValue)
+  useTimeScale(hostRef, scaleValue, paused)
 
   const Demo = demoFor(slug)
 
@@ -134,16 +139,29 @@ export function DemoRunner({
     }
   }, [fit, measure, slug, stage])
 
+  const reveal = useCallback(() => {
+    measure()
+    setReady(true)
+  }, [measure])
+
   if (!Demo) return null
 
   return (
     <div
       ref={hostRef}
       className={`flex h-full w-full items-center justify-center ${className}`}
-      style={fit ? { transform: `scale(${scale})` } : undefined}
+      style={
+        fit
+          ? {
+              transform: `scale(${scale})`,
+              opacity: ready ? 1 : 0,
+              transition: 'opacity 320ms ease-out',
+            }
+          : undefined
+      }
     >
       <Suspense fallback={<DemoSkeleton stage={stage} />}>
-        {fit ? <FitReporter onMount={measure} /> : null}
+        {fit ? <FitReporter onMount={reveal} /> : null}
         {/* oxlint-disable-next-line react/static-components -- 组件来自静态注册表，slug 不变即同一引用 */}
         <Demo
           values={values}

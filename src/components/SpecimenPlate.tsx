@@ -43,7 +43,12 @@ export function SpecimenPlate({ entry }: SpecimenPlateProps) {
   const subtitle = locale === 'en' ? resolved.nameZh : resolved.nameEn
 
   return (
-    <li ref={ref} data-hall={entry.category} className="exhibit relative flex flex-col">
+    <li
+      ref={ref}
+      data-hall={entry.category}
+      data-slug={entry.slug}
+      className="exhibit relative flex flex-col"
+    >
       <div ref={nicheRef} className="niche">
         {hasDemo(entry.slug) ? (
           <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
@@ -53,7 +58,7 @@ export function SpecimenPlate({ entry }: SpecimenPlateProps) {
               shape={entry.demo.shape}
               still={thumbnailIsStill(entry)}
               stage={stage}
-              loopable={shouldAutoLoop(entry)}
+              loopable={inView && shouldAutoLoop(entry)}
               onReplay={replay}
             >
               {inView ? (

@@ -323,6 +323,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* 展品怎么动都只影响自己这一格，不牵连整页重新排版 */
+  contain: layout paint style;
   border-radius: var(--radius-card);
   background-color: var(--niche);
 }
@@ -638,7 +640,7 @@
   }
 
   ::view-transition-new(museum-page) {
-    animation: museum-page-in 260ms ease-out both;
+    animation: museum-page-in 300ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   ::view-transition-group(exhibit) {
@@ -646,19 +648,190 @@
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* 换展厅：留下的展品滑到新位置，其余淡出淡入。
-     名字只在这段时间里给（lib/viewTransition.ts 的 withWallTransition），免得和换页转场抢。 */
+  /* 页头始终压在最上面：展品飞过来时从它底下过 */
+  html:is([data-route-transition], [data-wall-transition]) .site-header {
+    view-transition-name: site-header;
+  }
+
+  ::view-transition-group(site-header) {
+    z-index: 10;
+    animation: none;
+  }
+
+  /* 转场期间也能继续点 */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  /* 换展厅：留下的展品滑到新位置，撤下的先缩一点退场，新来的随后补上。
+     名字只在这段时间里给（lib/viewTransition.ts 的 withWallTransition），免得和换页转场抢。
+     只拍展品，不拍整页，墙以外的东西照常响应。 */
+  html[data-wall-transition] {
+    view-transition-name: none;
+  }
+
   html[data-wall-transition] .hang-item {
     view-transition-name: var(--tile);
+    view-transition-class: tile;
   }
 
-  html[data-wall-transition] .hall-pill {
-    view-transition-name: hall-pill;
-  }
-
-  html[data-wall-transition]::view-transition-group(*) {
-    animation-duration: 460ms;
+  ::view-transition-group(.tile) {
+    animation-duration: 480ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-old(.tile):only-child {
+    animation: museum-tile-out 160ms ease-in both;
+  }
+
+  ::view-transition-new(.tile):only-child {
+    animation: museum-tile-in 420ms 110ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* 弹层：从触发它的那个角长出来，退场更快。时长与 lib/presence.ts 的 EXIT_MS 对应。 */
+  .overlay-fade {
+    animation: museum-page-in 200ms ease-out both;
+  }
+  .pop-in {
+    animation: museum-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .drawer-slide {
+    animation: museum-drawer 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  [data-state='closed'] .overlay-fade {
+    animation: museum-page-out 160ms ease-in both;
+  }
+  [data-state='closed'] .pop-in,
+  .pop-in[data-state='closed'] {
+    animation: museum-pop-out 140ms ease-in both;
+  }
+  [data-state='closed'] .drawer-slide {
+    animation: museum-drawer-out 160ms ease-in both;
+  }
+
+  /* 提示条总共停 2.2 秒（见 Toast.tsx），最后 200ms 用来退场 */
+  .toast {
+    animation:
+      museum-toast-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+      museum-pop-out 200ms 2000ms ease-in forwards;
+  }
+
+  .results-in {
+    animation: museum-page-in 280ms ease-out both;
+  }
+
+  /* 折叠面板：高度跟着内容展开。不支持的浏览器直接展开。 */
+  @supports selector(::details-content) {
+    .disclosure {
+      interpolate-size: allow-keywords;
+    }
+    .disclosure::details-content {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        height 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 200ms ease,
+        content-visibility 280ms allow-discrete;
+    }
+    .disclosure[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes museum-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@keyframes museum-tile-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes museum-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes museum-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes museum-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+@keyframes museum-drawer {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes museum-drawer-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* 两种状态叠在一格里交替：第一个是平时，第二个是 data-swapped='true' 时 */
+.swap {
+  display: inline-grid;
+  place-items: center;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.swap[data-swapped='true'] > :first-child,
+.swap[data-swapped='false'] > :last-child {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+/* 馆标上的展签：指到馆名时，把五间厅的灯色轮一遍 */
+.mark-label {
+  fill: var(--lamp-motion);
+}
+
+.brand:hover .mark-label {
+  animation: museum-mark-lamps 1.5s step-end;
+}
+
+@keyframes museum-mark-lamps {
+  0% {
+    fill: var(--lamp-feedback);
+  }
+  20% {
+    fill: var(--lamp-layout);
+  }
+  40% {
+    fill: var(--lamp-visual);
+  }
+  60% {
+    fill: var(--lamp-type);
+  }
+  80%,
+  100% {
+    fill: var(--lamp-motion);
   }
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { usePresence } from '../lib/presence'
 import { Clamp } from './Clamp'
 import { IconCheck, IconChevronDown } from './icons'
 
@@ -39,6 +40,7 @@ export function Select({
 }: SelectProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
+  const mounted = usePresence(open)
   const [active, setActive] = useState(0)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
@@ -124,13 +126,15 @@ export function Select({
         />
       </button>
 
-      {open ? (
+      {mounted ? (
         <ul
+          data-state={open ? 'open' : 'closed'}
+          inert={!open}
           id={`${id}-list`}
           role="listbox"
           aria-label={label}
-          className={`absolute top-full z-40 mt-1 min-w-full overflow-hidden rounded-[var(--radius-control)] bg-raised py-1 text-ink shadow-[var(--shadow-overlay)] ${
-            align === 'right' ? 'right-0' : 'left-0'
+          className={`pop-in absolute top-full z-40 mt-1 min-w-full overflow-hidden rounded-[var(--radius-control)] bg-raised py-1 text-ink shadow-[var(--shadow-overlay)] ${
+            align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           }`}
         >
           {options.map((option, index) => {

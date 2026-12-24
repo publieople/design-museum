@@ -20,7 +20,8 @@ function ringStyle(
     // 半透明的底会把整张卡压成灰扑扑的一层（"暗"的另一半原因），用舞台实底色混出真卡面
     '--dm-gb-surface': 'color-mix(in srgb, var(--stage-ink) 10%, var(--stage-bg, transparent))',
     '--dm-gb-flow': '0deg',
-    animation: animated ? 'dm-visual-gb-flow 6s linear infinite' : undefined,
+    // 每帧改自定义属性都要重算样式并重绘；一步 3°、每秒 20 步，细边上看不出区别，开销小得多
+    animation: animated ? 'dm-visual-gb-flow 6s steps(120) infinite' : undefined,
   } as CSSProperties
 }
 

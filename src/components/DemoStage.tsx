@@ -56,7 +56,9 @@ export function DemoStage({
   useEffect(() => {
     if (!interval || !loopable) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(onReplay, interval)
+    const timer = window.setInterval(() => {
+      if (!document.hidden) onReplay()
+    }, interval)
     return () => window.clearInterval(timer)
   }, [interval, loopable, onReplay])
 

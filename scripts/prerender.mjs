@@ -29,7 +29,36 @@ function replaceOnce(html, pattern, replacement, label) {
   return html.replace(pattern, replacement)
 }
 
-function pageHtml(shell, { title, description, canonical, body, jsonLd, ogType }) {
+/** 首屏标题用的两份字体：不预加载的话要等 CSS 下载完才开始请求 */
+const CRITICAL_FONTS = [
+  'src/assets/fonts/museum-display-zh.woff2',
+  'src/assets/fonts/museum-display-latin.woff2',
+]
+
+/** 这一页要用的 chunk（含它们的静态依赖），壳里已经有的不重复写 */
+function preloadTags(shell, manifest, sources) {
+  const files = new Set()
+  const visit = (key) => {
+    const chunk = manifest[key]
+    if (!chunk) throw new Error(`构建清单里找不到 ${key}，预加载标签写不出来`)
+    if (files.has(chunk.file)) return
+    files.add(chunk.file)
+    for (const dependency of chunk.imports ?? []) visit(dependency)
+  }
+  for (const source of sources) visit(source)
+
+  const fonts = CRITICAL_FONTS.map((key) => {
+    const file = manifest[key]?.file
+    if (!file) throw new Error(`构建清单里找不到字体 ${key}`)
+    return `<link rel="preload" as="font" type="font/woff2" href="${base}${file}" crossorigin />`
+  })
+  const modules = [...files]
+    .filter((file) => !shell.includes(file))
+    .map((file) => `<link rel="modulepreload" crossorigin href="${base}${file}" />`)
+  return [...fonts, ...modules].map((tag) => `    ${tag}\n`).join('')
+}
+
+function pageHtml(shell, { title, description, canonical, body, jsonLd, ogType, preload }) {
   let html = replaceOnce(shell, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`, '<title>')
   html = replaceOnce(
     html,
@@ -64,7 +93,7 @@ function pageHtml(shell, { title, description, canonical, body, jsonLd, ogType }
   html = replaceOnce(
     html,
     /<\/head>/,
-    `  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n  </head>`,
+    `${preload}    <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n  </head>`,
     '</head>',
   )
   return replaceOnce(html, /<div id="root"><\/div>/, `<div id="root">${body}</div>`, 'root 容器')
@@ -88,7 +117,22 @@ try {
   const { LIVE_DEMOS } = await server.ssrLoadModule('/src/data/live.ts')
   const { translate } = await server.ssrLoadModule('/src/i18n/index.tsx')
 
+  const { pageKeyFor } = await server.ssrLoadModule('/src/lib/pageFor.tsx')
+  const { ROUTE_MODULES } = await server.ssrLoadModule('/src/pages/routeModules.ts')
+
   const shell = await readFile(path.join(dist, 'index.html'), 'utf8')
+  const manifest = JSON.parse(await readFile(path.join(dist, '.vite/manifest.json'), 'utf8'))
+
+  // 页面文件名直接从 routeModules 的动态 import 里取，不在这里另抄一份对照表
+  const sourcesFor = (item) => {
+    const [head, param] = item.target.split('/').filter(Boolean)
+    const key = pageKeyFor(head, param, true)
+    const file = String(ROUTE_MODULES[key]).match(/pages\/(\w+)/)?.[1]
+    if (!file) throw new Error(`看不出 ${item.target} 用的是哪个页面文件`)
+    const sources = [`src/pages/${file}.tsx`]
+    if (item.entry) sources.push(`src/demos/${item.entry.slug}.tsx`)
+    return sources
+  }
   const pages = await loadPages()
   const siteName = translate('zh', 'site.name')
 
@@ -156,6 +200,7 @@ try {
       body: renderPage(item.target, pages),
       jsonLd,
       ogType: item.ogType,
+      preload: preloadTags(shell, manifest, sourcesFor(item)),
     })
     const dir = item.target === '/' ? dist : path.join(dist, item.target)
     await mkdir(dir, { recursive: true })

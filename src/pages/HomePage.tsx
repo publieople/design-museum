@@ -1,15 +1,18 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import { ENTRY_META, featuredMeta } from '../data/meta'
+import { CATEGORIES } from '../data/taxonomy'
 import type { EntryMeta } from '../data/types'
+import { preloadDemo } from '../demos/registry'
 import { useLocale, useT, type StringKey } from '../i18n'
 import type { Locale } from '../lib/prefs'
 import { usePrefs } from '../lib/prefs'
 import { hangSlots, type HangSlot } from '../lib/hang'
 import { resolveMeta } from '../lib/localize'
 import { shouldAutoLoop, thumbnailIsStill } from '../lib/loop'
+import { usePrefersReducedMotion } from '../lib/motion'
 import { useReplayKey } from '../lib/replay'
-import { Link } from '../lib/router'
+import { Link, useQueryUpdater, useRoute } from '../lib/router'
 import { markExhibit, withWallTransition } from '../lib/viewTransition'
 import { useInView } from '../lib/viewport'
 import { DemoRunner } from '../components/DemoRunner'
@@ -18,7 +21,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary'
 import { HallTabs } from '../components/HallTabs'
 import { SearchBox } from '../components/SearchBox'
 import { hangsOnWall, resolveStage, wallStageFor } from '../components/stageStyles'
-import { IconArrowRight } from '../components/icons'
+import { IconArrowRight, IconPause, IconPlay } from '../components/icons'
 
 /** 开馆时墙上挂的十一件：自己会动、颜色与黑白相间，每间厅至少一件 */
 const OPENING_SLUGS = [
@@ -37,8 +40,13 @@ const OPENING_SLUGS = [
 
 const OPENING = OPENING_SLUGS.flatMap((slug) => ENTRY_META.find((entry) => entry.slug === slug) ?? [])
 
+// 不等挂上墙才开始下载，免得代码到了之后再一件件往返
+if (typeof window !== 'undefined') OPENING_SLUGS.forEach((slug) => void preloadDemo(slug))
+
 /** 一次性动画每隔这么久重放一遍，不然墙过几秒就静止了 */
 const REPLAY_MS = 5200
+/** 相邻几件错开重放：同时重来像整面墙在闪，也会把开销挤在同一帧 */
+const REPLAY_STEP_MS = 640
 
 const ROUTES: { to: string; have: StringKey; sample: StringKey; tool: StringKey; code?: boolean }[] = [
   { to: '/reverse', have: 'home.haveCss', sample: 'home.haveCssSample', tool: 'nav.reverse', code: true },
@@ -63,10 +71,13 @@ interface HangingProps {
   slot: HangSlot
   /** 选中了这间厅：灯常亮，不用等悬停 */
   lit: boolean
+  /** 在墙上排第几 */
+  order: number
+  playing: boolean
 }
 
 /** 墙上的一件：展台里是活的演示，名字写在下面 */
-function Hanging({ entry, slot, lit }: HangingProps) {
+function Hanging({ entry, slot, lit, order, playing }: HangingProps) {
   const t = useT()
   const locale = useLocale()
   const { stage: stagePref, dark } = usePrefs()
@@ -82,6 +93,7 @@ function Hanging({ entry, slot, lit }: HangingProps) {
     <li
       ref={ref}
       data-hall={entry.category}
+      data-slug={entry.slug}
       data-row={slot.row}
       data-wide={slot.wide}
       className="hang-item exhibit relative"
@@ -95,8 +107,8 @@ function Hanging({ entry, slot, lit }: HangingProps) {
             stage={stage}
             shape={entry.demo.shape}
             still={thumbnailIsStill(entry)}
-            loopable={shouldAutoLoop(entry)}
-            autoReplayMs={REPLAY_MS}
+            loopable={playing && inView && shouldAutoLoop(entry)}
+            autoReplayMs={REPLAY_MS + (order % 5) * REPLAY_STEP_MS}
             onReplay={replay}
             className="h-full"
           >
@@ -106,6 +118,7 @@ function Hanging({ entry, slot, lit }: HangingProps) {
                 values={entry.defaults}
                 stage={stage}
                 replayKey={replayKey}
+                paused={!playing}
                 fit
               />
             ) : null}
@@ -139,7 +152,13 @@ export function HomePage() {
   const t = useT()
   const locale = useLocale()
   const [query, setQuery] = useState('')
-  const [hall, setHall] = useState('')
+  const [playing, setPlaying] = useState(true)
+  const reduced = usePrefersReducedMotion()
+  // 选中的展厅记在地址里：看完展品退回来，墙还是离开时的样子
+  const route = useRoute()
+  const updateQuery = useQueryUpdater()
+  const asked = route.query.get('hall') ?? ''
+  const hall = CATEGORIES.some((category) => category.id === asked) ? asked : ''
 
   const hanging = hall ? ENTRY_META.filter((entry) => entry.category === hall) : OPENING
   const slots = hangSlots(hanging.length)
@@ -151,7 +170,7 @@ export function HomePage() {
 
   const selectHall = (next: string) => {
     if (next === hall) return
-    withWallTransition(() => flushSync(() => setHall(next)))
+    withWallTransition(() => flushSync(() => updateQuery({ hall: next || null })))
   }
 
   return (
@@ -171,19 +190,31 @@ export function HomePage() {
         <h2 className="sr-only">{t('home.nowShowing')}</h2>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
           <HallTabs active={hall} onSelect={selectHall} />
-          <Link
-            to={hall ? `/browse?cat=${hall}` : '/browse'}
-            className="text-link inline-flex items-center gap-1.5 text-caption"
-          >
-            {t('home.collection', { n: ENTRY_META.length })}
-            <IconArrowRight size={16} />
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-caption">
+            {reduced ? null : (
+              <button
+                type="button"
+                onClick={() => setPlaying((value) => !value)}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 text-muted transition-colors hover:text-ink"
+              >
+                {playing ? <IconPause size={16} /> : <IconPlay size={16} />}
+                {t(playing ? 'home.pause' : 'home.play')}
+              </button>
+            )}
+            <Link
+              to={hall ? `/browse?cat=${hall}` : '/browse'}
+              className="text-link inline-flex items-center gap-1.5"
+            >
+              {t('home.collection', { n: ENTRY_META.length })}
+              <IconArrowRight size={16} />
+            </Link>
+          </div>
         </div>
         <ul className="hang">
           {hanging.map((entry, index) => {
             const slot = slots[index]
             return slot ? (
-              <Hanging key={entry.slug} entry={entry} slot={slot} lit={hall !== ''} />
+              <Hanging key={entry.slug} entry={entry} slot={slot} lit={hall !== ''} order={index} playing={playing} />
             ) : null
           })}
         </ul>

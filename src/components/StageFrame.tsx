@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { STAGES, stageHint, stageLabel } from '../data/taxonomy'
 import type { DemoShape, StageId } from '../data/types'
 import { useLocale, useT } from '../i18n'
@@ -31,6 +31,14 @@ function toolClass(active: boolean): string {
 }
 
 const WALL_SWATCH = 'linear-gradient(to bottom, var(--lamp), var(--niche) 90%)'
+
+/** 图标跟着转一圈：展品要是正好停在终点，光点一下看不出按到了没有 */
+function spinIcon(event: MouseEvent<HTMLButtonElement>) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  event.currentTarget
+    .querySelector('svg')
+    ?.animate({ rotate: ['0deg', '-360deg'] }, { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+}
 
 /** 详情页的展台：占满主画面，下面一条工具栏换背景、重播、循环、慢放。 */
 export function StageFrame({
@@ -108,7 +116,14 @@ export function StageFrame({
         </div>
 
         <div className="-mx-1 flex flex-wrap gap-0.5">
-          <button type="button" onClick={onReplay} className={toolClass(false)}>
+          <button
+            type="button"
+            onClick={(event) => {
+              spinIcon(event)
+              onReplay()
+            }}
+            className={toolClass(false)}
+          >
             <IconReplay size={16} />
             {t('stage.replay')}
           </button>

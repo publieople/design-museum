@@ -46,7 +46,7 @@ function Room({ category, entries }: { category: CategoryMeta; entries: EntryMet
   const t = useT()
   const locale = useLocale()
   return (
-    <section data-hall={category.id} className="wall bleed py-14 sm:py-20">
+    <section data-hall={category.id} className="results-in wall bleed py-14 sm:py-20">
       <div className="flex flex-col gap-10">
         <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
           <h2 className="text-display">{locale === 'en' ? category.nameEn : category.nameZh}</h2>
@@ -206,7 +206,7 @@ export function BrowsePage() {
           </section>
         </div>
       ) : mixed ? (
-        <section data-hall={hall?.id} className={`bleed pb-20 pt-4 ${hall ? 'wall' : ''}`}>
+        <section key={`${cat}-${sort}`} data-hall={hall?.id} className={`results-in bleed pb-20 pt-4 ${hall ? 'wall' : ''}`}>
           <h2 className="sr-only">{t('browse.results')}</h2>
           <ExhibitGrid entries={results} />
         </section>
@@ -214,7 +214,7 @@ export function BrowsePage() {
         CATEGORIES.map((category) => {
           const entries = results.filter((entry) => entry.category === category.id)
           return entries.length > 0 ? (
-            <Room key={category.id} category={category} entries={entries} />
+            <Room key={`${category.id}-${cat}`} category={category} entries={entries} />
           ) : null
         })
       )}

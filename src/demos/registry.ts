@@ -1,6 +1,6 @@
-import { type ComponentType, type LazyExoticComponent } from 'react'
+import type { ComponentType } from 'react'
 import type { DemoProps } from '../data/types'
-import { lazyWithRetry } from '../lib/lazyWithRetry'
+import { preloadable, type Preloadable } from '../lib/preloadable'
 
 /**
  * 非 eager：每个 demo 各自一个 chunk，首页只下载真正挂出来的那几个。
@@ -13,7 +13,7 @@ const modules = import.meta.glob<{ default: ComponentType<DemoProps> }>([
   '!./*.test.tsx',
 ])
 
-const LAZY_CACHE = new Map<string, LazyExoticComponent<ComponentType<DemoProps>>>()
+const LAZY_CACHE = new Map<string, Preloadable<DemoProps>>()
 
 function pathFor(slug: string): string {
   return `./${slug}.tsx`
@@ -29,19 +29,25 @@ export function hasDemo(slug: string): boolean {
 }
 
 /** 拿一个按需加载的 demo 组件；同一个 slug 只创建一次 lazy 包装，避免每次渲染都重挂载 */
-export function demoFor(slug: string): LazyExoticComponent<ComponentType<DemoProps>> | undefined {
+export function demoFor(slug: string): Preloadable<DemoProps> | undefined {
   const cached = LAZY_CACHE.get(slug)
   if (cached) return cached
 
   const loader = demoLoader(slug)
   if (!loader) return undefined
 
-  const Component = lazyWithRetry(async () => {
-    const mod = await loader()
-    return { default: mod.default }
-  })
+  const Component = preloadable<DemoProps>(loader)
   LAZY_CACHE.set(slug, Component)
   return Component
+}
+
+/** 提前下载一个 demo；没有这个 demo 就当已经好了 */
+export function preloadDemo(slug: string): Promise<void> {
+  return demoFor(slug)?.preload() ?? Promise.resolve()
+}
+
+export function isDemoReady(slug: string): boolean {
+  return demoFor(slug)?.isReady() ?? true
 }
 
 export const DEMO_SLUGS = Object.keys(modules)

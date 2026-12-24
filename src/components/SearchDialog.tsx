@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ENTRY_META } from '../data/meta'
 import { useLocale, useT } from '../i18n'
+import { usePresence } from '../lib/presence'
 import { useModal } from '../lib/useModal'
 import { resolveMeta } from '../lib/localize'
 import { navigate, useRoute } from '../lib/router'
@@ -30,6 +31,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const locale = useLocale()
   const route = useRoute()
   const panelRef = useModal(open, onClose)
+  const mounted = usePresence(open)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(-1)
@@ -83,16 +85,21 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     }
   }
 
-  if (!open) return null
+  if (!mounted) return null
 
   const examples = EXAMPLES.map((slug) => ENTRY_META.find((entry) => entry.slug === slug)).filter(
     (entry): entry is NonNullable<typeof entry> => Boolean(entry),
   )
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]" role="presentation">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]"
+      role="presentation"
+      data-state={open ? 'open' : 'closed'}
+      inert={!open}
+    >
       <div
-        className="absolute inset-0 bg-[var(--overlay)]"
+        className="overlay-fade absolute inset-0 bg-[var(--overlay)]"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -102,7 +109,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
         aria-modal="true"
         aria-label={t('search.dialogTitle')}
         tabIndex={-1}
-        className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-[var(--radius-panel)] bg-raised text-ink shadow-[var(--shadow-overlay)] focus:outline-none"
+        className="pop-in relative flex w-full max-w-2xl flex-col overflow-hidden rounded-[var(--radius-panel)] bg-raised text-ink shadow-[var(--shadow-overlay)] focus:outline-none"
       >
         <div className="flex items-center gap-3 border-b-2 border-ink px-5 py-3">
           <span>

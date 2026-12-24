@@ -27,7 +27,7 @@ export function FilterDisclosure({
   children,
 }: FilterDisclosureProps) {
   return (
-    <details className="group" open={openByDefault || undefined}>
+    <details className="disclosure group" open={openByDefault || undefined}>
       <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-[var(--radius-control)] py-1.5 text-caption font-semibold [&::-webkit-details-marker]:hidden">
         <IconChevronDown
           size={18}

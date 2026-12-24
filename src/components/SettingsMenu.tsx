@@ -3,6 +3,7 @@ import { IconSettings } from './icons'
 import { Switch } from './Switch'
 import { STAGES, stageHint, stageLabel } from '../data/taxonomy'
 import { useT, useLocale } from '../i18n'
+import { usePresence } from '../lib/presence'
 import { usePrefs, type ThemeMode } from '../lib/prefs'
 import type { StagePref } from '../lib/prefs'
 
@@ -53,6 +54,7 @@ export function SettingsMenu({
   const { theme, locale: currentLocale, stage, slow, loop, setPref, setPrefAnimated, resetPrefs } =
     usePrefs()
   const [open, setOpen] = useState(false)
+  const mounted = usePresence(open)
   const uid = useId()
   const rootRef = useRef<HTMLDivElement | null>(null)
 
@@ -101,12 +103,14 @@ export function SettingsMenu({
         <span className={inDrawer ? '' : 'sr-only'}>{t('settings.open')}</span>
       </button>
 
-      {open ? (
+      {mounted ? (
         <div
+          data-state={open ? 'open' : 'closed'}
+          inert={!open}
           className={
             inDrawer
               ? 'mt-3 w-full'
-              : 'absolute right-0 top-full z-40 mt-2 w-84 rounded-[var(--radius-panel)] bg-raised p-5 text-ink shadow-[var(--shadow-overlay)]'
+              : 'pop-in origin-top-right absolute right-0 top-full z-40 mt-2 w-84 rounded-[var(--radius-panel)] bg-raised p-5 text-ink shadow-[var(--shadow-overlay)]'
           }
         >
           <div className="flex flex-col gap-4">
