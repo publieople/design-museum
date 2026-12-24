@@ -236,7 +236,7 @@ function Band({
     band.variant === 'display'
       ? 'font-display text-h2 font-semibold text-ink'
       : band.variant === 'mono'
-        ? 'font-mono text-[13px] tracking-[0.08em] text-ink-2'
+        ? 'tabular-nums text-[13px] text-ink-2'
         : 'text-body text-ink-2'
 
   const copy = (dup: boolean) => (
@@ -257,7 +257,7 @@ function Band({
     <div className="live-mq-band border-y border-line py-4">
       <div className="mx-auto mb-2 flex w-full max-w-[88rem] items-center justify-between gap-3 px-5 sm:px-8">
         <span className="label-mono text-muted">{pick(band.label, locale)}</span>
-        <span className="font-mono text-[10px] text-muted">
+        <span className="tabular-nums text-[13px] text-muted">
           {(band.baseSeconds * factor).toFixed(1)}s · {direction}
         </span>
       </div>
@@ -291,7 +291,7 @@ export default function LiveMarquee() {
           {pick(T.title, locale)}
         </h2>
         <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-        <p className="max-w-[58ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
+        <p className="max-w-[58ch] text-caption text-ink-2">
           {pick(T.heroNote, locale)}
         </p>
 
@@ -300,7 +300,7 @@ export default function LiveMarquee() {
             type="button"
             aria-pressed={paused}
             onClick={() => setPaused((value) => !value)}
-            className="border border-line-strong bg-raised px-3 py-1.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
+            className="border border-line-strong bg-raised px-3 py-1.5 tabular-nums text-[13px] text-ink transition-colors hover:border-ink"
           >
             {paused ? pick(T.controlResume, locale) : pick(T.controlPause, locale)}
           </button>
@@ -308,11 +308,11 @@ export default function LiveMarquee() {
             type="button"
             aria-pressed={reverse}
             onClick={() => setReverse((value) => !value)}
-            className="border border-line-strong bg-raised px-3 py-1.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
+            className="border border-line-strong bg-raised px-3 py-1.5 tabular-nums text-[13px] text-ink transition-colors hover:border-ink"
           >
             {pick(T.controlReverse, locale)}
           </button>
-          <label className="flex items-center gap-3 font-mono text-[11px] text-muted">
+          <label className="flex items-center gap-3 tabular-nums text-[13px] text-muted">
             <span>{pick(T.controlSpeed, locale)}</span>
             <input
               type="range"
@@ -326,11 +326,11 @@ export default function LiveMarquee() {
             />
             <span className="tabular-nums text-ink">{speed}px/s</span>
           </label>
-          <span className="font-mono text-[11px] text-accent">
+          <span className="tabular-nums text-[13px] text-accent">
             {paused ? pick(T.controlPaused, locale) : pick(T.controlRunning, locale)}
           </span>
         </div>
-        <p className="font-mono text-[10px] text-muted">{pick(T.controlNote, locale)}</p>
+        <p className="tabular-nums text-[13px] text-muted">{pick(T.controlNote, locale)}</p>
       </section>
 
       <div className="flex flex-col">
@@ -365,7 +365,7 @@ export default function LiveMarquee() {
               </h2>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </section>
@@ -390,7 +390,7 @@ export default function LiveMarquee() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {SNIPPET}
           </pre>
         </div>
@@ -406,7 +406,7 @@ export default function LiveMarquee() {
           <p className="max-w-[64ch] text-caption text-muted">{pick(T.reducedNote, locale)}</p>
           <Link
             to={entryPath('marquee')}
-            className="text-link self-start font-mono text-[11px] text-accent no-underline"
+            className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
           >
             {pick(T.back, locale)} →
           </Link>

@@ -21,22 +21,18 @@ export interface StageStyle {
  */
 export const STAGE_STYLES: Record<StageId, StageStyle> = {
   light: {
-    background: `repeating-linear-gradient(0deg, rgba(20,18,14,0.07) 0 1px, transparent 1px 28px),
-      repeating-linear-gradient(90deg, rgba(20,18,14,0.07) 0 1px, transparent 1px 28px),
-      linear-gradient(180deg, #f4f2ec, #e8e4da)`,
-    color: '#16161a',
-    muted: 'rgba(22,22,26,0.55)',
+    background: '#f4f6f6',
+    color: '#15181a',
+    muted: 'rgba(21,24,26,0.62)',
     dark: false,
-    base: '#eeebe4',
+    base: '#f4f6f6',
   },
   dark: {
-    background: `repeating-linear-gradient(0deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 28px),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 28px),
-      linear-gradient(180deg, #131317, #0b0b0e)`,
-    color: '#f2f2f5',
-    muted: 'rgba(242,242,245,0.6)',
+    background: '#15181a',
+    color: '#f0f2f2',
+    muted: 'rgba(240,242,242,0.66)',
     dark: true,
-    base: '#0f0f13',
+    base: '#15181a',
   },
   accent: {
     background: 'linear-gradient(135deg, #c9382a 0%, #7b2ff7 55%, #1f6feb 100%)',
@@ -66,6 +62,28 @@ export const STAGE_STYLES: Record<StageId, StageStyle> = {
  */
 export function preferredStageFor(entry: Pick<EntryMeta, 'category'>): StageId {
   return entry.category === 'visual' ? 'photo' : 'light'
+}
+
+/** 不垫背景，直接放在展台上：底色透明，让 .niche 的灯光从后面透出来 */
+export const WALL_STYLE: StageStyle = {
+  background: 'transparent',
+  color: 'var(--ink)',
+  muted: 'color-mix(in srgb, var(--ink) 72%, transparent)',
+  dark: false,
+  base: 'var(--niche)',
+}
+
+/**
+ * 展品默认不隔背景、直接上墙；质感类的 demo 自己带着要糊的画面，也不用垫。
+ * 用户指定了展品背景时听用户的。
+ */
+export function hangsOnWall(pref: StagePref): boolean {
+  return pref === 'auto'
+}
+
+/** 展台跟着界面主题走，demo 要知道自己站在深底还是浅底前：有些会据此挑卡片底色 */
+export function wallStageFor(dark: boolean): StageId {
+  return dark ? 'dark' : 'light'
 }
 
 /**

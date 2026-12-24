@@ -290,12 +290,12 @@ export default function StickyHeaderLive() {
           <p className="shrink-0 font-display text-h3 leading-none text-ink">
             Design Museum
           </p>
-          <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-muted sm:inline">
+          <span className="hidden shrink-0 tabular-nums text-[13px] text-muted sm:inline">
             index
           </span>
           <nav
             aria-label={pick(T.anchorsLabel, locale)}
-            className="flex min-w-0 flex-1 items-center gap-3 overflow-x-auto font-mono text-[11px] sm:justify-end sm:gap-5"
+            className="flex min-w-0 flex-1 items-center gap-3 overflow-x-auto tabular-nums text-[13px] sm:justify-end sm:gap-5"
           >
             {T.sections.map((section, index) => (
               <a
@@ -310,7 +310,7 @@ export default function StickyHeaderLive() {
           </nav>
           <span
             ref={headerStateRef}
-            className="hidden shrink-0 border border-line px-1.5 py-0.5 font-mono text-[10px] text-accent md:inline"
+            className="hidden shrink-0 border border-line px-1.5 py-0.5 tabular-nums text-[13px] text-accent md:inline"
           >
             {reduced ? pick(T.statusReduced, locale) : pick(T.statusTop, locale)}
           </span>
@@ -325,56 +325,56 @@ export default function StickyHeaderLive() {
               {pick(T.title, locale)}
             </h2>
             <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-            <p className="mt-2 flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="mt-2 flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)} ↓
             </p>
           </div>
 
           <div className="flex justify-center lg:justify-end">
-            <div className="w-full max-w-sm border border-line-strong bg-raised p-6">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-raised p-6">
+              <div className="flex items-center justify-between tabular-nums text-[13px] text-muted">
                 <span>{pick(T.statusTitle, locale)}</span>
                 <span className="stamp">L-01</span>
               </div>
               <dl className="mt-5 flex flex-col">
                 <div className="flex items-baseline justify-between border-b border-line py-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <dt className="tabular-nums text-[13px] text-muted">
                     {pick(T.labelY, locale)}
                   </dt>
-                  <dd className="font-mono text-[13px] text-ink">
+                  <dd className="tabular-nums text-[13px] text-ink">
                     <span ref={yRef}>0</span>
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between border-b border-line py-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <dt className="tabular-nums text-[13px] text-muted">
                     {pick(T.labelDir, locale)}
                   </dt>
-                  <dd ref={dirRef} className="font-mono text-[13px] text-ink">
+                  <dd ref={dirRef} className="tabular-nums text-[13px] text-ink">
                     {pick(T.dirStill, locale)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between border-b border-line py-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <dt className="tabular-nums text-[13px] text-muted">
                     {pick(T.labelState, locale)}
                   </dt>
-                  <dd ref={stateRef} className="font-mono text-[13px] text-accent">
+                  <dd ref={stateRef} className="tabular-nums text-[13px] text-accent">
                     {reduced ? pick(T.statusReduced, locale) : pick(T.statusTop, locale)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between border-b border-line py-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <dt className="tabular-nums text-[13px] text-muted">
                     {pick(T.labelHeight, locale)}
                   </dt>
-                  <dd className="font-mono text-[13px] text-ink">
+                  <dd className="tabular-nums text-[13px] text-ink">
                     <span ref={heightRef}>—</span>
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between py-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <dt className="tabular-nums text-[13px] text-muted">
                     {pick(T.labelThreshold, locale)}
                   </dt>
-                  <dd className="font-mono text-[13px] text-ink">{pick(T.thresholdNote, locale)}</dd>
+                  <dd className="tabular-nums text-[13px] text-ink">{pick(T.thresholdNote, locale)}</dd>
                 </div>
               </dl>
               <p className="mt-4 border-t border-line pt-3 text-caption text-muted">
@@ -400,7 +400,7 @@ export default function StickyHeaderLive() {
               <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
                 {'0' + (index + 1)}
               </span>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 {pick(T.chapters, locale).replace('{n}', '0' + (index + 1))}
               </p>
             </div>
@@ -410,11 +410,11 @@ export default function StickyHeaderLive() {
               </h2>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">{(locale === 'en' ? section.figure.en : section.figure.zh).join('\n')}</pre>
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">{(locale === 'en' ? section.figure.en : section.figure.zh).join('\n')}</pre>
             {index === 3 ? (
               <div className="grid gap-3 sm:grid-cols-3 md:col-span-2 md:col-start-2">
                 {T.guards.map((guard) => (
-                  <div key={guard.code} className="flex flex-col gap-2 border border-line bg-surface p-4">
+                  <div key={guard.code} className="flex flex-col gap-2 rounded-[var(--radius-card)] bg-surface p-4">
                     <div className="flex items-center justify-between">
                       <span className="label-mono">{pick(guard.title, locale)}</span>
                       <span className="stamp">{guard.code}</span>
@@ -438,7 +438,7 @@ export default function StickyHeaderLive() {
                   key={row.name}
                   className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-4 border-b border-line py-3"
                 >
-                  <span className="font-mono text-[11px] text-ink">{row.name}</span>
+                  <span className="tabular-nums text-[13px] text-ink">{row.name}</span>
                   <span className="text-caption text-ink-2">{pick(row.does, locale)}</span>
                 </div>
               ))}
@@ -471,14 +471,14 @@ export default function StickyHeaderLive() {
               {reduced ? 'reduced-motion' : hidden ? 'hidden 1' : 'hidden 0'}
             </span>
           </div>
-          <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {SNIPPET}
           </pre>
           <div className="flex flex-col gap-3">
             <p className="max-w-[70ch] text-caption text-ink-2">{pick(T.codeNote, locale)}</p>
             <Link
               to={entryPath('sticky-header')}
-              className="text-link self-start font-mono text-[11px] text-accent no-underline"
+              className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
             >
               {pick(T.back, locale)} →
             </Link>

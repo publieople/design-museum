@@ -251,7 +251,7 @@ function Stat({
         </span>
         <span className={big ? 'text-h3 text-ink-2' : 'text-caption text-ink-2'}>{suffix}</span>
       </p>
-      <p className="font-mono text-[10px] text-muted">{note}</p>
+      <p className="tabular-nums text-[13px] text-muted">{note}</p>
       <span aria-hidden="true" className="sr-only">
         {label}
       </span>
@@ -277,7 +277,7 @@ export default function LiveCountUp() {
           {pick(T.title, locale)}
         </h2>
         <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-        <p className="max-w-[58ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
+        <p className="max-w-[58ch] text-caption text-ink-2">
           {pick(T.heroNote, locale)}
         </p>
 
@@ -297,11 +297,11 @@ export default function LiveCountUp() {
           <button
             type="button"
             onClick={() => setRunId((id) => id + 1)}
-            className="border border-line-strong bg-raised px-3 py-1.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
+            className="border border-line-strong bg-raised px-3 py-1.5 tabular-nums text-[13px] text-ink transition-colors hover:border-ink"
           >
             {pick(T.replay, locale)}
           </button>
-          <label className="flex items-center gap-3 font-mono text-[11px] text-muted">
+          <label className="flex items-center gap-3 tabular-nums text-[13px] text-muted">
             <span>{pick(T.duration, locale)}</span>
             <input
               type="range"
@@ -356,7 +356,7 @@ export default function LiveCountUp() {
               </h2>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </section>
@@ -381,7 +381,7 @@ export default function LiveCountUp() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {SNIPPET}
           </pre>
         </div>
@@ -397,7 +397,7 @@ export default function LiveCountUp() {
           <p className="max-w-[64ch] text-caption text-muted">{pick(T.reducedNote, locale)}</p>
           <Link
             to={entryPath('count-up')}
-            className="text-link self-start font-mono text-[11px] text-accent no-underline"
+            className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
           >
             {pick(T.back, locale)} →
           </Link>

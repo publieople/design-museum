@@ -250,10 +250,10 @@ export default function GradientTextLive() {
               {pick(T.title, locale)}
             </h2>
             <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-            <p className="max-w-[62ch] border-l-2 border-accent pl-3 text-caption text-muted">
+            <p className="max-w-[62ch] text-caption text-muted">
               {pick(T.why, locale)}
             </p>
-            <p className="mt-1 flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="mt-1 flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)}
             </p>
@@ -324,12 +324,12 @@ export default function GradientTextLive() {
                     className="grid grid-cols-[minmax(0,1fr)_5rem_4rem] items-baseline gap-3 border-b border-line py-2.5"
                   >
                     <dt className="text-caption text-ink-2">{pick(row.label, locale)}</dt>
-                    <dd className="text-right font-mono text-[11px] tabular-nums text-ink">
+                    <dd className="text-right text-[13px] tabular-nums text-ink">
                       {ratioText(value)}
                     </dd>
                     <dd
                       className={
-                        'text-right font-mono text-[10px] uppercase tracking-[0.12em] ' +
+                        'text-right tabular-nums text-[13px] ' +
                         (value === undefined ? 'text-muted' : pass ? 'text-accent' : 'text-muted')
                       }
                     >
@@ -355,7 +355,7 @@ export default function GradientTextLive() {
               >
                 {pick(T.contrastTitle, locale)}
               </p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-line">
+              <p className="tabular-nums text-[13px] text-line">
                 bg-ink · gradient accent → line
               </p>
             </div>
@@ -366,7 +366,7 @@ export default function GradientTextLive() {
               >
                 {pick(T.angleTitle, locale)}
               </p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 bg-raised · gradient accent → ink-2
               </p>
             </div>
@@ -384,7 +384,7 @@ export default function GradientTextLive() {
               type="button"
               aria-pressed={fallback}
               onClick={() => setFallback((value) => !value)}
-              className="border border-line-strong px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2 transition-colors hover:border-ink hover:text-ink"
+              className="border border-line-strong px-3 py-1 tabular-nums text-[13px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
             >
               {pick(T.simulateLabel, locale)}: {fallback ? pick(T.simulateOn, locale) : pick(T.simulateOff, locale)}
             </button>
@@ -411,7 +411,7 @@ export default function GradientTextLive() {
               <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
                 {'0' + (index + 1)}
               </span>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 {pick(T.sectionLabel, locale).replace('{n}', '0' + (index + 1))}
               </p>
             </div>
@@ -421,7 +421,7 @@ export default function GradientTextLive() {
               </h3>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </div>
@@ -446,7 +446,7 @@ export default function GradientTextLive() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {CSS_SNIPPET}
           </pre>
         </div>
@@ -459,7 +459,7 @@ export default function GradientTextLive() {
             <span className="stamp">T-03</span>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {INLINE_SNIPPET(angle)}
             </pre>
             <div className="flex flex-col gap-3">
@@ -467,7 +467,7 @@ export default function GradientTextLive() {
               <p className="text-caption text-muted">{pick(T.reducedNote, locale)}</p>
               <Link
                 to={entryPath('gradient-text')}
-                className="text-link self-start font-mono text-[11px] text-accent no-underline"
+                className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
               >
                 {pick(T.back, locale)} →
               </Link>

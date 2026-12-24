@@ -28,7 +28,7 @@ export default function SpringDemo({ values, replayKey, locale = 'zh' }: DemoPro
   const mass = numberValue(values, 'mass', 1)
   const reduced = usePrefersReducedMotion()
 
-  const [progress, setProgress] = useState(reduced ? 1 : 0)
+  const boxRef = useRef<HTMLDivElement | null>(null)
   const [run, setRun] = useState({ peak: 1, ms: 0 })
   const [localRun, setLocalRun] = useState(0)
   const trackRef = useRef<HTMLDivElement | null>(null)
@@ -43,10 +43,16 @@ export default function SpringDemo({ values, replayKey, locale = 'zh' }: DemoPro
     return () => observer.disconnect()
   }, [])
 
+  // 位置每帧直接写进 --p：走 state 会让整个组件每秒重渲染 60 次
   useEffect(() => {
-    if (reduced) return
+    const setProgress = (value: number) => {
+      boxRef.current?.style.setProperty('--p', Math.max(0, value).toFixed(4))
+    }
+    if (reduced) {
+      setProgress(1)
+      return
+    }
     // 重播键驱动的动画重置：同步的是动画播放状态，不是从 props 派生 state
-    // oxlint-disable-next-line react/set-state-in-effect
     setProgress(0)
     // oxlint-disable-next-line react/set-state-in-effect
     setRun({ peak: 1, ms: 0 })
@@ -88,12 +94,10 @@ export default function SpringDemo({ values, replayKey, locale = 'zh' }: DemoPro
     return () => window.cancelAnimationFrame(frame)
   }, [reduced, stiffness, damping, mass, replayKey, localRun])
 
-  const shown = reduced ? 1 : progress
   const overshoot = reduced ? 0 : Math.max(0, (run.peak - 1) * 100)
   // 轨道内要让出「起点留白 + 方块 + 终点留白 + 超调空间」，
   // 否则方块静止时就顶出右边界，超调阶段会被 overflow-hidden 切掉一块。
   const travel = Math.max(24, trackWidth - BOX_SIZE - PAD_LEFT - PAD_RIGHT - OVERSHOOT_ROOM)
-  const x = Math.max(0, shown) * travel
 
   const status = reduced
     ? pick(T.reduced, locale)
@@ -103,7 +107,7 @@ export default function SpringDemo({ values, replayKey, locale = 'zh' }: DemoPro
 
   return (
     <div className="w-full max-w-xs">
-      <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">spring physics</p>
+      <p className="tabular-nums text-[12px] tracking-widest opacity-60">spring physics</p>
       <p className="mt-0.5 text-[11px] opacity-70">
         {pick(T.blurb, locale)}
       </p>
@@ -124,15 +128,16 @@ export default function SpringDemo({ values, replayKey, locale = 'zh' }: DemoPro
           }}
         />
         <div
+          ref={boxRef}
           className="absolute left-3 top-1/2 size-9 rounded-lg"
           style={{
             background: 'var(--stage-ink)',
-            transform: `translate(${x.toFixed(2)}px, -50%)`,
+            transform: `translate(calc(var(--p, 0) * ${travel}px), -50%)`,
           }}
         />
       </div>
 
-      <div className="mt-2 flex items-center justify-between font-mono text-[10px] opacity-70">
+      <div className="mt-2 flex items-center justify-between tabular-nums text-[12px] opacity-70">
         <span>{pick(T.overshoot, locale)} {overshoot.toFixed(1)}%</span>
         <span>{status}</span>
       </div>
@@ -140,12 +145,12 @@ export default function SpringDemo({ values, replayKey, locale = 'zh' }: DemoPro
       <button
         type="button"
         onClick={() => setLocalRun((n) => n + 1)}
-        className="mt-3 cursor-pointer rounded border px-2 py-1 font-mono text-[10px] uppercase tracking-widest"
+        className="mt-3 cursor-pointer rounded border px-2 py-1 tabular-nums text-[12px] tracking-widest"
         style={{ borderColor: 'color-mix(in srgb, var(--stage-ink) 25%, transparent)' }}
       >
         {pick(T.replay, locale)}
       </button>
-      <p className="mt-2 font-mono text-[10px] opacity-60">
+      <p className="mt-2 tabular-nums text-[12px] opacity-60">
         stiffness {stiffness} · damping {damping} · mass {mass}
       </p>
     </div>

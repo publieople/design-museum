@@ -56,14 +56,20 @@ export function CopyButton({
       aria-live="polite"
       className={[
         buttonClass({ variant, size }),
-        copied ? 'border-accent text-accent' : '',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
-      <span>{copied ? t('common.copied') : label}</span>
+      {/* 两种状态叠在同一格里交替，按钮宽度不会跟着文案变 */}
+      <span aria-hidden="true" className="swap" data-swapped={copied}>
+        <IconCopy size={16} />
+        <IconCheck size={16} />
+      </span>
+      <span className="swap" data-swapped={copied}>
+        <span aria-hidden={copied}>{label}</span>
+        <span aria-hidden={!copied}>{t('common.copied')}</span>
+      </span>
     </button>
   )
 }

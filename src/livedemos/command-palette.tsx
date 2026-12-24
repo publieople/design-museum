@@ -436,15 +436,15 @@ export default function CommandPaletteLive() {
               <button
                 type="button"
                 onClick={openPalette}
-                className="cursor-pointer border border-ink bg-ink px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-canvas transition-colors hover:border-accent hover:bg-accent"
+                className="cursor-pointer border border-ink bg-ink px-4 py-2 tabular-nums text-[13px] text-canvas transition-colors hover:border-accent hover:bg-accent"
               >
                 {pick(T.trigger, locale)}
               </button>
-              <span className="border border-line px-2 py-1 font-mono text-[10px] text-muted">
+              <span className="border border-line px-2 py-1 tabular-nums text-[13px] text-muted">
                 meta + K
               </span>
             </div>
-            <p className="flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)}
             </p>
@@ -455,32 +455,32 @@ export default function CommandPaletteLive() {
                   ? pick(T.copiedFail, locale)
                   : pick(T.statusHint, locale)}
             </p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            <p className="tabular-nums text-[13px] text-muted">
               {densityMode}
             </p>
           </div>
 
           <div className="flex justify-center lg:justify-end">
-            <div className="w-full max-w-sm border border-line-strong bg-raised p-6">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-raised p-6">
+              <div className="flex items-center justify-between tabular-nums text-[13px] text-muted">
                 <span>{pick(T.cardLabel, locale)}</span>
                 <span className="stamp">F-08</span>
               </div>
               <ul aria-hidden="true" className="mt-6 flex flex-col gap-3">
                 <li className="border border-line px-3 py-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                  <p className="tabular-nums text-[13px] text-muted">
                     {pick(T.layerBackdrop, locale)}
                   </p>
                   <span className="mt-1 block h-px w-full bg-line-strong" />
                 </li>
                 <li className="ml-3 border border-line-strong bg-surface px-3 py-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                  <p className="tabular-nums text-[13px] text-muted">
                     {pick(T.layerPanel, locale)}
                   </p>
-                  <div className="mt-2 border border-line bg-canvas px-2 py-1 font-mono text-[10px] text-ink">
+                  <div className="mt-2 border border-line bg-canvas px-2 py-1 tabular-nums text-[13px] text-ink">
                     {pick(T.layerInput, locale)}
                   </div>
-                  <div className="mt-1 border border-line bg-canvas px-2 py-1 font-mono text-[10px] text-ink">
+                  <div className="mt-1 border border-line bg-canvas px-2 py-1 tabular-nums text-[13px] text-ink">
                     {pick(T.layerList, locale)}
                   </div>
                 </li>
@@ -507,7 +507,7 @@ export default function CommandPaletteLive() {
                 <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
                   {'0' + (index + 1)}
                 </span>
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+                <p className="tabular-nums text-[13px] text-muted">
                   {index + 1} / {T.sections.length}
                 </p>
               </div>
@@ -523,7 +523,7 @@ export default function CommandPaletteLive() {
                       <li
                         key={layer.key}
                         className={
-                          'flex items-baseline justify-between gap-4 border-b border-line font-mono text-[11px] text-ink-2 ' +
+                          'flex items-baseline justify-between gap-4 border-b border-line tabular-nums text-[13px] text-ink-2 ' +
                           (dense ? 'py-1.5' : 'py-3')
                         }
                       >
@@ -562,11 +562,11 @@ export default function CommandPaletteLive() {
                 ) : null}
               </div>
               {section.figure.length > 0 ? (
-                <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+                <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
                   {section.figure.join('\n')}
                 </pre>
               ) : (
-                <p className="self-start font-mono text-[10px] leading-relaxed text-muted">
+                <p className="self-start tabular-nums text-[13px] leading-relaxed text-muted">
                   {densityMode}
                 </p>
               )}
@@ -597,7 +597,7 @@ export default function CommandPaletteLive() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {CSS_SNIPPET}
           </pre>
         </div>
@@ -616,10 +616,10 @@ export default function CommandPaletteLive() {
             <span className="label-mono">CSS + JS</span>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {CSS_SNIPPET}
             </pre>
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {JS_SNIPPET}
             </pre>
           </div>
@@ -628,7 +628,7 @@ export default function CommandPaletteLive() {
             <p className="text-caption text-muted">{pick(T.reducedNote, locale)}</p>
             <Link
               to={entryPath('command-palette')}
-              className="text-link self-start font-mono text-[11px] text-accent no-underline"
+              className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
             >
               {pick(T.back, locale)} -&gt;
             </Link>
@@ -665,7 +665,7 @@ export default function CommandPaletteLive() {
                   type="button"
                   onClick={closePalette}
                   aria-label={pick(T.dialogClose, locale)}
-                  className="cursor-pointer border border-line px-2 py-0.5 font-mono text-[11px] text-muted transition-colors hover:border-ink hover:text-ink"
+                  className="cursor-pointer border border-line px-2 py-0.5 tabular-nums text-[13px] text-muted transition-colors hover:border-ink hover:text-ink"
                 >
                   x
                 </button>
@@ -673,7 +673,7 @@ export default function CommandPaletteLive() {
             </div>
 
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-              <span aria-hidden="true" className="font-mono text-[11px] text-accent">
+              <span aria-hidden="true" className="tabular-nums text-[13px] text-accent">
                 &gt;
               </span>
               <input
@@ -696,9 +696,9 @@ export default function CommandPaletteLive() {
                 }
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full bg-transparent font-mono text-[13px] text-ink outline-none placeholder:text-muted"
+                className="w-full bg-transparent tabular-nums text-[13px] text-ink outline-none placeholder:text-muted"
               />
-              <span className="shrink-0 font-mono text-[10px] text-muted">Esc</span>
+              <span className="shrink-0 tabular-nums text-[13px] text-muted">Esc</span>
             </div>
 
             <ul
@@ -725,7 +725,7 @@ export default function CommandPaletteLive() {
                     runCommand(command.id)
                   }}
                   className={
-                    'mx-1 flex cursor-pointer items-center justify-between gap-4 border-l-2 px-3 py-2 font-mono text-[12px] ' +
+                    'mx-1 flex cursor-pointer items-center justify-between gap-4 border-l-2 px-3 py-2 tabular-nums text-[13px] ' +
                     (index === activeIndex
                       ? 'border-accent bg-accent-soft text-ink'
                       : 'border-transparent text-ink-2')
@@ -737,7 +737,7 @@ export default function CommandPaletteLive() {
               ))}
             </ul>
 
-            <div className="flex items-center justify-between gap-4 border-t border-line px-4 py-2.5 font-mono text-[10px] text-muted">
+            <div className="flex items-center justify-between gap-4 border-t border-line px-4 py-2.5 tabular-nums text-[13px] text-muted">
               <span>{pick(T.footer, locale)}</span>
               <span>
                 {pick(T.resultsLabel, locale)} {visible.length} / {matches.length}

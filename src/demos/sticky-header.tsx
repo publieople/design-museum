@@ -57,7 +57,7 @@ export default function StickyHeaderDemo({ values, stage, replayKey, locale = 'z
         >
           <div className="flex items-center justify-between px-3 py-2">
             <span className="font-display text-xs font-semibold">{zh ? '站点名' : 'Site name'}</span>
-            <span className="font-mono text-[10px] opacity-60">
+            <span className="tabular-nums text-[12px] opacity-60">
               {status}
             </span>
           </div>
@@ -77,7 +77,7 @@ export default function StickyHeaderDemo({ values, stage, replayKey, locale = 'z
           ))}
         </div>
       </div>
-      <p className="mt-2 text-center font-mono text-[10px] opacity-60">
+      <p className="mt-2 text-center tabular-nums text-[12px] opacity-60">
         {zh ? '↑↓ 在上面的框里滚动' : '↑↓ Scroll inside the box above'}
       </p>
     </div>

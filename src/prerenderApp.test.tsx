@@ -41,7 +41,7 @@ describe('预渲染', () => {
     const pages = await loadPages()
     const html = renderPage('/nope', pages)
     // 404 用自己的 h1（标题前面还有一个装饰性的大号 404，所以只断言 h1 本身）
-    expect(html).toMatch(new RegExp(`<h1 class="[^"]*font-display[^"]*">${translate('zh', 'notFound.title')}</h1>`))
+    expect(html).toMatch(new RegExp(`<h1[^>]*>${translate('zh', 'notFound.title')}</h1>`))
     // 首页正文的标志性说明不该跟着 404 一起出现
     expect(html).not.toContain(translate('zh', 'home.lede'))
   })

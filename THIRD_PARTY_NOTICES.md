@@ -35,14 +35,16 @@ CC BY 4.0 要求署名：转载或改编内容时请注明「前端设计博物�
 
 ## 3. 字体
 
-站点**不请求外部字体 CDN**，两个可变字体以 `@fontsource-variable` 打包，构建后作为 `.woff2` 随站点分发。二者均为 **SIL Open Font License 1.1**：
+站点**不请求外部字体 CDN**，四个字体都作为 `.woff2` 随站点分发，均为 **SIL Open Font License 1.1**。JetBrains Mono 与 Space Grotesk 以 `@fontsource-variable` 打包；Archivo 与 Noto Sans SC 是 `scripts/gen-display-font.mjs` 生成的**子集**，放在 `src/assets/fonts/`，在站内以 `Museum Latin` / `Museum ZH` 为名使用：
 
 | 字体 | 上游 | 版权行 | 许可全文 |
 |---|---|---|---|
+| Archivo（子集） | [Omnibus-Type/Archivo](https://github.com/Omnibus-Type/Archivo) | Copyright 2020 The Archivo Project Authors | [public/licenses/OFL-1.1-Archivo.txt](public/licenses/OFL-1.1-Archivo.txt) |
+| Noto Sans SC Medium（子集） | [notofonts/noto-cjk](https://github.com/notofonts/noto-cjk) | Copyright 2014-2021 Adobe, with Reserved Font Name 'Source' | [public/licenses/OFL-1.1-NotoSansSC.txt](public/licenses/OFL-1.1-NotoSansSC.txt) |
 | JetBrains Mono Variable | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono) | Copyright 2020 The JetBrains Mono Project Authors | [public/licenses/OFL-1.1-JetBrainsMono.txt](public/licenses/OFL-1.1-JetBrainsMono.txt) |
 | Space Grotesk Variable | [floriankarsten/space-grotesk](https://github.com/floriankarsten/space-grotesk) | Copyright 2020 The Space Grotesk Project Authors | [public/licenses/OFL-1.1-SpaceGrotesk.txt](public/licenses/OFL-1.1-SpaceGrotesk.txt) |
 
-这两份文本放在 `public/` 下，因此会跟着构建进入 `dist/`，即**许可声明与字体文件一起分发**（OFL 的要求）。线上地址形如 `https://publieople.github.io/design-museum/licenses/OFL-1.1-JetBrainsMono.txt`；站点「怎么用」页也给了可见入口。
+这四份文本放在 `public/` 下，因此会跟着构建进入 `dist/`，即**许可声明与字体文件一起分发**（OFL 的要求）。线上地址形如 `https://publieople.github.io/design-museum/licenses/OFL-1.1-JetBrainsMono.txt`；站点「怎么用」页也给了可见入口。
 
 OFL 允许自由使用、修改、再分发（包括商用），但**不得单独售卖字体本身**，且修改后的版本不得继续使用保留字体名（Reserved Font Name）。
 

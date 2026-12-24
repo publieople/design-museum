@@ -5,8 +5,6 @@ import { Link } from '../lib/router'
 import { SITE_BASE } from '../lib/routes'
 import type { Bi } from '../data/types'
 import { PageHeader } from '../components/PageHeader'
-import { Rule } from '../components/Meta'
-import { StepList } from '../components/StepList'
 
 /**
  * 给 AI 用的入口。地址用 SITE_BASE 而不是 BASE_URL：
@@ -42,24 +40,17 @@ const TEMPLATE: Bi = {
 
 const CODEX_LINK = 'https://github.com/publieople/design-museum/blob/main'
 
-function SectionHeading({ index, children }: { index: string; children: ReactNode }) {
-  return (
-    <h2 className="flex items-baseline gap-3 font-display text-h2 text-ink">
-      <span aria-hidden="true" className="font-mono text-[11px] tracking-[0.08em] text-accent">
-        {index}
-      </span>
-      {children}
-    </h2>
-  )
+function SectionHeading({ children }: { children: ReactNode }) {
+  return <h2 className="text-h2">{children}</h2>
 }
 
 function Body({ children }: { children: ReactNode }) {
-  return <p className="max-w-[62ch] text-body text-ink-2">{children}</p>
+  return <p className="text-body text-ink-2">{children}</p>
 }
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} className="text-accent no-underline hover:underline">
+    <a href={href} className="text-link">
       {children}
     </a>
   )
@@ -71,84 +62,69 @@ export function AboutPage() {
   const base = import.meta.env.BASE_URL
 
   return (
-    <article className="mx-auto flex w-full max-w-[68ch] flex-col gap-10">
+    <article className="page pb-20">
       <PageHeader title={t('about.title')} lede={t('about.lede')} />
+      <div className="flex max-w-[46rem] flex-col gap-14">
 
       <section className="flex flex-col gap-4">
-        <SectionHeading index="01">{t('about.stepsTitle')}</SectionHeading>
-        <StepList
-          items={[{ body: t('about.step1') }, { body: t('about.step2') }, { body: t('about.step3') }]}
-        />
+        <SectionHeading>{t('about.stepsTitle')}</SectionHeading>
+        <ol className="flex list-decimal flex-col gap-3 pl-5 text-body text-ink-2 marker:font-bold marker:text-ink">
+          <li>{t('about.step1')}</li>
+          <li>{t('about.step2')}</li>
+          <li>{t('about.step3')}</li>
+        </ol>
       </section>
 
-      <Rule />
-
       <section className="flex flex-col gap-4">
-        <SectionHeading index="02">{t('about.whyTitle')}</SectionHeading>
+        <SectionHeading>{t('about.whyTitle')}</SectionHeading>
         <Body>{t('about.whyBody')}</Body>
       </section>
 
-      <Rule variant="dotted" />
-
       <section className="flex flex-col gap-4">
-        <SectionHeading index="03">{t('about.mistakesTitle')}</SectionHeading>
+        <SectionHeading>{t('about.mistakesTitle')}</SectionHeading>
         <ul className="flex flex-col gap-3">
-          {[t('about.mistake1'), t('about.mistake2')].map((mistake, index) => (
-            <li key={index} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="pt-1 font-mono text-[11px] tracking-[0.08em] text-accent"
-              >
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <p className="max-w-[62ch] text-body text-ink-2">{mistake}</p>
+          {[t('about.mistake1'), t('about.mistake2')].map((mistake) => (
+            <li key={mistake} className="text-body text-ink-2">
+              {mistake}
             </li>
           ))}
         </ul>
       </section>
 
-      <Rule />
-
       <section className="flex flex-col gap-4">
-        <SectionHeading index="04">{t('about.templateTitle')}</SectionHeading>
-        <pre className="well scroll-thin overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-ink-2">
+        <SectionHeading>{t('about.templateTitle')}</SectionHeading>
+        <pre className="well scroll-thin overflow-x-auto p-5 font-mono text-[13px] leading-relaxed">
           {pick(TEMPLATE, locale)}
         </pre>
       </section>
 
-      <Rule variant="dotted" />
-
       <section className="flex flex-col gap-4">
-        <SectionHeading index="05">{t('about.catalogTitle')}</SectionHeading>
+        <SectionHeading>{t('about.catalogTitle')}</SectionHeading>
         <Body>{t('about.catalogBody')}</Body>
-        <pre className="well scroll-thin overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-ink-2">
+        <pre className="well scroll-thin overflow-x-auto p-5 font-mono text-[13px] leading-relaxed">
           {pick(CATALOG_SNIPPET, locale)}
         </pre>
         <Body>{t('about.catalogNote')}</Body>
       </section>
 
-      <Rule />
-
       <section className="flex flex-col gap-4">
-        <SectionHeading index="06">{t('about.nextTitle')}</SectionHeading>
+        <SectionHeading>{t('about.nextTitle')}</SectionHeading>
         <Body>
           {t('about.nextBefore')}
-          <Link to="/browse" className="mx-1 text-accent no-underline hover:underline">
+          <Link to="/browse" className="text-link mx-1">
             {t('about.nextBrowse')}
           </Link>
           {t('about.nextMiddle')}
-          <Link to="/" className="mx-1 text-accent no-underline hover:underline">
+          <Link to="/" className="text-link mx-1">
             {t('about.nextHome')}
           </Link>
           {t('about.nextAfter')}
         </Body>
       </section>
 
-      <Rule variant="strong" />
-
       <section className="flex flex-col gap-4">
-        <SectionHeading index="07">{t('about.licenseTitle')}</SectionHeading>
-        <ul className="flex max-w-[62ch] flex-col gap-3 text-body text-ink-2">
+        <SectionHeading>{t('about.licenseTitle')}</SectionHeading>
+        <ul className="flex flex-col gap-3 text-body text-ink-2">
           <li>
             {t('about.licenseCode')}
             <ExternalLink href={CODEX_LINK + '/LICENSE'}>LICENSE</ExternalLink>
@@ -157,6 +133,10 @@ export function AboutPage() {
           </li>
           <li>
             {t('about.licenseFonts')}
+            <ExternalLink href={base + 'licenses/OFL-1.1-NotoSansSC.txt'}>Noto Sans SC</ExternalLink>
+            {' / '}
+            <ExternalLink href={base + 'licenses/OFL-1.1-Archivo.txt'}>Archivo</ExternalLink>
+            {' / '}
             <ExternalLink href={base + 'licenses/OFL-1.1-JetBrainsMono.txt'}>JetBrains Mono</ExternalLink>
             {' / '}
             <ExternalLink href={base + 'licenses/OFL-1.1-SpaceGrotesk.txt'}>Space Grotesk</ExternalLink>
@@ -170,6 +150,7 @@ export function AboutPage() {
           </li>
         </ul>
       </section>
+      </div>
     </article>
   )
 }

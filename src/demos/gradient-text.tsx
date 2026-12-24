@@ -32,7 +32,7 @@ export default function GradientTextDemo({ values, stage, replayKey, locale = 'z
       >
         {zh ? '渐变文字' : 'Gradient text'}
       </p>
-      <p className="font-mono text-[10px] opacity-60">{readout}</p>
+      <p className="tabular-nums text-[12px] opacity-60">{readout}</p>
       <p className="text-center text-[11px] opacity-70">
         {zh
           ? 'background-clip: text 把整条渐变裁进字形里，文字换行也不会每行重来'

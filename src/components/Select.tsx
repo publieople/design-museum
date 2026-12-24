@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { usePresence } from '../lib/presence'
 import { Clamp } from './Clamp'
 import { IconCheck, IconChevronDown } from './icons'
 
@@ -8,8 +9,8 @@ export interface SelectOption {
 }
 
 /**
- * 自绘下拉：触发器是胶囊按钮，展开是一张抬起的列表。
- * 不用原生 <select>——系统控件的弹层跟着平台走，样式和圆角都对不上站内语言。
+ * 自绘下拉：触发器是描边按钮，展开是一张抬起的列表。
+ * 不用原生 <select>——系统控件的弹层跟着平台走，样式对不上站内语言。
  *
  * 键盘：↑ ↓ 移动，Home / End 跳到头尾，Enter / 空格选中，Esc 收起，Tab 收起并离开。
  * 焦点始终留在触发器上，高亮项用 aria-activedescendant 报给读屏。
@@ -22,6 +23,8 @@ interface SelectProps {
   label?: string
   labelId?: string
   size?: 'sm' | 'md'
+  /** 弹出列表对齐触发器的哪一侧；贴着面板右缘时用 right，免得冲出去 */
+  align?: 'left' | 'right'
   className?: string
 }
 
@@ -32,10 +35,12 @@ export function Select({
   label,
   labelId,
   size = 'sm',
+  align = 'left',
   className = '',
 }: SelectProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
+  const mounted = usePresence(open)
   const [active, setActive] = useState(0)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
@@ -110,23 +115,27 @@ export function Select({
         aria-activedescendant={open ? `${id}-opt-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={handleKeyDown}
-        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-line-strong bg-raised font-medium text-ink transition-colors hover:border-ink ${
-          size === 'sm' ? 'px-3 py-1.5 text-[12px]' : 'px-4 py-2.5 text-[13px]'
+        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-control)] border border-current/45 bg-transparent font-medium transition-colors hover:border-current ${
+          size === 'sm' ? 'min-h-9 px-3 py-1 text-caption' : 'min-h-11 px-4 py-2 text-body'
         }`}
       >
         <Clamp className="min-w-0">{current?.label}</Clamp>
         <IconChevronDown
           size={14}
-          className={`shrink-0 text-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
-      {open ? (
+      {mounted ? (
         <ul
+          data-state={open ? 'open' : 'closed'}
+          inert={!open}
           id={`${id}-list`}
           role="listbox"
           aria-label={label}
-          className="absolute left-0 top-full z-40 mt-1.5 min-w-full overflow-hidden rounded-[12px] border border-line-strong bg-raised p-1 shadow-[var(--shadow-16)]"
+          className={`pop-in absolute top-full z-40 mt-1 min-w-full overflow-hidden rounded-[var(--radius-control)] bg-raised py-1 text-ink shadow-[var(--shadow-overlay)] ${
+            align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
+          }`}
         >
           {options.map((option, index) => {
             const selected = option.value === value
@@ -138,12 +147,12 @@ export function Select({
                 aria-selected={selected}
                 onMouseEnter={() => setActive(index)}
                 onClick={() => commit(index)}
-                className={`flex cursor-pointer items-center gap-3 whitespace-nowrap rounded-[8px] px-2.5 py-1.5 text-[12px] transition-colors ${
+                className={`flex cursor-pointer items-center gap-3 whitespace-nowrap px-3 py-1.5 text-caption transition-colors ${
                   index === active ? 'bg-surface text-ink' : 'text-ink-2'
                 }`}
               >
                 <span>{option.label}</span>
-                {selected ? <IconCheck size={12} className="ml-auto shrink-0 text-accent" /> : null}
+                {selected ? <IconCheck size={14} className="ml-auto shrink-0" /> : null}
               </li>
             )
           })}

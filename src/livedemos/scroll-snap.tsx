@@ -208,7 +208,7 @@ export default function LiveScrollSnap() {
             <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-5">
               <div className="flex items-baseline justify-between gap-4">
                 <p className="label-mono text-accent">{pick(T.eyebrow, locale)}</p>
-                <span className="font-mono text-[10px] text-muted">
+                <span className="tabular-nums text-[13px] text-muted">
                   {'01 / 0' + total}
                 </span>
               </div>
@@ -218,11 +218,11 @@ export default function LiveScrollSnap() {
               <p className="max-w-[52ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-line py-3">
                 <span className="label-mono">{pick(T.hint, locale)}</span>
-                <span className="font-mono text-[10px] text-muted">
+                <span className="tabular-nums text-[13px] text-muted">
                   scroll-snap-type: y mandatory
                 </span>
               </div>
-              <p className="max-w-[56ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
+              <p className="max-w-[56ch] text-caption text-ink-2">
                 {pick(T.heroNote, locale)}
               </p>
             </div>
@@ -248,7 +248,7 @@ export default function LiveScrollSnap() {
                   </h2>
                   <p className="text-body text-ink-2">{pick(panel.body, locale)}</p>
                 </div>
-                <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+                <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
                   {panel.figure.join('\n')}
                 </pre>
               </div>
@@ -266,10 +266,10 @@ export default function LiveScrollSnap() {
                 <span className="label-mono">L-05</span>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
-                <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+                <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
                   {SNIPPET}
                 </pre>
-                <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+                <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
                   {JS_SNIPPET}
                 </pre>
               </div>
@@ -287,7 +287,7 @@ export default function LiveScrollSnap() {
               </div>
               <Link
                 to={entryPath('scroll-snap')}
-                className="text-link self-start font-mono text-[11px] text-accent no-underline"
+                className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
               >
                 {pick(T.back, locale)} →
               </Link>
@@ -307,7 +307,7 @@ export default function LiveScrollSnap() {
               aria-current={active === index ? 'true' : undefined}
               aria-label={pick({ zh: '跳到第 ' + (index + 1) + ' 节', en: 'Go to section ' + (index + 1) }, locale)}
               className={
-                'flex items-center gap-2 font-mono text-[10px] transition-colors ' +
+                'flex items-center gap-2 tabular-nums text-[13px] transition-colors ' +
                 (active === index ? 'text-accent' : 'text-muted hover:text-ink')
               }
             >

@@ -47,7 +47,7 @@ export default function PressFeedbackDemo({ values, stage, locale = 'zh' }: Demo
       >
         {zh ? '点我试试' : 'Press me'}
       </button>
-      <p className="font-mono text-[11px] opacity-65" style={{ color: 'var(--stage-ink)' }}>
+      <p className="tabular-nums text-[12px] opacity-65" style={{ color: 'var(--stage-ink)' }}>
         {zh ? `已点击 ${count} 次` : `${count} clicks`}
       </p>
       <p className="text-center text-[11px] opacity-55" style={{ color: 'var(--stage-ink)' }}>

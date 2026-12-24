@@ -278,15 +278,15 @@ function MidCard({
         {title}
       </h2>
       <p className="text-caption text-ink-2">{body}</p>
-      <p className="border-t border-line pt-3 font-mono text-[10px] text-muted">{note}</p>
+      <p className="border-t border-line pt-3 tabular-nums text-[13px] text-muted">{note}</p>
     </div>
   )
 }
 
 function MiniCard({ label }: { label: string }) {
   return (
-    <div className="w-36 border border-line-strong bg-raised p-3">
-      <div className="flex items-center justify-between font-mono text-[9px] text-muted">
+    <div className="w-36 rounded-[var(--radius-card)] bg-raised p-3">
+      <div className="flex items-center justify-between tabular-nums text-[13px] text-muted">
         <span>M-05</span>
         <span>{label}</span>
       </div>
@@ -337,14 +337,14 @@ export default function ParallaxLive() {
             {pick(T.title, locale)}
           </h2>
           <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-          <p className="max-w-[58ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
+          <p className="max-w-[58ch] text-caption text-ink-2">
             {pick(T.heroNote, locale)}
           </p>
           <ul className="mt-2 flex flex-col gap-2">
             {T.legend.map((row) => (
               <li
                 key={pick(row.name, locale)}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-muted"
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums text-[13px] text-muted"
               >
                 <span
                   aria-hidden="true"
@@ -363,7 +363,7 @@ export default function ParallaxLive() {
             ))}
           </ul>
         </div>
-        <div className="mx-auto flex w-full max-w-[88rem] flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 font-mono text-[11px] text-muted">
+        <div className="mx-auto flex w-full max-w-[88rem] flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 tabular-nums text-[13px] text-muted">
           <span className="stamp">M-05</span>
           <span className="text-ink-2">{status}</span>
           <span className="ml-auto">{pick(T.hint, locale)} ↓</span>
@@ -421,7 +421,7 @@ export default function ParallaxLive() {
                     : 'bottom-[12%] right-4 sm:right-[12%]')
               }
             >
-              <span className="border border-line-strong bg-raised px-2 py-1 font-mono text-[10px] tracking-[0.14em] text-ink-2">
+              <span className="border border-line-strong bg-raised px-2 py-1 tabular-nums text-[13px] text-ink-2">
                 {pick(scene.fore, locale)}
               </span>
             </div>
@@ -446,7 +446,7 @@ export default function ParallaxLive() {
                 <span className="label-mono text-ink-2">{pick(T.flatLabel, locale)}</span>
                 <span className="stamp">A</span>
               </figcaption>
-              <p className="font-mono text-[10px] text-muted">{pick(T.flatMeta, locale)}</p>
+              <p className="tabular-nums text-[13px] text-muted">{pick(T.flatMeta, locale)}</p>
               <div className="relative flex h-60 items-center justify-center overflow-hidden border border-line bg-surface">
                 <MiniCard label={pick(T.flatLabel, locale)} />
               </div>
@@ -457,7 +457,7 @@ export default function ParallaxLive() {
                 <span className="label-mono text-ink-2">{pick(T.depthLabel, locale)}</span>
                 <span className="stamp">B</span>
               </figcaption>
-              <p className="font-mono text-[10px] text-muted">{pick(T.depthMeta, locale)}</p>
+              <p className="tabular-nums text-[13px] text-muted">{pick(T.depthMeta, locale)}</p>
               <div className="relative h-60 overflow-hidden border border-line bg-surface">
                 <span
                   aria-hidden="true"
@@ -469,14 +469,14 @@ export default function ParallaxLive() {
                 <div className="absolute inset-0 flex items-center justify-center">
                   <MiniCard label={pick(T.depthLabel, locale)} />
                 </div>
-                <span className="absolute bottom-3 right-3 border border-line-strong bg-raised px-1.5 py-0.5 font-mono text-[9px] text-ink-2">
+                <span className="absolute bottom-3 right-3 border border-line-strong bg-raised px-1.5 py-0.5 tabular-nums text-[13px] text-ink-2">
                   FORE
                 </span>
               </div>
               <p className="text-caption text-muted">{pick(T.depthCaption, locale)}</p>
             </figure>
           </div>
-          <p className="max-w-[64ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
+          <p className="max-w-[64ch] text-caption text-ink-2">
             {pick(T.compareNote, locale)}
           </p>
         </div>
@@ -494,7 +494,7 @@ export default function ParallaxLive() {
             {T.guards.map((item) => (
               <article key={item.code} className="plate flex flex-col gap-3 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span aria-hidden="true" className="font-mono text-[15px] text-accent">
+                  <span aria-hidden="true" className="tabular-nums text-[15px] text-accent">
                     ×
                   </span>
                   <span className="stamp">{item.code}</span>
@@ -521,17 +521,17 @@ export default function ParallaxLive() {
             </div>
             <span className="label-mono">M-05</span>
           </div>
-          <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {SNIPPET}
           </pre>
           <p className="max-w-[64ch] text-caption text-muted">{pick(T.codeNote, locale)}</p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 font-mono text-[11px] text-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 tabular-nums text-[13px] text-muted">
             <span className="stamp">M-05</span>
             <span className="text-ink-2">{status}</span>
           </div>
           <Link
             to={entryPath('parallax')}
-            className="text-link self-start font-mono text-[11px] text-accent no-underline"
+            className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
           >
             ← {pick(T.back, locale)}
           </Link>

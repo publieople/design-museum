@@ -210,7 +210,7 @@ export default function CommandPaletteDemo({ values, locale = 'zh' }: DemoProps)
               >
                 <span>{zh ? command.zh : command.en}</span>
                 {withShortcut ? (
-                  <span className="font-mono text-[10px]" style={{ color: 'var(--stage-muted)' }}>
+                  <span className="tabular-nums text-[12px]" style={{ color: 'var(--stage-muted)' }}>
                     {command.hint}
                   </span>
                 ) : null}

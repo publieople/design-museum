@@ -4,10 +4,11 @@ import {
   useSyncExternalStore,
   type AnchorHTMLAttributes,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
 } from 'react'
 import { ROUTE_EVENT, hrefFor, splitTarget, stripBase } from './routes'
-import { withRouteTransition } from './viewTransition'
+import { markReturningExhibit, withRouteTransition } from './viewTransition'
 
 export interface Route {
   /** 不含 query 的路径，如 "/entry/frosted-glass" */
@@ -38,14 +39,10 @@ function currentTarget(): string {
   return `${stripBase(pathname)}${search}`
 }
 
+// 前进/后退的 popstate 由 startRouter 统一接，转成同一个广播，这样后退也能播转场
 function subscribe(onChange: () => void) {
   window.addEventListener(ROUTE_EVENT, onChange)
-  // 前进/后退只发 popstate，不发我们自己的事件
-  window.addEventListener('popstate', onChange)
-  return () => {
-    window.removeEventListener(ROUTE_EVENT, onChange)
-    window.removeEventListener('popstate', onChange)
-  }
+  return () => window.removeEventListener(ROUTE_EVENT, onChange)
 }
 
 export function parseRoute(target: string): Route {
@@ -67,21 +64,120 @@ export function isPathChange(from: string, to: string): boolean {
   return parseRoute(from).path !== parseRoute(to).path
 }
 
+type RoutePreloader = (target: string) => Promise<void> | null
+
+let preloadRoute: RoutePreloader = () => null
+
+/** 由 main.tsx 注入：路由器自己不认识页面，免得和页面模块循环引用 */
+export function setRoutePreloader(preloader: RoutePreloader) {
+  preloadRoute = preloader
+}
+
+/** 下载太慢时不再等，直接切过去看骨架 */
+const PRELOAD_PATIENCE_MS = 1200
+
+/** 每次换页领一个号，等下载期间用户又点了别处，旧的那次就作废 */
+let turn = 0
+
+function afterPreload(target: string, go: () => void) {
+  turn += 1
+  const mine = turn
+  const waiting = preloadRoute(target)
+  if (!waiting) {
+    go()
+    return
+  }
+  const patience = new Promise<void>((resolve) => {
+    window.setTimeout(resolve, PRELOAD_PATIENCE_MS)
+  })
+  void Promise.race([waiting, patience]).then(() => {
+    if (mine === turn) go()
+  })
+}
+
 export function navigate(to: string, options: { replace?: boolean } = {}) {
   const href = hrefFor(to)
   // 只有路径真的变了才播转场：同一个页面里改 query（筛选项、参数）不播
   if (isPathChange(currentTarget(), to)) {
-    withRouteTransition(() => commit(href, options))
+    afterPreload(to, () => {
+      withRouteTransition(() => {
+        arrivalScroll = 0
+        commit(href, options)
+      })
+    })
     return
   }
   commit(href, options)
 }
 
 function commit(href: string, options: { replace?: boolean }) {
-  if (options.replace) window.history.replaceState(null, '', href)
-  else window.history.pushState(null, '', href)
-  // pushState/replaceState 不发事件，手动广播一次让订阅者同步
+  if (options.replace) {
+    window.history.replaceState(window.history.state, '', href)
+  } else {
+    scrollByKey.set(shownKey, window.scrollY)
+    window.history.pushState({ key: `${Date.now()}-${Math.random()}` }, '', href)
+  }
+  broadcast()
+}
+
+/** pushState/replaceState 不发事件，手动广播一次让订阅者同步 */
+function broadcast() {
+  shownPath = parseRoute(currentTarget()).path
+  shownKey = historyKey()
   window.dispatchEvent(new Event(ROUTE_EVENT))
+}
+
+/** 每条历史记录离开时滚到了哪里，后退时还回去 */
+const scrollByKey = new Map<string, number>()
+let shownKey = ''
+let shownPath = ''
+let arrivalScroll: number | null = null
+
+function historyKey(): string {
+  const state = window.history.state as { key?: string } | null
+  return state?.key ?? ''
+}
+
+/** 新页面该滚到哪；null 表示别动（首次打开、同页改参数） */
+export function takeArrivalScroll(): number | null {
+  const top = arrivalScroll
+  arrivalScroll = null
+  return top
+}
+
+function onPopState(event: PopStateEvent) {
+  const target = currentTarget()
+  const { path } = parseRoute(target)
+  if (path === shownPath) {
+    broadcast()
+    return
+  }
+  scrollByKey.set(shownKey, window.scrollY)
+  const [head, slug] = parseRoute(shownPath).segments
+  const show = () => {
+    arrivalScroll = scrollByKey.get(historyKey()) ?? 0
+    broadcast()
+  }
+  afterPreload(target, () => {
+    // 手势后退时浏览器已经自己播过一遍了，再播就是两遍
+    if (event.hasUAVisualTransition) show()
+    else withRouteTransition(show, () => markReturningExhibit(head === 'entry' ? slug : undefined))
+  })
+}
+
+/** 只在浏览器入口调一次 */
+export function startRouter() {
+  shownPath = parseRoute(currentTarget()).path
+  shownKey = historyKey()
+  window.addEventListener('popstate', onPopState)
+  // 站内后退由上面还原位置；刷新仍交给浏览器，所以离开前要还回 auto
+  window.history.scrollRestoration = 'manual'
+  window.addEventListener('pagehide', () => {
+    window.history.scrollRestoration = 'auto'
+  })
+  window.addEventListener('pageshow', () => {
+    window.history.scrollRestoration = 'manual'
+  })
 }
 
 /**
@@ -116,7 +212,7 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   children: ReactNode
 }
 
-export function Link({ to, children, onClick, ...rest }: LinkProps) {
+export function Link({ to, children, onClick, onPointerEnter, ...rest }: LinkProps) {
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event)
     if (event.defaultPrevented) return
@@ -126,9 +222,15 @@ export function Link({ to, children, onClick, ...rest }: LinkProps) {
     navigate(to)
   }
 
+  // 手指或鼠标一碰到就开始下载，点下去时多半已经好了
+  const handlePointerEnter = (event: PointerEvent<HTMLAnchorElement>) => {
+    onPointerEnter?.(event)
+    void preloadRoute(to)
+  }
+
   // href 是真实路径（带部署前缀与尾斜杠）：中键、右键「复制链接」拿到的都能直接打开
   return (
-    <a href={hrefFor(to)} onClick={handleClick} {...rest}>
+    <a href={hrefFor(to)} onClick={handleClick} onPointerEnter={handlePointerEnter} {...rest}>
       {children}
     </a>
   )

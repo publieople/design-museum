@@ -347,11 +347,11 @@ export default function ToastLive() {
               {pick(T.title, locale)}
             </h2>
             <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-            <p className="flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)}
             </p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            <p className="tabular-nums text-[13px] text-muted">
               {deleted.length > 0
                 ? pick(T.deletedCount, locale).replace('{n}', String(deleted.length))
                 : pick(T.itemsLeft, locale).replace('{n}', String(items.length))}
@@ -364,8 +364,8 @@ export default function ToastLive() {
           </div>
 
           <div className="flex justify-center lg:justify-end">
-            <div className="w-full max-w-sm border border-line-strong bg-raised p-6">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-raised p-6">
+              <div className="flex items-center justify-between tabular-nums text-[13px] text-muted">
                 <span>{pick(T.cardLabel, locale)}</span>
                 <span className="stamp">F-06</span>
               </div>
@@ -374,14 +374,14 @@ export default function ToastLive() {
                 {items.map((index) => (
                   <li
                     key={T.items[index].code}
-                    className="flex items-baseline justify-between gap-3 border-b border-line py-2 font-mono text-[11px]"
+                    className="flex items-baseline justify-between gap-3 border-b border-line py-2 tabular-nums text-[13px]"
                   >
                     <span className="text-ink-2">{pick(T.items[index], locale)}</span>
                     <span className="text-muted">{T.items[index].code}</span>
                   </li>
                 ))}
                 {items.length === 0 ? (
-                  <li className="border-b border-line py-2 font-mono text-[11px] text-muted">
+                  <li className="border-b border-line py-2 tabular-nums text-[13px] text-muted">
                     {pick(T.itemsLeft, locale).replace('{n}', '0')}
                   </li>
                 ) : null}
@@ -391,14 +391,14 @@ export default function ToastLive() {
                 <button
                   type="button"
                   onClick={() => push('ok')}
-                  className="cursor-pointer border border-line px-2 py-2 font-mono text-[10px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
+                  className="cursor-pointer border border-line px-2 py-2 tabular-nums text-[13px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
                 >
                   {pick(T.triggers.ok, locale)}
                 </button>
                 <button
                   type="button"
                   onClick={() => push('info')}
-                  className="cursor-pointer border border-line px-2 py-2 font-mono text-[10px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
+                  className="cursor-pointer border border-line px-2 py-2 tabular-nums text-[13px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
                 >
                   {pick(T.triggers.info, locale)}
                 </button>
@@ -406,14 +406,14 @@ export default function ToastLive() {
                   type="button"
                   onClick={deleteOne}
                   disabled={items.length === 0}
-                  className="cursor-pointer border border-line px-2 py-2 font-mono text-[10px] text-ink-2 transition-colors hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:text-muted"
+                  className="cursor-pointer border border-line px-2 py-2 tabular-nums text-[13px] text-ink-2 transition-colors hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:text-muted"
                 >
                   {pick(T.triggers.undo, locale)}
                 </button>
                 <button
                   type="button"
                   onClick={() => push('error')}
-                  className="cursor-pointer border border-accent px-2 py-2 font-mono text-[10px] text-accent transition-colors hover:bg-accent hover:text-accent-ink"
+                  className="cursor-pointer border border-accent px-2 py-2 tabular-nums text-[13px] text-accent transition-colors hover:bg-accent hover:text-accent-ink"
                 >
                   {pick(T.triggers.error, locale)}
                 </button>
@@ -438,7 +438,7 @@ export default function ToastLive() {
               <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
                 {'0' + (index + 1)}
               </span>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 {index + 1} / {T.sections.length}
               </p>
             </div>
@@ -448,7 +448,7 @@ export default function ToastLive() {
               </h2>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </div>
@@ -471,7 +471,7 @@ export default function ToastLive() {
                   className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4 border-b border-line py-2.5"
                 >
                   <dt className="text-caption text-ink-2">{pick(row.case, locale)}</dt>
-                  <dd className="font-mono text-[11px] text-accent">{pick(row.verdict, locale)}</dd>
+                  <dd className="tabular-nums text-[13px] text-accent">{pick(row.verdict, locale)}</dd>
                 </div>
               ))}
             </dl>
@@ -508,7 +508,7 @@ export default function ToastLive() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {CSS_SNIPPET}
           </pre>
         </div>
@@ -523,10 +523,10 @@ export default function ToastLive() {
             <span className="label-mono">CSS + JS</span>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {CSS_SNIPPET}
             </pre>
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {JS_SNIPPET}
             </pre>
           </div>
@@ -535,7 +535,7 @@ export default function ToastLive() {
             <p className="text-caption text-muted">{pick(T.reducedNote, locale)}</p>
             <Link
               to={entryPath('toast')}
-              className="text-link self-start font-mono text-[11px] text-accent no-underline"
+              className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
             >
               {pick(T.back, locale)} -&gt;
             </Link>
@@ -570,12 +570,12 @@ export default function ToastLive() {
             >
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-line-strong font-mono text-[10px] text-ink-2"
+                className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-line-strong tabular-nums text-[13px] text-ink-2"
               >
                 {TONE_GLYPH[toast.tone]}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                <p className="tabular-nums text-[13px] text-muted">
                   {pick(copy.label, locale)}
                 </p>
                 <p className="text-caption font-medium text-ink">{pick(copy.title, locale)}</p>
@@ -587,7 +587,7 @@ export default function ToastLive() {
                       toast.action?.()
                       dismiss(toast.id)
                     }}
-                    className="mt-1 cursor-pointer self-start border border-line px-2 py-0.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
+                    className="mt-1 cursor-pointer self-start border border-line px-2 py-0.5 tabular-nums text-[13px] text-ink transition-colors hover:border-ink"
                   >
                     {pick(T.actionUndo, locale)}
                   </button>
@@ -597,7 +597,7 @@ export default function ToastLive() {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label={pick(T.dismiss, locale)}
-                className="cursor-pointer border border-transparent px-1 font-mono text-[11px] text-muted transition-colors hover:border-line-strong hover:text-ink"
+                className="cursor-pointer border border-transparent px-1 tabular-nums text-[13px] text-muted transition-colors hover:border-line-strong hover:text-ink"
               >
                 x
               </button>

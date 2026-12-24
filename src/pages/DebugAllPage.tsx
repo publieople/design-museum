@@ -18,9 +18,9 @@ function DebugRow({ entry, stage }: { entry: Entry; stage: ReturnType<typeof res
   return (
     <li className="flex flex-col gap-2">
       <div className="flex items-baseline gap-3">
-        <span className="font-mono text-[11px] text-accent">{entry.code}</span>
+        <span className="text-caption text-accent">{entry.code}</span>
         <span className="font-display text-h3 text-ink">{entry.nameZh}</span>
-        <span className="font-mono text-[11px] text-muted">{entry.slug}</span>
+        <span className="text-caption text-muted">{entry.slug}</span>
       </div>
       <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
         <DemoStage
@@ -28,7 +28,6 @@ function DebugRow({ entry, stage }: { entry: Entry; stage: ReturnType<typeof res
           shape={entry.demo.shape}
           loopable={shouldAutoLoop(entry)}
           hint={interactionHintKey(entry)}
-          onStageChange={() => {}}
           onReplay={replay}
         >
           <DemoRunner
@@ -54,10 +53,10 @@ export function DebugAllPage() {
   const orphans = DEMO_SLUGS.filter((slug) => !ENTRIES.some((entry) => entry.slug === slug))
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="page gap-y-8 py-10">
       <header className="flex flex-col gap-3 border-b border-line pb-5">
         <h1 className="font-display text-h1 text-ink">{t('debug.title')}</h1>
-        <p className="font-mono text-[11px] text-muted">
+        <p className="text-caption text-muted">
           {t('debug.stats', {
             entries: ENTRIES.length,
             demos: DEMO_SLUGS.length,
@@ -66,13 +65,13 @@ export function DebugAllPage() {
           })}
         </p>
         {missing.length > 0 ? (
-          <p className="font-mono text-[11px] text-accent">
+          <p className="text-caption text-accent">
             {t('debug.missing')}
             {missing.map((e) => e.slug).join(', ')}
           </p>
         ) : null}
         {orphans.length > 0 ? (
-          <p className="font-mono text-[11px] text-accent">
+          <p className="text-caption text-accent">
             {t('debug.orphans')}
             {orphans.join(', ')}
           </p>

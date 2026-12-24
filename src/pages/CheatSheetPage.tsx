@@ -15,7 +15,7 @@ import { Clamp } from '../components/Clamp'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { useToast } from '../components/Toast'
-import { IconCheck, IconCopy } from '../components/icons'
+import { IconCopy } from '../components/icons'
 
 export function CheatSheetPage() {
   const t = useT()
@@ -62,7 +62,7 @@ export function CheatSheetPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="page pb-20">
       <PageHeader
         title={t('titles.cheatsheet')}
         lede={t('sheet.lede')}
@@ -82,11 +82,11 @@ export function CheatSheetPage() {
         }
       />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid gap-8 items-start gap-x-14 lg:grid-cols-[minmax(0,1fr)_28rem]">
+        <div className="flex min-w-0 flex-col gap-10">
           {hasTuned ? (
-            <div className="well flex flex-wrap items-center justify-between gap-3 px-3 py-2">
-              <span className="font-mono text-[11px] text-muted">
+            <div className="well flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+              <span className="text-caption">
                 {useTuned ? t('sheet.tuned') : t('sheet.defaults')}
               </span>
               <button
@@ -99,7 +99,7 @@ export function CheatSheetPage() {
                     setUseTuned(true)
                   }
                 }}
-                className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.08em] text-muted underline decoration-dotted underline-offset-2 hover:text-accent"
+                className="text-link cursor-pointer text-caption"
               >
                 {useTuned ? t('sheet.resetTuned') : t('sheet.tuned')}
               </button>
@@ -110,33 +110,27 @@ export function CheatSheetPage() {
             const group = ENTRIES.filter((entry) => entry.category === category.id)
             if (group.length === 0) return null
             return (
-              <fieldset key={category.id} className="flex min-w-0 flex-col gap-1.5 border-t border-line pt-3">
-                <legend className="label-mono flex w-full items-baseline gap-2">
-                  <span className="text-accent">{category.letter}</span>
-                  <span>{locale === 'en' ? category.nameEn : category.nameZh}</span>
-                  <span className="font-mono text-[10px] normal-case tracking-normal text-muted">
-                    {locale === 'en' ? category.nameZh : category.nameEn}
-                  </span>
+              <fieldset key={category.id} data-hall={category.id} className="min-w-0">
+                <legend className="wall mb-2 w-full px-3 py-2 font-display text-h3 font-medium">
+                  {locale === 'en' ? category.nameEn : category.nameZh}
                 </legend>
-                <ul className="flex flex-col">
+                <ul className="grid gap-x-6 sm:grid-cols-2">
                   {group.map((entry) => {
                     const checked = selected.includes(entry.slug)
                     return (
                       <li key={entry.slug}>
-                        <label className="row-link -mx-2 flex cursor-pointer items-center gap-2 px-2 py-1.5 text-caption">
+                        <label className="row-link flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5">
                           <Checkbox checked={checked} onChange={() => toggle(entry.slug)} />
-                          <span className="font-mono text-[10px] text-accent">{entry.code}</span>
-                          <span className="text-ink">{entry.nameZh}</span>
-                          <Clamp className="min-w-0 font-mono text-[10px] text-muted">
-                            {entry.nameEn}
+                          <span className="shrink-0 font-medium">
+                            {locale === 'en' ? entry.nameEn : entry.nameZh}
+                          </span>
+                          <Clamp className="min-w-0 text-caption text-muted">
+                            {locale === 'en' ? entry.nameZh : entry.nameEn}
                           </Clamp>
                           {hasLiveDemo(entry.slug) ? (
-                            <span className="shrink-0 rounded-full border border-accent/40 px-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-accent">
+                            <span className="ml-auto shrink-0 text-micro font-semibold text-accent">
                               {t('sheet.liveBadge')}
                             </span>
-                          ) : null}
-                          {checked ? (
-                            <IconCheck size={12} className="ml-auto shrink-0 text-accent" />
                           ) : null}
                         </label>
                       </li>
@@ -149,10 +143,10 @@ export function CheatSheetPage() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-20 lg:self-start">
-          <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-2">
-            <span className="label-mono">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-h3" aria-live="polite">
               {t('sheet.selected', { a: selected.length, b: ENTRIES.length })}
-            </span>
+            </h2>
             <div className="flex items-center gap-1">
               {(['zh', 'en'] as Locale[]).map((code) => (
                 <button
@@ -160,10 +154,10 @@ export function CheatSheetPage() {
                   type="button"
                   aria-pressed={exportLocale === code}
                   onClick={() => setLang(code)}
-                  className={`cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition-colors ${
+                  className={`cursor-pointer rounded-[var(--radius-control)] px-2.5 py-1 text-caption transition-colors ${
                     exportLocale === code
-                      ? 'border-accent bg-accent-soft text-accent'
-                      : 'border-line text-muted hover:text-ink'
+                      ? 'bg-ink text-canvas'
+                      : 'hover:bg-current/10'
                   }`}
                 >
                   {code === 'zh' ? t('sheet.langZh') : t('sheet.langEn')}
@@ -173,30 +167,26 @@ export function CheatSheetPage() {
           </div>
 
           {selected.some((slug) => hasLiveDemo(slug)) ? (
-            <p className="text-[11px] text-muted">{t('sheet.liveNote')}</p>
+            <p className="text-caption text-muted">{t('sheet.liveNote')}</p>
           ) : null}
-
-          <div className="flex items-center justify-between gap-3">
-            <span className="label-mono">{t('sheet.preview')}</span>
-            {sheet ? (
-              <Button size="sm" onClick={copySheet}>
-                <IconCopy size={14} />
-                {t('sheet.copyAll')}
-              </Button>
-            ) : null}
-          </div>
 
           {sheet ? (
             <textarea
               readOnly
               value={sheet}
               aria-label={t('sheet.preview')}
-              className="well scroll-thin h-[36rem] w-full bg-surface p-3 font-mono text-[11px] leading-relaxed text-ink-2"
+              className="well scroll-thin max-h-[calc(100svh-15rem)] min-h-64 w-full p-4 text-caption leading-relaxed"
               onFocus={(event) => event.currentTarget.select()}
             />
           ) : (
             <EmptyState title={t('sheet.empty')} />
           )}
+          {sheet ? (
+            <Button onClick={copySheet}>
+              <IconCopy size={18} />
+              {t('sheet.copyAll')}
+            </Button>
+          ) : null}
         </div>
       </div>
     </div>

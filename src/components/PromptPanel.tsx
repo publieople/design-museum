@@ -4,23 +4,21 @@ import { useT } from '../i18n'
 import { entryLink } from '../lib/entryState'
 import type { ResolvedEntry } from '../lib/localize'
 import { buildPrompt } from '../lib/prompt'
-import { copyText } from '../lib/copy'
-import { buttonClass } from './Button'
-import { IconCopy } from './icons'
-import { useToast } from './Toast'
+import { CopyButton } from './CopyButton'
 
 type Tab = 'zh' | 'en' | 'link'
 
 interface PromptPanelProps {
   entry: ResolvedEntry
   values: ControlValues
-  stage: StageId
+  /** 用户没指定背景时不写进分享链接 */
+  stage: StageId | null
 }
 
 /**
- * 详情页右栏的「输出舱」：观众在这里把看到的东西翻译成 AI 听得懂的。
- * 三个页签同时挂在 DOM 里（非当前页签用 hidden 包住）——
- * 预渲染要保证三种文案都存在，切换只是显隐，不重新构建。
+ * 词条页的出口：把调好的东西变成一句 AI 能用的话。
+ * 三个页签同时都在 DOM 里，非当前页签用 hidden 藏住——
+ * 预渲染要保证三种文案都存在，切换只是显隐，不重新挂载。
  */
 export function PromptPanel({ entry, values, stage }: PromptPanelProps) {
   const t = useT()
@@ -28,22 +26,41 @@ export function PromptPanel({ entry, values, stage }: PromptPanelProps) {
   const prompt = buildPrompt(entry, values)
   const link = entryLink(entry, values, stage)
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: 'zh', label: t('entry.tabZh') },
-    { id: 'en', label: t('entry.tabEn') },
-    { id: 'link', label: t('entry.tabLink') },
-  ]
+  const tabs = [
+    {
+      id: 'zh',
+      label: t('entry.tabZh'),
+      text: prompt.zh,
+      copy: t('prompt.copyZh'),
+      toast: t('prompt.toastZh'),
+      className: 'whitespace-pre-wrap text-caption leading-relaxed',
+    },
+    {
+      id: 'en',
+      label: t('entry.tabEn'),
+      text: prompt.en,
+      copy: t('prompt.copyEn'),
+      toast: t('prompt.toastEn'),
+      className: 'break-words text-caption leading-relaxed',
+    },
+    {
+      id: 'link',
+      label: t('entry.tabLink'),
+      text: link,
+      copy: t('prompt.copyLink'),
+      toast: t('prompt.toastLink'),
+      className: 'break-all font-mono text-micro',
+    },
+  ] as const
 
   return (
-    <section aria-label={t('prompt.title')} className="plate border-t-2 border-t-accent">
-      <div className="flex items-baseline justify-between gap-3 px-4 pt-4">
-        <h2 className="label-mono">{t('prompt.title')}</h2>
-        <span className="font-mono text-[10px] text-muted">
-          {entry.controls.length > 0 ? t('prompt.live') : t('prompt.fixed')}
-        </span>
-      </div>
+    <section aria-label={t('prompt.title')} className="border-t border-line py-5">
+      <h2 className="text-h3">{t('prompt.title')}</h2>
+      <p className="text-micro text-muted">
+        {entry.controls.length > 0 ? t('prompt.live') : t('prompt.fixed')}
+      </p>
 
-      <div role="tablist" aria-label={t('entry.output')} className="mt-3 flex gap-1 border-b border-line px-3">
+      <div role="tablist" aria-label={t('entry.output')} className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -53,9 +70,9 @@ export function PromptPanel({ entry, values, stage }: PromptPanelProps) {
             aria-selected={tab === item.id}
             aria-controls={`prompt-panel-${item.id}`}
             onClick={() => setTab(item.id)}
-            className={`cursor-pointer border-b-2 px-2.5 py-2 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors ${
+            className={`cursor-pointer border-b-2 py-1 text-caption transition-colors ${
               tab === item.id
-                ? 'border-accent text-accent'
+                ? 'border-accent font-semibold'
                 : 'border-transparent text-muted hover:text-ink'
             }`}
           >
@@ -64,62 +81,29 @@ export function PromptPanel({ entry, values, stage }: PromptPanelProps) {
         ))}
       </div>
 
-      <div
-        role="tabpanel"
-        id="prompt-panel-zh"
-        aria-labelledby="prompt-tab-zh"
-        hidden={tab !== 'zh'}
-        className="flex flex-col gap-3 p-4"
-      >
-        <p className="well whitespace-pre-wrap p-3 text-caption leading-relaxed text-ink-2">{prompt.zh}</p>
-        <div className="flex justify-end">
-          <CopyAction text={prompt.zh} label={t('prompt.copyZh')} toastMessage={t('prompt.toastZh')} />
+      {tabs.map((item) => (
+        <div
+          key={item.id}
+          role="tabpanel"
+          id={`prompt-panel-${item.id}`}
+          aria-labelledby={`prompt-tab-${item.id}`}
+          hidden={tab !== item.id}
+          className="mt-3"
+        >
+          <p className={`well scroll-thin max-h-44 overflow-y-auto px-4 py-3 ${item.className}`}>{item.text}</p>
+          {item.id === 'link' ? (
+            <p className="mt-2 text-micro text-muted">{t('prompt.shareHint')}</p>
+          ) : null}
+          <CopyButton
+            text={item.text}
+            label={item.copy}
+            toastMessage={item.toast}
+            variant="primary"
+            size="md"
+            className="mt-3 w-full"
+          />
         </div>
-      </div>
-
-      <div
-        role="tabpanel"
-        id="prompt-panel-en"
-        aria-labelledby="prompt-tab-en"
-        hidden={tab !== 'en'}
-        className="flex flex-col gap-3 p-4"
-      >
-        <p className="well break-words p-3 font-mono text-xs leading-relaxed text-ink-2">{prompt.en}</p>
-        <div className="flex justify-end">
-          <CopyAction text={prompt.en} label={t('prompt.copyEn')} toastMessage={t('prompt.toastEn')} />
-        </div>
-      </div>
-
-      <div
-        role="tabpanel"
-        id="prompt-panel-link"
-        aria-labelledby="prompt-tab-link"
-        hidden={tab !== 'link'}
-        className="flex flex-col gap-3 p-4"
-      >
-        <p className="well break-all p-3 font-mono text-xs leading-relaxed text-ink-2">{link}</p>
-        <p className="text-micro text-muted">{t('prompt.shareHint')}</p>
-        <div className="flex justify-end">
-          <CopyAction text={link} label={t('prompt.copyLink')} toastMessage={t('prompt.toastLink')} />
-        </div>
-      </div>
+      ))}
     </section>
-  )
-}
-
-function CopyAction({ text, label, toastMessage }: { text: string; label: string; toastMessage: string }) {
-  const t = useT()
-  const { notify } = useToast()
-
-  async function handleCopy() {
-    const ok = await copyText(text)
-    notify(ok ? toastMessage : t('copy.manual'), ok ? 'ok' : 'error')
-  }
-
-  return (
-    <button type="button" onClick={handleCopy} className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-      <IconCopy size={14} />
-      {label}
-    </button>
   )
 }

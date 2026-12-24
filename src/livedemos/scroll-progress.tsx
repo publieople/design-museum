@@ -191,7 +191,7 @@ export default function ScrollProgressLive() {
         />
       </div>
 
-      <div className="pointer-events-none fixed right-4 top-4 z-40 max-w-[26ch] text-right font-mono text-[10px] leading-relaxed text-muted">
+      <div className="pointer-events-none fixed right-4 top-4 z-40 max-w-[26ch] text-right tabular-nums text-[13px] leading-relaxed text-muted">
         <p className="text-ink">
           {pick(T.progress, locale)} <span ref={readoutRef} className="text-accent">0%</span>
         </p>
@@ -211,32 +211,32 @@ export default function ScrollProgressLive() {
               {pick(T.title, locale)}
             </h2>
             <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-            <p className="mt-2 flex items-center gap-2 font-mono text-[11px] text-muted">
+            <p className="mt-2 flex items-center gap-2 tabular-nums text-[13px] text-muted">
               <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
               {pick(T.hint, locale)} ↓
             </p>
           </div>
 
           <div className="flex justify-center lg:justify-end">
-            <div className="w-full max-w-sm border border-line-strong bg-raised p-6">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-raised p-6">
+              <div className="flex items-center justify-between tabular-nums text-[13px] text-muted">
                 <span>{pick(T.cardLabel, locale)}</span>
                 <span className="stamp">M-09</span>
               </div>
               <div aria-hidden="true" className="mt-6 flex flex-col gap-4">
                 <div>
-                  <p className="font-mono text-[10px] text-muted">track</p>
+                  <p className="tabular-nums text-[13px] text-muted">track</p>
                   <span className="mt-1 block h-[3px] w-full bg-line" />
                 </div>
                 <div>
-                  <p className="font-mono text-[10px] text-muted">fill</p>
+                  <p className="tabular-nums text-[13px] text-muted">fill</p>
                   <span className="mt-1 block h-[3px] w-full bg-line">
                     <span className="block h-full w-2/3 bg-accent" />
                   </span>
                 </div>
                 <div>
-                  <p className="font-mono text-[10px] text-muted">readout</p>
-                  <p className="mt-1 font-mono text-[11px] text-ink">67%</p>
+                  <p className="tabular-nums text-[13px] text-muted">readout</p>
+                  <p className="mt-1 tabular-nums text-[13px] text-ink">67%</p>
                 </div>
               </div>
               <p className="mt-6 border-t border-line pt-3 text-caption text-muted">
@@ -258,7 +258,7 @@ export default function ScrollProgressLive() {
               <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
                 {'0' + (index + 1)}
               </span>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+              <p className="tabular-nums text-[13px] text-muted">
                 {pick(T.chapter, locale).replace('{n}', '0' + (index + 1))}
               </p>
             </div>
@@ -268,7 +268,7 @@ export default function ScrollProgressLive() {
               </h2>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">{section.figure.join('\n')}</pre>
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">{section.figure.join('\n')}</pre>
           </div>
         </section>
       ))}
@@ -291,7 +291,7 @@ export default function ScrollProgressLive() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {CSS_SNIPPET}
           </pre>
         </div>
@@ -304,7 +304,7 @@ export default function ScrollProgressLive() {
             <span className="label-mono">{native ? '1' : '0'} + 1</span>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {JS_SNIPPET}
             </pre>
             <div className="flex flex-col gap-3">
@@ -312,7 +312,7 @@ export default function ScrollProgressLive() {
               <p className="text-caption text-muted">{pick(T.reducedNote, locale)}</p>
               <Link
                 to={entryPath('scroll-progress')}
-                className="text-link self-start font-mono text-[11px] text-accent no-underline"
+                className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
               >
                 {pick(T.back, locale)} →
               </Link>

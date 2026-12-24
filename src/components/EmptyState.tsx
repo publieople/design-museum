@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** 空态：虚线框 + 标题 + 一句解释 + 可选出口 */
+/** 空态：一面还没挂东西的墙——标题 + 一句解释 + 可选操作 */
 export function EmptyState({
   title,
   body,
@@ -11,20 +11,10 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="rounded-[10px] border border-dashed border-line bg-surface px-6 py-12 text-center">
-      <p className="text-base text-ink">{title}</p>
-      {body ? <p className="mx-auto mt-2 max-w-[44ch] text-caption text-muted">{body}</p> : null}
-      {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
+    <div className="flex min-h-64 flex-col items-start justify-end gap-2 rounded-[var(--radius-card)] bg-surface p-6 sm:p-8">
+      <p className="max-w-[28ch] font-display text-h3 font-medium text-ink">{title}</p>
+      {body ? <p className="max-w-[44ch] text-caption text-muted">{body}</p> : null}
+      {action ? <div className="mt-3">{action}</div> : null}
     </div>
-  )
-}
-
-/** 加载占位：纸面色块 + 描边，reduced-motion 下不闪 */
-export function Skeleton({ className = '' }: { className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`animate-pulse rounded-[4px] border border-line bg-surface motion-reduce:animate-none${className ? ` ${className}` : ''}`}
-    />
   )
 }

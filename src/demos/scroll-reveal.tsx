@@ -93,7 +93,7 @@ export default function ScrollRevealDemo({ values, replayKey, locale = 'zh' }: D
 
   return (
     <div className="w-full max-w-xs">
-      <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">scroll reveal</p>
+      <p className="tabular-nums text-[12px] tracking-widest opacity-60">scroll reveal</p>
       <p className="mt-0.5 text-[11px] opacity-70">
         {pick(T.blurb, locale)}
       </p>
@@ -108,7 +108,7 @@ export default function ScrollRevealDemo({ values, replayKey, locale = 'zh' }: D
         tabIndex={0}
         aria-label={pick(T.aria, locale)}
       >
-        <p className="mb-3 font-mono text-[10px] opacity-60">{pick(T.hint, locale)}</p>
+        <p className="mb-3 tabular-nums text-[12px] opacity-60">{pick(T.hint, locale)}</p>
         <ul className="flex flex-col gap-2">
           {PARAGRAPHS.map((index, position) => (
             <li key={index}>
@@ -124,7 +124,7 @@ export default function ScrollRevealDemo({ values, replayKey, locale = 'zh' }: D
                   transition: animated ? timing(position) : 'none',
                 }}
               >
-                <span className="font-mono text-[10px] opacity-50">0{position + 1}</span>
+                <span className="tabular-nums text-[12px] opacity-50">0{position + 1}</span>
                 <span className="ml-2">
                   {zh ? `第 ${index} 段内容，滚动到这里才会出现。` : `Paragraph ${index}, revealed when it scrolls into view.`}
                 </span>
@@ -134,7 +134,7 @@ export default function ScrollRevealDemo({ values, replayKey, locale = 'zh' }: D
         </ul>
       </div>
 
-      <p className="mt-2 font-mono text-[10px] opacity-60">
+      <p className="mt-2 tabular-nums text-[12px] opacity-60">
         {footer}
       </p>
     </div>

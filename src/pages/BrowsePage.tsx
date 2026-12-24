@@ -1,10 +1,19 @@
 import { useMemo, useState } from 'react'
 import { ENTRY_META, featuredMeta } from '../data/meta'
-import { FACETS, FEELS, SCENES, facetLabel, tagsInFacet } from '../data/taxonomy'
+import {
+  CATEGORIES,
+  FACETS,
+  FEELS,
+  SCENES,
+  categoryBlurb,
+  facetLabel,
+  tagsInFacet,
+  type CategoryMeta,
+} from '../data/taxonomy'
+import type { EntryMeta } from '../data/types'
 import { useLocale, useT } from '../i18n'
 import { pick } from '../i18n/pick'
 import { useQueryUpdater, useRoute, Link } from '../lib/router'
-import { hallSummaries } from '../lib/indexData'
 import {
   filterEntries,
   hasBrowseFilter,
@@ -13,129 +22,50 @@ import {
   toggleTag,
 } from '../lib/browseFilter'
 import { BROWSE_SORTS, sortEntries, type BrowseSort } from '../lib/browseSort'
-import { useEdgeFade } from '../lib/edgeFade'
 import { buttonClass } from '../components/Button'
-import { Clamp } from '../components/Clamp'
 import { EmptyState } from '../components/EmptyState'
 import { FilterDisclosure } from '../components/FilterDisclosure'
 import { FilterRow } from '../components/FilterRow'
-import { PageHeader } from '../components/PageHeader'
+import { HallTabs } from '../components/HallTabs'
 import { SearchBox } from '../components/SearchBox'
 import { Select } from '../components/Select'
 import { SpecimenPlate } from '../components/SpecimenPlate'
 
-interface HallNavItem {
-  id: string
-  letter: string
-  name: string
-  count: number
-}
-
-function railRowClass(active: boolean): string {
+function ExhibitGrid({ entries }: { entries: EntryMeta[] }) {
   return (
-    'grid w-full cursor-pointer grid-cols-[1rem_minmax(0,1fr)_auto] items-baseline gap-2 border-l-2 py-1.5 pl-2 pr-1 text-left text-[13px] transition-colors ' +
-    (active
-      ? 'border-accent text-accent'
-      : 'border-transparent text-ink-2 hover:border-line-strong hover:text-ink')
+    <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {entries.map((entry) => (
+        <SpecimenPlate key={entry.slug} entry={entry} />
+      ))}
+    </ul>
   )
 }
 
-function stripChipClass(active: boolean): string {
+/** 一间展厅：整面墙刷满，厅名直接写在墙上 */
+function Room({ category, entries }: { category: CategoryMeta; entries: EntryMeta[] }) {
+  const t = useT()
+  const locale = useLocale()
   return (
-    'flex shrink-0 cursor-pointer items-baseline gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] transition-colors ' +
-    (active
-      ? 'border-accent bg-accent-soft text-accent'
-      : 'border-line text-muted hover:border-line-strong hover:text-ink')
+    <section data-hall={category.id} className="results-in wall bleed py-14 sm:py-20">
+      <div className="flex flex-col gap-10">
+        <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
+          <h2 className="text-display">{locale === 'en' ? category.nameEn : category.nameZh}</h2>
+          <p className="max-w-[24em] text-body sm:text-right">
+            {categoryBlurb(category.id, locale)}
+            <span className="ml-2 font-semibold">{t('home.unit', { n: entries.length })}</span>
+          </p>
+        </header>
+        <ExhibitGrid entries={entries} />
+      </div>
+    </section>
   )
 }
 
-function HallIndex({
-  items,
-  active,
-  total,
-  allLabel,
-  hint,
-  variant,
-  onSelect,
-}: {
-  items: HallNavItem[]
-  active: string
-  total: number
-  allLabel: string
-  hint: string
-  variant: 'rail' | 'strip'
-  onSelect: (value: string) => void
-}) {
-  const rail = variant === 'rail'
-  const stripRef = useEdgeFade<HTMLElement>('x')
-  const all: HallNavItem = { id: '', letter: '·', name: allLabel, count: total }
-  const rows = [all, ...items]
-
-  if (rail) {
-    return (
-      <nav aria-label={hint} className="flex flex-col">
-        {rows.map((row) => {
-          const selected = active === row.id
-          return (
-            <button
-              key={row.id || 'all'}
-              type="button"
-              aria-current={selected ? 'page' : undefined}
-              onClick={() => onSelect(row.id)}
-              data-hall={row.id || undefined}
-              className={railRowClass(selected)}
-            >
-              <span
-                className={
-                  selected
-                    ? 'font-mono text-[11px] text-accent'
-                    : row.id
-                      ? 'font-mono text-[11px] text-[var(--hall)]'
-                      : 'font-mono text-[11px] text-muted'
-                }
-              >
-                {row.letter}
-              </span>
-              <Clamp className="min-w-0">{row.name}</Clamp>
-              <span className={selected ? 'font-mono text-[10px] tabular-nums text-accent' : 'font-mono text-[10px] tabular-nums text-muted'}>
-                {row.count}
-              </span>
-            </button>
-          )
-        })}
-      </nav>
-    )
-  }
-
-  return (
-    <nav
-      ref={stripRef}
-      aria-label={hint}
-      className="scroll-thin edge-fade-x -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden"
-    >
-      {rows.map((row) => {
-        const selected = active === row.id
-        return (
-          <button
-            key={row.id || 'all'}
-            type="button"
-            aria-current={selected ? 'page' : undefined}
-            onClick={() => onSelect(row.id)}
-            data-hall={row.id || undefined}
-            className={stripChipClass(selected)}
-          >
-            {row.id ? (
-              <span className={selected ? 'text-accent' : 'text-[var(--hall)]'}>{row.letter}</span>
-            ) : null}
-            <span>{row.name}</span>
-            <span className="tabular-nums opacity-60">{row.count}</span>
-          </button>
-        )
-      })}
-    </nav>
-  )
-}
-
+/**
+ * 词条库：从第一间厅走到第五间。
+ * 按编号排时是五面连续的墙；一旦搜索或按名字排，结果跨厅混排，墙就撤掉，
+ * 每件展品自己带着那一厅的颜色。
+ */
 export function BrowsePage() {
   const t = useT()
   const locale = useLocale()
@@ -149,32 +79,24 @@ export function BrowsePage() {
   const feel = route.query.get('feel') ?? ''
   const tags = useMemo(() => parseTags(route.query.get('tag')), [route.query])
 
-  const results = useMemo(
-    () => sortEntries(filterEntries(ENTRY_META, { q, cat, scene, feel, tags }), sort),
-    [q, cat, scene, feel, tags, sort],
+  const matched = useMemo(
+    () => filterEntries(ENTRY_META, { q, cat, scene, feel, tags }),
+    [q, cat, scene, feel, tags],
   )
-
-  const halls = useMemo<HallNavItem[]>(
-    () =>
-      hallSummaries(ENTRY_META).map((summary) => ({
-        id: summary.id,
-        letter: summary.letter,
-        name: locale === 'en' ? summary.nameEn : summary.nameZh,
-        count: summary.count,
-      })),
-    [locale],
+  // 搜索结果保持相关度顺序；其余情况按用户选的排序
+  const results = useMemo(
+    () => (q && sort === 'code' ? matched : sortEntries(matched, sort)),
+    [matched, q, sort],
   )
 
   const recommended = useMemo(() => featuredMeta().slice(0, 3), [])
   const hasFilter = hasBrowseFilter({ q, cat, scene, feel, tags })
-  const activeCount = (q ? 1 : 0) + (cat ? 1 : 0) + (scene ? 1 : 0) + (feel ? 1 : 0) + tags.length
+  const detailCount = (scene ? 1 : 0) + (feel ? 1 : 0) + tags.length
+  const mixed = Boolean(q) || sort !== 'code'
+  const hall = CATEGORIES.find((category) => category.id === cat)
 
   const clearFilters = () => {
     updateQuery({ q: null, cat: null, scene: null, feel: null, tag: null })
-  }
-
-  const selectHall = (value: string) => {
-    updateQuery({ cat: value || null })
   }
 
   const toggleSingle = (key: 'scene' | 'feel') => (value: string) => {
@@ -187,152 +109,127 @@ export function BrowsePage() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        kicker={t('footer.index')}
-        title={t('titles.browse')}
-        lede={t('browse.lede', { n: ENTRY_META.length })}
-        meta={<span>{t('browse.count', { a: results.length, b: ENTRY_META.length })}</span>}
-        actions={
-          <div className="flex items-center gap-2">
-            <span id="browse-sort" className="label-mono">
-              {t('browse.sort')}
-            </span>
-            <Select
-              value={sort}
-              options={BROWSE_SORTS.map((value) => ({
-                value,
-                label: value === 'code' ? t('browse.sortCode') : t('browse.sortName'),
-              }))}
-              onChange={(value) => setSort(value as BrowseSort)}
-              labelId="browse-sort"
-            />
-          </div>
-        }
-      />
-
-      <HallIndex
-        items={halls}
-        active={cat}
-        total={ENTRY_META.length}
-        allLabel={t('browse.allHalls')}
-        hint={t('browse.railHint')}
-        variant="strip"
-        onSelect={selectHall}
-      />
-
-      <div className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <aside className="hidden lg:block">
-          <div className="flex flex-col gap-3 lg:sticky lg:top-20">
-            <p className="label-mono">{t('browse.railHalls')}</p>
-            <HallIndex
-              items={halls}
-              active={cat}
-              total={ENTRY_META.length}
-              allLabel={t('browse.allHalls')}
-              hint={t('browse.railHint')}
-              variant="rail"
-              onSelect={selectHall}
-            />
-          </div>
-        </aside>
-
-        <div className="flex min-w-0 flex-col gap-6">
-          <SearchBox value={q} onChange={(value) => updateQuery({ q: value || null })} />
-
-          <FilterDisclosure
-            label={t('browse.filters')}
-            activeLabel={hasFilter ? t('browse.active', { n: activeCount }) : undefined}
-            clearLabel={t('browse.clear')}
-            onClear={clearFilters}
-            openByDefault={hasFilter}
-          >
-            <FilterRow
-              legend={t('browse.scene')}
-              options={SCENES.map((item) => ({ value: item.id, label: pick(item.label, locale) }))}
-              selected={scene ? [scene] : []}
-              onToggle={toggleSingle('scene')}
-            />
-            <FilterRow
-              legend={t('browse.feel')}
-              options={FEELS.map((item) => ({
-                value: item.id,
-                label: pick(item.label, locale),
-                hint: pick(item.hint, locale),
-              }))}
-              selected={feel ? [feel] : []}
-              onToggle={toggleSingle('feel')}
-            />
-            <div className="flex flex-col gap-4">
-              <p className="label-mono text-ink">{t('browse.tags')}</p>
-              {FACETS.map((facet) => {
-                const facetTags = tagsInFacet(facet.id)
-                if (facetTags.length === 0) return null
-                return (
-                  <FilterRow
-                    key={facet.id}
-                    legend={facetLabel(facet.id, locale)}
-                    options={facetTags.map((tag) => ({
-                      value: tag.id,
-                      label: pick(tag.label, locale),
-                      hint: pick(tag.hint, locale),
-                    }))}
-                    selected={tags}
-                    onToggle={toggleTagValue}
-                  />
-                )
-              })}
+    <div className="page">
+      <div data-hall={hall?.id} className={`bleed pt-10 ${hall ? 'wall' : ''}`}>
+        <div className="flex flex-col gap-6">
+          <div className="grid items-start gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
+            <div className="flex flex-col gap-3">
+              <h1 className="text-h1">{t('titles.browse')}</h1>
+              <p className="max-w-[34em] text-body">{t('browse.lede', { n: ENTRY_META.length })}</p>
             </div>
-          </FilterDisclosure>
+            <SearchBox value={q} onChange={(value) => updateQuery({ q: value || null })} />
+          </div>
 
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-2">
-              <h2 className="font-display text-h3 text-ink">{t('browse.results')}</h2>
-              {hasFilter ? (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="cursor-pointer font-mono text-[11px] text-muted underline decoration-dotted underline-offset-4 transition-colors hover:text-accent"
-                >
-                  {t('browse.clear')}
-                </button>
-              ) : null}
-            </div>
+          <HallTabs active={cat} onSelect={(value) => updateQuery({ cat: value || null })} />
 
-            {results.length === 0 ? (
-              <div className="flex flex-col gap-10">
-                <EmptyState
-                  title={t('browse.empty')}
-                  action={
-                    <div className="flex flex-wrap justify-center gap-2">
-                      <button type="button" onClick={clearFilters} className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-                        {t('browse.clear')}
-                      </button>
-                      <Link to="/feel" className={buttonClass({ variant: 'ghost', size: 'sm' })}>
-                        {t('browse.tryFeel')}
-                      </Link>
-                    </div>
-                  }
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 pb-6">
+            <div className="min-w-0 flex-1">
+              <FilterDisclosure
+                label={t('browse.filters')}
+                activeLabel={detailCount > 0 ? t('browse.active', { n: detailCount }) : undefined}
+                clearLabel={t('browse.clear')}
+                onClear={clearFilters}
+                openByDefault={detailCount > 0}
+              >
+                <FilterRow
+                  legend={t('browse.scene')}
+                  options={SCENES.map((item) => ({ value: item.id, label: pick(item.label, locale) }))}
+                  selected={scene ? [scene] : []}
+                  onToggle={toggleSingle('scene')}
                 />
-                <section className="flex flex-col gap-4">
-                  <h2 className="label-mono text-ink">{t('home.nowShowing')}</h2>
-                  <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-                    {recommended.map((entry) => (
-                      <SpecimenPlate key={entry.slug} entry={entry} variant="featured" />
-                    ))}
-                  </ul>
-                </section>
-              </div>
-            ) : (
-              <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-                {results.map((entry) => (
-                  <SpecimenPlate key={entry.slug} entry={entry} variant="grid" />
-                ))}
-              </ul>
-            )}
+                <FilterRow
+                  legend={t('browse.feel')}
+                  options={FEELS.map((item) => ({
+                    value: item.id,
+                    label: pick(item.label, locale),
+                    hint: pick(item.hint, locale),
+                  }))}
+                  selected={feel ? [feel] : []}
+                  onToggle={toggleSingle('feel')}
+                />
+                {FACETS.map((facet) => {
+                  const facetTags = tagsInFacet(facet.id)
+                  if (facetTags.length === 0) return null
+                  return (
+                    <FilterRow
+                      key={facet.id}
+                      legend={facetLabel(facet.id, locale)}
+                      options={facetTags.map((tag) => ({
+                        value: tag.id,
+                        label: pick(tag.label, locale),
+                        hint: pick(tag.hint, locale),
+                      }))}
+                      selected={tags}
+                      onToggle={toggleTagValue}
+                    />
+                  )
+                })}
+              </FilterDisclosure>
+            </div>
+            <div className="flex items-center gap-3 text-caption">
+              <span aria-live="polite">
+                {t('browse.count', { a: results.length, b: ENTRY_META.length })}
+              </span>
+              <Select
+                value={sort}
+                options={BROWSE_SORTS.map((value) => ({
+                  value,
+                  label: value === 'code' ? t('browse.sortCode') : t('browse.sortName'),
+                }))}
+                onChange={(value) => setSort(value as BrowseSort)}
+                label={t('browse.sort')}
+                align="right"
+              />
+            </div>
           </div>
         </div>
       </div>
+
+      {results.length === 0 ? (
+        <div className="flex flex-col gap-14 pb-20 pt-6">
+          <EmptyState
+            title={t('browse.empty')}
+            action={
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={clearFilters} className={buttonClass({ size: 'sm' })}>
+                  {t('browse.clear')}
+                </button>
+                <Link to="/feel" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
+                  {t('browse.tryFeel')}
+                </Link>
+              </div>
+            }
+          />
+          <section className="flex flex-col gap-6">
+            <h2 className="text-h2">{t('home.nowShowing')}</h2>
+            <ExhibitGrid entries={recommended} />
+          </section>
+        </div>
+      ) : mixed ? (
+        <section key={`${cat}-${sort}`} data-hall={hall?.id} className={`results-in bleed pb-20 pt-4 ${hall ? 'wall' : ''}`}>
+          <h2 className="sr-only">{t('browse.results')}</h2>
+          <ExhibitGrid entries={results} />
+        </section>
+      ) : (
+        CATEGORIES.map((category) => {
+          const entries = results.filter((entry) => entry.category === category.id)
+          return entries.length > 0 ? (
+            <Room key={`${category.id}-${cat}`} category={category} entries={entries} />
+          ) : null
+        })
+      )}
+
+      {hasFilter && results.length > 0 && !hall ? (
+        <div className="py-10">
+          <button
+            type="button"
+            onClick={clearFilters}
+            className={buttonClass({ variant: 'secondary' })}
+          >
+            {t('browse.clear')}
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 }

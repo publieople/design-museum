@@ -1,15 +1,17 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { useT } from '../i18n'
+import { CATEGORIES } from '../data/taxonomy'
+import { useLocale, useT } from '../i18n'
 import { useHeaderHidden } from '../lib/headerScroll'
 import { Link, useRoute } from '../lib/router'
+import { usePresence } from '../lib/presence'
 import { useModal } from '../lib/useModal'
-import { Kbd } from './Meta'
+import { MuseumMark } from './MuseumMark'
 import { SearchDialog } from './SearchDialog'
 import { SettingsMenu } from './SettingsMenu'
 import { IconClose, IconMenu, IconSearch } from './icons'
 
-/** 外壳宽度：索引与工具页放宽，阅读页由页面自己收窄 */
-const SHELL = 'max-w-[88rem]'
+const REPO_URL = 'https://github.com/publieople/design-museum'
+const GUTTER = 'px-[clamp(1.25rem,2.5vw,2.5rem)]'
 
 interface NavItem {
   to: string
@@ -21,24 +23,26 @@ function isActive(path: string, to: string): boolean {
 }
 
 /**
- * 全站外壳：报头（wordmark / 索引导航 / 搜索 / 设置）、主栏、页脚。
- * 移动端导航收进右侧抽屉；搜索在桌面是按钮，移动端是图标。
+ * 全站外壳：顶栏（馆标 / 导航 / 搜索 / 设置）、主栏、页脚。
+ * 主栏不限宽，版心由页面根元素的 .page 管。
  */
 export function Layout({ children }: { children: ReactNode }) {
   const t = useT()
+  const locale = useLocale()
   const route = useRoute()
   const [headerHidden, setHeaderHidden] = useHeaderHidden()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawerRef = useModal(drawerOpen, () => setDrawerOpen(false))
+  const drawerMounted = usePresence(drawerOpen)
 
   const nav: NavItem[] = [
     { to: '/browse', label: t('nav.browse') },
+    { to: '/feel', label: t('nav.feel') },
     { to: '/reverse', label: t('nav.reverse') },
     { to: '/aliases', label: t('nav.aliases') },
     { to: '/compare', label: t('nav.compare') },
-    { to: '/feel', label: t('nav.feel') },
     { to: '/cheatsheet', label: t('nav.cheatsheet') },
   ]
 
@@ -66,30 +70,26 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-ink focus:bg-raised focus:px-3 focus:py-2 focus:text-caption"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-caption focus:text-canvas"
       >
         {t('nav.skip')}
       </a>
 
       <header
-        className="site-header sticky top-0 z-40 border-b border-line"
+        className="site-header"
         data-hidden={headerHidden && !settingsOpen && !drawerOpen ? 'true' : undefined}
         onFocusCapture={() => setHeaderHidden(false)}
       >
-        <div
-          className={`mx-auto flex h-14 w-full items-center justify-between gap-4 px-5 sm:px-8 ${SHELL}`}
-        >
-          <Link to="/" className="flex shrink-0 items-baseline gap-2 font-display no-underline">
-            <span className="text-[15px] font-semibold tracking-tight text-ink">
+        <div className={`flex h-16 items-center justify-between gap-3 sm:gap-6 ${GUTTER}`}>
+          <Link to="/" className="brand flex min-w-0 items-center gap-2.5 no-underline">
+            <MuseumMark size={28} className="shrink-0" />
+            <span className="font-display text-[0.9375rem] font-medium leading-tight sm:text-[1.0625rem]">
               {t('site.name')}
-            </span>
-            <span className="hidden font-mono text-[10px] tracking-[0.18em] text-muted sm:inline">
-              {t('site.latin')}
             </span>
           </Link>
 
-          <div className="flex items-center gap-1 sm:gap-2">
-            <nav aria-label={t('nav.menu')} className="hidden items-center gap-1 md:flex">
+          <div className="flex items-center gap-5">
+            <nav aria-label={t('nav.menu')} className="hidden items-center gap-5 lg:flex">
               {nav.map((item) => {
                 const active = isActive(route.path, item.to)
                 return (
@@ -97,10 +97,8 @@ export function Layout({ children }: { children: ReactNode }) {
                     key={item.to}
                     to={item.to}
                     aria-current={active ? 'page' : undefined}
-                    className={`border-b-2 px-2 py-1 text-[13px] no-underline transition-colors ${
-                      active
-                        ? 'border-accent text-accent'
-                        : 'border-transparent text-ink-2 hover:border-line-strong hover:text-ink'
+                    className={`whitespace-nowrap py-1 text-[0.9375rem] transition-colors ${
+                      active ? 'font-medium text-ink no-underline' : 'text-muted no-underline hover:text-ink'
                     }`}
                   >
                     {item.label}
@@ -109,40 +107,43 @@ export function Layout({ children }: { children: ReactNode }) {
               })}
             </nav>
 
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[12px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
-              aria-label={t('nav.search')}
-            >
-              <IconSearch size={14} />
-              <span className="hidden sm:inline">{t('nav.search')}</span>
-              <span className="hidden sm:inline">
-                <Kbd>⌘K</Kbd>
-              </span>
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="flex size-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] transition-colors hover:bg-current/12"
+                aria-label={t('nav.search')}
+                title={`${t('nav.search')} (Ctrl K)`}
+              >
+                <IconSearch size={20} />
+              </button>
 
-            <div className="hidden md:block">
-              <SettingsMenu onOpenChange={setSettingsOpen} />
+              <div className="hidden lg:block">
+                <SettingsMenu onOpenChange={setSettingsOpen} />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label={t('nav.menu')}
+                aria-expanded={drawerOpen}
+                className="flex size-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] transition-colors hover:bg-current/12 lg:hidden"
+              >
+                <IconMenu size={22} />
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label={t('nav.menu')}
-              aria-expanded={drawerOpen}
-              className="cursor-pointer rounded-full border border-line p-1.5 text-ink-2 transition-colors hover:border-ink hover:text-ink md:hidden"
-            >
-              <IconMenu size={16} />
-            </button>
           </div>
         </div>
       </header>
 
-      {drawerOpen ? (
-        <div className="fixed inset-0 z-50 md:hidden">
+      {drawerMounted ? (
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          data-state={drawerOpen ? 'open' : 'closed'}
+          inert={!drawerOpen}
+        >
           <div
-            className="absolute inset-0 bg-[var(--overlay)]"
+            className="overlay-fade absolute inset-0 bg-[var(--overlay)]"
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
@@ -152,139 +153,100 @@ export function Layout({ children }: { children: ReactNode }) {
             aria-modal="true"
             aria-label={t('nav.menu')}
             tabIndex={-1}
-            className="absolute inset-y-0 right-0 flex w-[min(20rem,86vw)] flex-col overflow-y-auto border-l border-line-strong bg-raised px-5 py-4 shadow-[var(--shadow-overlay)] focus:outline-none"
+            className="drawer-slide absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col overflow-y-auto bg-raised px-6 py-4 shadow-[var(--shadow-overlay)] focus:outline-none"
           >
-            <div className="mb-4 flex items-center justify-between">
-              <span className="label-mono">{t('nav.menu')}</span>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                aria-label={t('nav.close')}
-                className="cursor-pointer rounded-full p-1 text-muted transition-colors hover:text-accent"
-              >
-                <IconClose size={16} />
-              </button>
-            </div>
-
             <button
               type="button"
-              onClick={() => {
-                setDrawerOpen(false)
-                setSearchOpen(true)
-              }}
-              className="mb-4 flex w-full cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3 py-2 text-left text-caption text-ink-2 transition-colors hover:border-ink hover:text-ink"
+              onClick={() => setDrawerOpen(false)}
+              aria-label={t('nav.close')}
+              className="-mr-2 flex size-10 cursor-pointer items-center justify-center self-end rounded-[var(--radius-control)] hover:bg-current/10"
             >
-              <IconSearch size={15} />
-              {t('nav.search')}
+              <IconClose size={20} />
             </button>
 
-            <nav aria-label={t('nav.menu')} className="flex flex-col border-t border-line">
-              {[...nav, { to: '/about', label: t('nav.about') }].map((item) => {
-                const active = isActive(route.path, item.to)
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    aria-current={active ? 'page' : undefined}
-                    className={`border-b border-line py-3 font-display text-[17px] no-underline ${
-                      active ? 'text-accent' : 'text-ink hover:text-accent'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                )
-              })}
+            <nav aria-label={t('nav.menu')} className="mt-2 flex flex-col">
+              {[...nav, { to: '/live', label: t('titles.live') }, { to: '/about', label: t('nav.about') }].map(
+                (item) => {
+                  const active = isActive(route.path, item.to)
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      aria-current={active ? 'page' : undefined}
+                      className={`py-2 font-display text-[1.375rem] font-medium decoration-2 underline-offset-[0.3em] ${
+                        active ? 'underline' : 'no-underline'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  )
+                },
+              )}
             </nav>
 
-            <div className="mt-4">
+            <div className="mt-6 border-t border-line pt-4">
               <SettingsMenu onOpenChange={setSettingsOpen} inDrawer />
-            </div>
-
-            <div className="mt-auto flex flex-col gap-2 border-t border-line pt-4 font-mono text-[11px] text-muted">
-              <Link to="/about" className="no-underline hover:text-accent">
-                {t('site.license')}
-              </Link>
-              <a
-                href="https://github.com/publieople/design-museum"
-                target="_blank"
-                rel="noreferrer"
-                className="no-underline hover:text-accent"
-              >
-                github.com/publieople/design-museum
-              </a>
             </div>
           </aside>
         </div>
       ) : null}
 
-      <div className="flex-1">
-        <main id="main" className={`mx-auto w-full px-5 py-8 sm:px-8 ${SHELL}`}>
-          {children}
-        </main>
-      </div>
+      <main id="main" className="flex-1">
+        {children}
+      </main>
 
-      <footer className="mt-8 border-t border-line-strong">
-        <div
-          className={`mx-auto grid w-full gap-6 px-5 py-8 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 ${SHELL}`}
-        >
-          <div className="flex flex-col gap-1">
-            <span className="font-display text-[15px] font-semibold text-ink">{t('site.name')}</span>
-            <span className="font-mono text-[10px] tracking-[0.18em] text-muted">
-              {t('site.latin')}
-            </span>
-            <span className="mt-1 max-w-[30ch] text-caption text-muted">{t('site.footer')}</span>
+      <footer className={`site-footer bg-surface py-12 ${GUTTER}`}>
+        <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
+          <div className="flex max-w-[34ch] flex-col gap-3">
+            <MuseumMark size={56} />
+            <p className="text-caption text-ink-2">{t('site.footer')}</p>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="label-mono">{t('footer.index')}</span>
-            <Link to="/browse" className="text-caption text-ink-2 no-underline hover:text-accent">
-              {t('nav.browse')}
-            </Link>
-            <Link to="/aliases" className="text-caption text-ink-2 no-underline hover:text-accent">
-              {t('nav.aliases')}
-            </Link>
-            <Link to="/compare" className="text-caption text-ink-2 no-underline hover:text-accent">
-              {t('nav.compare')}
-            </Link>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <span className="label-mono">{t('footer.tools')}</span>
-            <Link to="/reverse" className="text-caption text-ink-2 no-underline hover:text-accent">
-              {t('nav.reverse')}
-            </Link>
-            <Link to="/feel" className="text-caption text-ink-2 no-underline hover:text-accent">
-              {t('nav.feel')}
-            </Link>
-            <Link
-              to="/cheatsheet"
-              className="text-caption text-ink-2 no-underline hover:text-accent"
-            >
-              {t('nav.cheatsheet')}
-            </Link>
-            <Link to="/live" className="text-caption text-ink-2 no-underline hover:text-accent">
-              {t('titles.live')}
-            </Link>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <span className="label-mono">{t('footer.source')}</span>
-            <Link to="/about" className="text-caption text-ink-2 no-underline hover:text-accent">
-              {t('site.license')}
-            </Link>
-            <a
-              href="https://github.com/publieople/design-museum"
-              target="_blank"
-              rel="noreferrer"
-              className="text-caption text-ink-2 no-underline hover:text-accent"
-            >
-              github.com/publieople/design-museum
-            </a>
+          <div className="grid grid-cols-2 gap-x-12 gap-y-8 text-caption sm:grid-cols-3">
+            <FooterColumn
+              title={t('home.halls')}
+              items={CATEGORIES.map((category) => ({
+                to: `/browse?cat=${category.id}`,
+                label: locale === 'en' ? category.nameEn : category.nameZh,
+              }))}
+            />
+            <FooterColumn
+              title={t('footer.tools')}
+              items={[...nav.slice(1), { to: '/live', label: t('titles.live') }]}
+            />
+            <div className="flex flex-col gap-1.5">
+              <p className="mb-1 font-semibold">{t('footer.source')}</p>
+              <Link to="/about" className="text-ink-2 no-underline hover:underline">
+                {t('nav.about')}
+              </Link>
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="text-ink-2 no-underline hover:underline"
+              >
+                GitHub
+              </a>
+              <span className="text-muted">{t('site.license')}</span>
+            </div>
           </div>
         </div>
       </footer>
 
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+    </div>
+  )
+}
+
+function FooterColumn({ title, items }: { title: string; items: NavItem[] }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="mb-1 font-semibold">{title}</p>
+      {items.map((item) => (
+        <Link key={item.to} to={item.to} className="text-ink-2 no-underline hover:underline">
+          {item.label}
+        </Link>
+      ))}
     </div>
   )
 }

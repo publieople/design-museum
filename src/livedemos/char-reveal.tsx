@@ -298,10 +298,10 @@ export default function LiveCharReveal() {
           <p className="max-w-[46ch] font-display text-h1 leading-[1.2] text-ink">
             <Reveal text={demoText} locale={locale} stagger={stagger} runId={runId} immediate />
           </p>
-          <p className="mt-4 font-mono text-[10px] text-muted">{pick(T.demoCaption, locale)}</p>
+          <p className="mt-4 tabular-nums text-[13px] text-muted">{pick(T.demoCaption, locale)}</p>
         </div>
 
-        <p className="max-w-[58ch] border-l-2 border-accent pl-4 text-caption text-ink-2">
+        <p className="max-w-[58ch] text-caption text-ink-2">
           {pick(T.heroNote, locale)}
         </p>
 
@@ -309,11 +309,11 @@ export default function LiveCharReveal() {
           <button
             type="button"
             onClick={() => setRunId((id) => id + 1)}
-            className="border border-line-strong bg-raised px-3 py-1.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
+            className="border border-line-strong bg-raised px-3 py-1.5 tabular-nums text-[13px] text-ink transition-colors hover:border-ink"
           >
             {pick(T.replay, locale)}
           </button>
-          <label className="flex items-center gap-3 font-mono text-[11px] text-muted">
+          <label className="flex items-center gap-3 tabular-nums text-[13px] text-muted">
             <span>{pick(T.stagger, locale)}</span>
             <input
               type="range"
@@ -327,7 +327,7 @@ export default function LiveCharReveal() {
             />
             <span className="tabular-nums text-ink">{stagger}ms</span>
           </label>
-          <span className="font-mono text-[11px] text-muted">
+          <span className="tabular-nums text-[13px] text-muted">
             {pick(T.totalLabel, locale)} ≈ {demoTotal.toFixed(1)}s · {demoCount}
           </span>
         </div>
@@ -352,11 +352,11 @@ export default function LiveCharReveal() {
             <button
               type="button"
               onClick={() => setRunId((id) => id + 1)}
-              className="border border-line-strong bg-raised px-3 py-1.5 font-mono text-[11px] text-ink transition-colors hover:border-ink"
+              className="border border-line-strong bg-raised px-3 py-1.5 tabular-nums text-[13px] text-ink transition-colors hover:border-ink"
             >
               {pick(T.replay, locale)}
             </button>
-            <span className="font-mono text-[10px] text-muted">{pick(T.demoCaption, locale)}</span>
+            <span className="tabular-nums text-[13px] text-muted">{pick(T.demoCaption, locale)}</span>
           </div>
         </div>
       </div>
@@ -380,7 +380,7 @@ export default function LiveCharReveal() {
               </h2>
               <p className="text-body text-ink-2">{pick(section.body, locale)}</p>
             </div>
-            <pre className="self-start overflow-x-auto border-l-2 border-accent pl-3 font-mono text-[10px] leading-relaxed text-muted">
+            <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
               {section.figure.join('\n')}
             </pre>
           </section>
@@ -405,7 +405,7 @@ export default function LiveCharReveal() {
               ))}
             </dl>
           </div>
-          <pre className="well self-start overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+          <pre className="well self-start overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
             {SNIPPET}
           </pre>
         </div>
@@ -418,7 +418,7 @@ export default function LiveCharReveal() {
             <span className="label-mono">{runId}</span>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">
+            <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
               {JS_SNIPPET}
             </pre>
             <div className="flex flex-col gap-3">
@@ -428,7 +428,7 @@ export default function LiveCharReveal() {
           </div>
           <Link
             to={entryPath('char-reveal')}
-            className="text-link self-start font-mono text-[11px] text-accent no-underline"
+            className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
           >
             {pick(T.back, locale)} →
           </Link>

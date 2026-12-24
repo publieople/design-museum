@@ -33,7 +33,7 @@ export default function EasingDemo({ values, replayKey, locale = 'zh' }: DemoPro
   return (
     <div className="w-full max-w-xs">
       <style>{KEYFRAMES}</style>
-      <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">easing curve</p>
+      <p className="tabular-nums text-[12px] tracking-widest opacity-60">easing curve</p>
       <p className="mt-0.5 text-[11px] opacity-70">
         {pick(T.blurb, locale)}
       </p>
@@ -44,10 +44,10 @@ export default function EasingDemo({ values, replayKey, locale = 'zh' }: DemoPro
           return (
             <div key={lane.id}>
               <div className="flex items-baseline justify-between">
-                <span className="font-mono text-[10px]" style={{ opacity: active ? 1 : 0.5 }}>
+                <span className="tabular-nums text-[12px]" style={{ opacity: active ? 1 : 0.5 }}>
                   {pick(lane.label, locale)}
                 </span>
-                {active ? <span className="font-mono text-[9px] opacity-70">{pick(T.selected, locale)}</span> : null}
+                {active ? <span className="tabular-nums text-[10px] opacity-70">{pick(T.selected, locale)}</span> : null}
               </div>
               <div
                 key={runKey}
@@ -79,7 +79,7 @@ export default function EasingDemo({ values, replayKey, locale = 'zh' }: DemoPro
       </div>
 
       <div className="mt-3">
-        <p className="font-mono text-[10px] opacity-60">{pick(T.reference, locale)}{highlight}</p>
+        <p className="tabular-nums text-[12px] opacity-60">{pick(T.reference, locale)}{highlight}</p>
         <div
           className="relative mt-1 h-5 overflow-hidden rounded"
           style={{ background: 'color-mix(in srgb, var(--stage-ink) 8%, transparent)' }}
@@ -99,7 +99,7 @@ export default function EasingDemo({ values, replayKey, locale = 'zh' }: DemoPro
         </div>
       </div>
 
-      <p className="mt-3 font-mono text-[10px] opacity-60">
+      <p className="mt-3 tabular-nums text-[12px] opacity-60">
         {zh
           ? `时长 ${duration}ms · 位移 ${distance}% · 停顿 ${delay}ms`
           : `Duration ${duration}ms · Travel ${distance}% · Pause ${delay}ms`}

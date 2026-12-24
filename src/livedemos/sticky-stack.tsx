@@ -252,7 +252,7 @@ export default function StickyStackLive() {
             <h2 className="mt-4 font-display text-display leading-[0.98] text-ink">{pick(T.title, locale)}</h2>
             <p className="mt-6 max-w-[58ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
             <p className="mt-3 max-w-[58ch] text-caption text-muted">{pick(T.lede2, locale)}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] text-muted">
+            <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 tabular-nums text-[13px] text-muted">
               <span className="inline-flex items-center gap-2 text-ink-2">
                 <span aria-hidden="true" className="inline-block h-2 w-2 bg-accent" />
                 {pick(T.statusSticky, locale)}
@@ -262,7 +262,7 @@ export default function StickyStackLive() {
             </div>
           </div>
 
-          <div className="w-full max-w-sm border border-line bg-raised p-5">
+          <div className="w-full max-w-sm rounded-[var(--radius-card)] bg-raised p-5">
             <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2.5">
               <span className="label-mono">{pick(T.schematic, locale)}</span>
               <span className="stamp">L-02</span>
@@ -274,13 +274,13 @@ export default function StickyStackLive() {
                   className="flex items-center gap-3 border border-line bg-surface px-2.5 py-1.5"
                   style={{ marginLeft: `${index * 8}%`, width: `${100 - index * 8}%` }}
                 >
-                  <span className="font-mono text-[10px] text-muted">{card.no}</span>
+                  <span className="tabular-nums text-[13px] text-muted">{card.no}</span>
                   <span aria-hidden="true" className="h-px flex-1 bg-line" />
-                  <span className="font-mono text-[10px] text-ink-2">{'+' + index * 16 + 'px'}</span>
+                  <span className="tabular-nums text-[13px] text-ink-2">{'+' + index * 16 + 'px'}</span>
                 </div>
               ))}
             </div>
-            <p className="mt-4 font-mono text-[10px] leading-relaxed text-muted">{pick(T.schematicNote, locale)}</p>
+            <p className="mt-4 tabular-nums text-[13px] leading-relaxed text-muted">{pick(T.schematicNote, locale)}</p>
           </div>
         </div>
       </section>
@@ -289,7 +289,7 @@ export default function StickyStackLive() {
         <div className="mx-auto w-full max-w-5xl border-t border-line pt-4">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="label-mono text-accent">{pick(T.stackLabel, locale)}</h2>
-            <p className="font-mono text-[11px] text-muted">{pick(T.stackNote, locale)}</p>
+            <p className="tabular-nums text-[13px] text-muted">{pick(T.stackNote, locale)}</p>
           </div>
           <div className="flex flex-col gap-6">
             {CARDS.map((card, index) => (
@@ -313,10 +313,10 @@ export default function StickyStackLive() {
                   </div>
                 </div>
                 <div className="mt-auto flex flex-wrap items-baseline justify-between gap-2 border-t border-line pt-3">
-                  <span className="font-mono text-[11px] text-ink-2">
+                  <span className="tabular-nums text-[13px] text-ink-2">
                     {pick(card.spec, locale)} · {pick(card.value, locale)}
                   </span>
-                  <span className="font-mono text-[11px] text-muted">
+                  <span className="tabular-nums text-[13px] text-muted">
                     {card.no} / {total}
                   </span>
                 </div>
@@ -338,10 +338,10 @@ export default function StickyStackLive() {
           <p className="mt-4 max-w-[62ch] text-body text-ink-2">{pick(T.whyBody, locale)}</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {T.compare.map((row) => (
-              <div key={row.key} className="border border-line bg-surface p-4">
+              <div key={row.key} className="rounded-[var(--radius-card)] bg-surface p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <span className="label-mono">{pick(row.label, locale)}</span>
-                  <span className="font-mono text-[11px] text-ink-2">{pick(row.value, locale)}</span>
+                  <span className="tabular-nums text-[13px] text-ink-2">{pick(row.value, locale)}</span>
                 </div>
                 <div aria-hidden="true" className="mt-3 h-2 w-full bg-line">
                   <span className={'block h-full ' + row.bar} />
@@ -360,7 +360,7 @@ export default function StickyStackLive() {
             <ul className="mt-4 flex flex-col gap-3">
               {T.whenList.map((item, index) => (
                 <li key={item.zh} className="flex gap-3 text-body text-ink-2">
-                  <span aria-hidden="true" className="mt-1 font-mono text-[11px] text-accent">
+                  <span aria-hidden="true" className="mt-1 tabular-nums text-[13px] text-accent">
                     {'0' + (index + 1)}
                   </span>
                   <span className="max-w-[46ch]">{pick(item, locale)}</span>
@@ -373,7 +373,7 @@ export default function StickyStackLive() {
             <ul className="mt-4 flex flex-col gap-3">
               {T.gimmickList.map((item, index) => (
                 <li key={item.zh} className="flex gap-3 text-body text-muted">
-                  <span aria-hidden="true" className="mt-1 font-mono text-[11px] text-line-strong">
+                  <span aria-hidden="true" className="mt-1 tabular-nums text-[13px] text-line-strong">
                     {'0' + (index + 1)}
                   </span>
                   <span className="max-w-[46ch]">{pick(item, locale)}</span>
@@ -391,7 +391,7 @@ export default function StickyStackLive() {
             {T.specRows.map((row) => (
               <div key={row.label.zh} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
                 <dt className="text-caption text-muted">{pick(row.label, locale)}</dt>
-                <dd className="font-mono text-[11px] text-ink-2">{pick(row.value, locale)}</dd>
+                <dd className="tabular-nums text-[13px] text-ink-2">{pick(row.value, locale)}</dd>
               </div>
             ))}
           </dl>
@@ -405,9 +405,9 @@ export default function StickyStackLive() {
             <h2 className="font-display text-h3 text-ink">{pick(T.codeTitle, locale)}</h2>
             <span className="label-mono">CSS</span>
           </div>
-          <pre className="well overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-ink-2">{SNIPPET}</pre>
+          <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">{SNIPPET}</pre>
           <p className="max-w-[60ch] text-caption text-muted">{pick(T.codeNote, locale)}</p>
-          <Link to={entryPath('sticky-stack')} className="text-link self-start font-mono text-[11px] text-accent no-underline">
+          <Link to={entryPath('sticky-stack')} className="text-link self-start tabular-nums text-[13px] text-accent no-underline">
             {pick(T.back, locale)} →
           </Link>
         </div>

@@ -71,7 +71,7 @@ export default function ParallaxDemo({ values, replayKey, locale = 'zh' }: DemoP
 
   return (
     <div className="w-full max-w-xs">
-      <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">parallax</p>
+      <p className="tabular-nums text-[12px] tracking-widest opacity-60">parallax</p>
       <p className="mt-0.5 text-[11px] opacity-70">
         {pick(T.blurb, locale)}
       </p>
@@ -122,7 +122,7 @@ export default function ParallaxDemo({ values, replayKey, locale = 'zh' }: DemoP
         </div>
       </div>
 
-      <p className="mt-2 text-center font-mono text-[10px] opacity-60">
+      <p className="mt-2 text-center tabular-nums text-[12px] opacity-60">
         {footer}
       </p>
     </div>

@@ -48,11 +48,11 @@ export default function HoverLiftDemo({ values, stage, locale = 'zh' }: DemoProp
             }}
           >
             <p className="font-display text-sm font-semibold">{zh ? card.title : card.titleEn}</p>
-            <p className="mt-0.5 font-mono text-[10px] opacity-55">{card.meta}</p>
+            <p className="mt-0.5 tabular-nums text-[12px] opacity-55">{card.meta}</p>
           </button>
         )
       })}
-      <p className="mt-1 text-center font-mono text-[10px] opacity-60">
+      <p className="mt-1 text-center tabular-nums text-[12px] opacity-60">
         {zh ? '把指针移到卡片上，看它抬起来' : 'Hover a card to watch it lift'}
       </p>
     </div>

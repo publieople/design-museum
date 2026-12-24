@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ENTRY_META } from '../data/meta'
 import { useLocale, useT } from '../i18n'
+import { usePresence } from '../lib/presence'
 import { useModal } from '../lib/useModal'
 import { resolveMeta } from '../lib/localize'
 import { navigate, useRoute } from '../lib/router'
@@ -22,7 +23,7 @@ interface SearchDialogProps {
 
 /**
  * 全站搜索对话框：⌘K / Ctrl+K 或点头部搜索打开。
- * 视觉上是一张抬起的档案卡（16px 圆角、line-strong 描边、浮层阴影），键盘上是一个 combobox。
+ * 键盘上是一个 combobox。
  * 这里不引对话框库——遮罩、焦点陷阱、滚动锁都在 useModal 里。
  */
 export function SearchDialog({ open, onClose }: SearchDialogProps) {
@@ -30,6 +31,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const locale = useLocale()
   const route = useRoute()
   const panelRef = useModal(open, onClose)
+  const mounted = usePresence(open)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(-1)
@@ -83,16 +85,21 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     }
   }
 
-  if (!open) return null
+  if (!mounted) return null
 
   const examples = EXAMPLES.map((slug) => ENTRY_META.find((entry) => entry.slug === slug)).filter(
     (entry): entry is NonNullable<typeof entry> => Boolean(entry),
   )
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]" role="presentation">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]"
+      role="presentation"
+      data-state={open ? 'open' : 'closed'}
+      inert={!open}
+    >
       <div
-        className="absolute inset-0 bg-[var(--overlay)]"
+        className="overlay-fade absolute inset-0 bg-[var(--overlay)]"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -102,11 +109,11 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
         aria-modal="true"
         aria-label={t('search.dialogTitle')}
         tabIndex={-1}
-        className="relative flex w-full max-w-2xl flex-col rounded-[16px] border border-line-strong bg-raised shadow-[var(--shadow-overlay)]"
+        className="pop-in relative flex w-full max-w-2xl flex-col overflow-hidden rounded-[var(--radius-panel)] bg-raised text-ink shadow-[var(--shadow-overlay)] focus:outline-none"
       >
-        <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-          <span className="text-muted">
-            <IconSearch size={18} />
+        <div className="flex items-center gap-3 border-b-2 border-ink px-5 py-3">
+          <span>
+            <IconSearch size={22} />
           </span>
           <input
             ref={inputRef}
@@ -124,21 +131,21 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
               setActive(-1)
             }}
             onKeyDown={onKeyDown}
-            className="min-w-0 flex-1 bg-transparent py-1 text-body text-ink outline-none placeholder:text-muted"
+            className="min-w-0 flex-1 bg-transparent py-1 text-[1.125rem] text-ink outline-none placeholder:text-muted"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="cursor-pointer rounded-full p-1 text-muted transition-colors hover:text-ink"
+            className="flex size-9 cursor-pointer items-center justify-center rounded-[var(--radius-control)] transition-colors hover:bg-current/10"
           >
-            <IconClose size={16} />
+            <IconClose size={18} />
           </button>
         </div>
 
         <div ref={listRef} className="edge-fade-y max-h-[60vh] overflow-y-auto">
           {query.trim().length === 0 ? (
-            <div className="flex flex-col gap-4 px-4 py-4">
+            <div className="flex flex-col gap-3 px-5 py-5">
               <p className="label-mono">{t('search.examples')}</p>
               <div className="flex flex-wrap gap-2">
                 {examples.map((entry) => {
@@ -148,7 +155,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                       key={entry.slug}
                       type="button"
                       onClick={() => go(entry.slug)}
-                      className="cursor-pointer rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-ink-2 transition-colors hover:border-accent hover:text-accent"
+                      className="cursor-pointer rounded-[var(--radius-control)] bg-current/8 px-3 py-1.5 text-caption transition-colors hover:bg-current/16"
                     >
                       {locale === 'en' ? resolved.nameEn : resolved.nameZh}
                     </button>
@@ -158,7 +165,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
               <p className="text-caption text-muted">{t('search.pinyinHint')}</p>
             </div>
           ) : hits.length === 0 ? (
-            <div className="flex flex-col gap-2 px-4 py-6">
+            <div className="flex flex-col gap-1 px-5 py-6">
               <p className="text-body text-ink">{t('search.noResults')}</p>
               <p className="text-caption text-muted">{t('search.noResultsHint')}</p>
             </div>
@@ -168,7 +175,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                 const resolved = resolveMeta(entry, locale)
                 const selected = index === active
                 return (
-                  <li key={entry.slug} role="none">
+                  <li key={entry.slug} role="none" data-hall={entry.category}>
                     <button
                       type="button"
                       id={`${listId}-${index}`}
@@ -176,13 +183,13 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                       aria-selected={selected}
                       onClick={() => go(entry.slug)}
                       onMouseEnter={() => setActive(index)}
-                      className={`flex w-full cursor-pointer items-baseline gap-3 px-4 py-2.5 text-left transition-colors ${
+                      className={`flex w-full cursor-pointer items-baseline gap-4 px-5 py-2.5 text-left transition-colors ${
                         selected ? 'bg-surface' : ''
                       }`}
                     >
                       <span className="stamp shrink-0">{resolved.code}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-display text-[15px] font-semibold text-ink">
+                        <span className="block font-semibold text-ink">
                           {locale === 'en' ? resolved.nameEn : resolved.nameZh}
                         </span>
                         <Clamp className="block text-caption text-muted">{resolved.oneLiner}</Clamp>
@@ -198,11 +205,11 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5">
-          <p className="font-mono text-[10px] text-muted">{t('search.dialogHint')}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-surface px-5 py-2.5">
+          <p className="text-micro text-muted">{t('search.dialogHint')}</p>
           <div className="flex items-center gap-1.5">
             <Kbd>Esc</Kbd>
-            <span className="font-mono text-[10px] text-muted">{t('search.esc')}</span>
+            <span className="text-micro text-muted">{t('search.esc')}</span>
           </div>
         </div>
       </div>

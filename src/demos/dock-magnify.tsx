@@ -98,7 +98,7 @@ export default function DockMagnifyDemo({ values, stage, locale = 'zh' }: DemoPr
           </div>
         ))}
       </div>
-      <p className="text-center font-mono text-[10px] opacity-60">
+      <p className="text-center tabular-nums text-[12px] opacity-60">
         {reduced
           ? pick(T.reduced, locale)
           : pointer

@@ -60,14 +60,14 @@ export default function BentoGridDemo({ values, locale = 'zh' }: DemoProps) {
               }}
             >
               <span className="text-[11px] font-medium">{label}</span>
-              <span className="font-mono text-[10px] opacity-55">
-                ${col}×${span.row}
+              <span className="tabular-nums text-[12px] opacity-55">
+                {col}×{span.row}
               </span>
             </button>
           )
         })}
       </div>
-      <p className="mt-2 text-center font-mono text-[10px] opacity-60">
+      <p className="mt-2 text-center tabular-nums text-[12px] opacity-60">
         {zh ? '点方块切换跨格大小' : 'Tap a tile to change its span'}
       </p>
     </div>

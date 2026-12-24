@@ -13,8 +13,8 @@ interface ControlPanelProps {
 }
 
 /**
- * 参数工作台：range / select / toggle 三种控件，全部自绘。
- * 控件只有三种是 ENTRY-SPEC 的硬规矩；这里只决定它们长什么样。
+ * 展品旁边的参数面板：range / select / toggle 三种控件，全部自绘。
+ * 控件只有三种是 ENTRY-SPEC 的硬规矩，这里只决定它们长什么样。
  */
 export function ControlPanel({ controls, values, onChange, onReset }: ControlPanelProps) {
   const t = useT()
@@ -22,14 +22,10 @@ export function ControlPanel({ controls, values, onChange, onReset }: ControlPan
   if (controls.length === 0) return null
 
   return (
-    <section aria-label={t('control.title')} className="well p-4">
-      <div className="mb-3 flex items-baseline justify-between gap-3 border-b border-line pb-2">
-        <h2 className="label-mono">{t('control.title')}</h2>
-        <button
-          type="button"
-          onClick={onReset}
-          className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.08em] text-muted underline decoration-dotted underline-offset-2 hover:text-accent"
-        >
+    <section aria-label={t('control.title')} className="border-t border-line py-5">
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h2 className="text-h3">{t('control.title')}</h2>
+        <button type="button" onClick={onReset} className="text-link cursor-pointer text-caption text-ink-2">
           {t('control.reset')}
         </button>
       </div>
@@ -41,10 +37,10 @@ export function ControlPanel({ controls, values, onChange, onReset }: ControlPan
             const span = control.max - control.min
             const pct = span > 0 ? ((value - control.min) / span) * 100 : 0
             return (
-              <label key={control.id} className="flex flex-col gap-1">
+              <label key={control.id} className="flex flex-col">
                 <span className="flex items-baseline justify-between gap-3 text-caption">
-                  <span className="text-ink">{control.label}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-accent">
+                  <span>{control.label}</span>
+                  <span className="font-medium tabular-nums">
                     {formatControl(control, values)}
                   </span>
                 </span>
@@ -54,6 +50,7 @@ export function ControlPanel({ controls, values, onChange, onReset }: ControlPan
                   max={control.max}
                   step={control.step}
                   value={value}
+                  aria-valuetext={formatControl(control, values)}
                   onChange={(event) => onChange(control.id, Number(event.target.value))}
                   className="range"
                   style={{ '--range-pct': `${pct}%` } as CSSProperties}
@@ -68,9 +65,7 @@ export function ControlPanel({ controls, values, onChange, onReset }: ControlPan
           if (control.kind === 'select') {
             return (
               <div key={control.id} className="flex items-center justify-between gap-3 text-caption">
-                <span id={labelId} className="text-ink">
-                  {control.label}
-                </span>
+                <span id={labelId}>{control.label}</span>
                 <Select
                   value={String(values[control.id] ?? control.def)}
                   options={control.options.map((option) => ({
@@ -79,6 +74,7 @@ export function ControlPanel({ controls, values, onChange, onReset }: ControlPan
                   }))}
                   onChange={(next) => onChange(control.id, next)}
                   labelId={labelId}
+                  align="right"
                 />
               </div>
             )
@@ -87,9 +83,7 @@ export function ControlPanel({ controls, values, onChange, onReset }: ControlPan
           const checked = Boolean(values[control.id] ?? control.def)
           return (
             <div key={control.id} className="flex items-center justify-between gap-3 text-caption">
-              <span id={labelId} className="text-ink">
-                {control.label}
-              </span>
+              <span id={labelId}>{control.label}</span>
               <Switch
                 checked={checked}
                 onChange={(next) => onChange(control.id, next)}

@@ -61,7 +61,7 @@ export default function SkeletonShimmerDemo({ values, stage, replayKey, locale =
           ))}
         </div>
       </div>
-      <p className="mt-3 font-mono text-[10px] opacity-60" style={{ color: 'var(--stage-ink)' }}>
+      <p className="mt-3 tabular-nums text-[12px] opacity-60" style={{ color: 'var(--stage-ink)' }}>
         {zh
           ? `正在加载 ${rows} 行内容 · 高光 ${highlight}% · ${duration}ms 扫一次`
           : `Loading ${rows} rows · highlight ${highlight}% · ${duration}ms per sweep`}
