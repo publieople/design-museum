@@ -63,7 +63,15 @@ function inlineFont(file) {
 
 const { entries, halls } = readCounts()
 
-// 和首页平面图同一套墙色（src/styles/global.css 的 --hall-*）
+/** 馆标取站内组件的图形；favicon 是给小尺寸用的简化版，放大不好看 */
+function readMark() {
+  const source = readFileSync(resolve(ROOT, 'src/components/MuseumMark.tsx'), 'utf8')
+  const shapes = [...source.matchAll(/ d="([^"]+)"/g)].map((match) => match[1])
+  if (!shapes.length) throw new Error('src/components/MuseumMark.tsx 里没有找到图形')
+  return `<svg class="mark" viewBox="0 0 28 28"><path d="${shapes.join('')}" /></svg>`
+}
+
+// 和首页同一套白墙与五盏灯（src/styles/global.css 的 --canvas / --ink / --lamp-*）
 const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -77,42 +85,37 @@ const html = `<!doctype html>
   @font-face {
     font-family: 'Museum ZH';
     src: url(${inlineFont('museum-display-zh.woff2')}) format('woff2');
-    font-weight: 900;
+    font-weight: 500;
   }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; }
   body {
-    display: grid;
-    grid-template-columns: 5fr 4fr 3fr;
-    grid-template-rows: 196px 196px 238px;
-    grid-template-areas: 'lobby lobby motion' 'lobby lobby visual' 'type layout feedback';
-    background: #eef0f0;
-    color: #15181a;
+    position: relative;
+    padding: 64px;
+    background: #ffffff;
+    color: #111113;
     font-family: 'Museum Latin', 'Museum ZH', sans-serif;
-    font-weight: 900;
+    font-weight: 500;
   }
-  .lobby {
-    grid-area: lobby;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 52px 56px 44px;
-  }
-  h1 { font-size: 88px; line-height: 1.1; letter-spacing: -0.02em; }
-  .site { font-size: 28px; }
-  .room { padding: 24px 28px; font-size: 38px; line-height: 1.2; }
+  h1 { font-size: 78px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+  .site { margin-top: 28px; font-size: 30px; color: #696970; }
+  .mark { position: absolute; right: 64px; bottom: 64px; width: 336px; height: 336px; fill: none; stroke: #111113; stroke-width: 2.25; stroke-linecap: round; }
+  ul { position: absolute; left: 64px; bottom: 64px; display: flex; gap: 14px 32px; flex-wrap: wrap; width: 620px; padding: 0; list-style: none; font-size: 26px; }
+  li { display: flex; align-items: center; gap: 12px; }
+  li::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--lamp); }
 </style>
 </head>
 <body>
-  <div class="lobby">
-    <h1>先给效果起个名字，<br />再让 AI 实现它。</h1>
-    <p class="site">前端设计博物馆 · ${entries} 件活的展品</p>
-  </div>
-  <div class="room" style="grid-area:motion;background:#2a47a8;color:#fff">动效与节奏</div>
-  <div class="room" style="grid-area:visual;background:#ee9fb2">视觉质感</div>
-  <div class="room" style="grid-area:type;background:#c23d1a;color:#fff">排版与文字</div>
-  <div class="room" style="grid-area:layout;background:#efb930">布局与结构</div>
-  <div class="room" style="grid-area:feedback;background:#0f755e;color:#fff">交互反馈</div>
+  <h1>先给效果起个名字，<br />再让 AI 实现它。</h1>
+  <p class="site">前端设计博物馆 · ${entries} 件活的展品</p>
+  <ul>
+    <li style="--lamp:#4361ff">动效与节奏</li>
+    <li style="--lamp:#00bd7e">交互反馈</li>
+    <li style="--lamp:#ffb700">布局与结构</li>
+    <li style="--lamp:#ff5aa5">视觉质感</li>
+    <li style="--lamp:#ff6426">排版与文字</li>
+  </ul>
+  ${readMark()}
 </body>
 </html>`
 const workdir = mkdtempSync(join(tmpdir(), 'dm-og-'))
