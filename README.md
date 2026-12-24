@@ -153,14 +153,14 @@ node /home/po/design-museum/scripts/gen-pinyin.mjs
 
 实现上，注册表在 `src/data/live.ts`（`{ slug, group, noteKey }`，不往 `Entry` 加字段），演示组件在 `src/livedemos/<slug>.tsx`，经 `src/livedemos/registry.ts` 按路由懒加载。现场页的静态 HTML 只渲染「封面」（名字、一句话、为什么需要整页、返回链接），整页演示在客户端挂载——爬虫读到的信息不依赖 JS。只有现场页允许依赖 `window` 滚动；展台 demo 仍必须自带滚动容器（`docs/ENTRY-SPEC.md` 的唯一例外写在现场页这一层）。
 
-### 视觉语言：颜色只属于墙
+### 视觉语言：墙是白的，颜色来自展品和灯
 
-全站是一座**有五间彩色展厅的博物馆**：外壳（页头、正文、页脚）没有彩色，颜色只出现在展厅的墙上——动效群青、交互石绿、布局藤黄、视觉胭脂、排版朱磦。走进哪一厅，顶栏、按钮和强调色就换成哪面墙的颜色。设计 token、字阶、组件清单和「加一个页面」的步骤都在 [docs/DESIGN.md](docs/DESIGN.md)，改页面前先读它。
+全站是一座**当代白盒展厅**：外壳和墙面只有中性色，五间厅各有一盏灯——动效蓝、交互绿、布局黄、视觉粉、排版橙。指到展品、选中展厅、站到词条页的展台前，那盏灯才亮。设计 token、字阶、组件清单和「加一个页面」的步骤都在 [docs/DESIGN.md](docs/DESIGN.md)，改页面前先读它。
 
-- **首页**：五间展厅拼成一张平面图，每间挂一件活的展品。
-- **展品**：`SpecimenPlate` 把演示直接挂在墙上的壁龛里，旁边贴一张白色展签；质感类展品（毛玻璃、发光）保留自己的背景，否则效果不成立。
-- **标题字体**：Archivo + Noto Sans SC Black 的子集，只收标题用到的字。标题里出现新字时要重跑 `scripts/gen-display-font.mjs`，`src/data/displayFont.test.ts` 会拦下漏字。
-- **动效**：点开展品时，它从墙上走到详情页（View Transitions）；悬停是灯光提亮，不位移。`prefers-reduced-motion` 下关闭。
+- **首页**：一面展品墙，每件都是活的；换展厅时，留下的展品滑到新位置。
+- **词条页**：展台占主画面，右侧固定参数和「复制给 AI」。
+- **标题字体**：Archivo + Noto Sans SC Medium 的子集，只收标题用到的字。标题里出现新字时要重跑 `scripts/gen-display-font.mjs`，`src/data/displayFont.test.ts` 会拦下漏字。
+- **动效**：点开展品时，它从墙上走到详情页（View Transitions）；悬停是灯亮起来，不位移。`prefers-reduced-motion` 下关闭。
 > 想一次看完所有页面：`pnpm build && pnpm screenshots`，会在 `.screenshots/` 生成 35 个页面 × 3 个宽度的 105 张截图（含 24 个现场页、对照页与 404）。脚本只依赖本机 Chrome，走 DevTools Protocol，不引 puppeteer/playwright；为了「同一个构建 → 同一张图」，它强制 reduced-motion、等网络与 DOM 都安静下来才截。
 >
 > 视觉回归：`pnpm screenshots:baseline` 存基线，`pnpm screenshots:diff` 逐像素比对（阈值默认 0.2%，差异图与报告在 `.screenshots/diff/`，退出码可进门禁）。基线目录已 gitignore，留在本地。
@@ -213,7 +213,7 @@ src/
 ├── components/               # 外壳与通用件：Layout / LiveShell / SearchDialog / SearchBox / SearchField / HallTabs / MuseumMark / SpecimenPlate / PageHeader / PromptPanel / ControlPanel / DemoStage / DemoRunner / StageFrame / SettingsMenu / FilterRow / FilterDisclosure / Meta / EmptyState / Button / icons / NotFound ...
 ├── pages/                    # 页面组件 + routeModules.ts（各页的动态 import 表）
 ├── prerenderApp.tsx          # 预渲染入口：静态 import 页面 + renderToStaticMarkup
-└── styles/global.css         # 设计 token（外壳 / 五面墙）、字阶、主题变量、切换过渡
+└── styles/global.css         # 设计 token（外壳 / 五盏灯）、字阶、主题变量、切换过渡
 
 scripts/
 ├── prerender.mjs             # 构建期渲染 77 个地址 + sitemap.xml + 404.html + 墓碑跳转页

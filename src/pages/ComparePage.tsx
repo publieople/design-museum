@@ -158,7 +158,7 @@ export function ComparePage() {
       {pair ? (
         <section style={{ gridColumn: 'full' }}>
           <h2 className="sr-only">{t('compare.diffTitle')}</h2>
-          {/* 同厅的两件墙色一样，中间留一道灰泥缝才看得出是两件 */}
+          {/* 两件展品的底色一样，中间留一道缝才看得出是两件 */}
           <div className="grid gap-1.5 md:grid-cols-2">
             <Half
               key={pair.a.slug}

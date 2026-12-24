@@ -11,7 +11,7 @@ const META_BY_SLUG = new Map(ENTRY_META.map((entry) => [entry.slug, entry]))
 /**
  * 现场演示索引（/live/）：按「为什么需要整页」分组。
  * 这里不挂真的 demo——整页效果缩进卡片里正是「盒子里的演示」本身，
- * 所以每张卡只刷成那一厅的墙色，写上名字和为什么非整页不可。
+ * 所以每张卡只写名字和为什么非整页不可。
  */
 export function LiveIndexPage() {
   const t = useT()

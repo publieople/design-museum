@@ -40,7 +40,7 @@ CC BY 4.0 要求署名：转载或改编内容时请注明「前端设计博物�
 | 字体 | 上游 | 版权行 | 许可全文 |
 |---|---|---|---|
 | Archivo（子集） | [Omnibus-Type/Archivo](https://github.com/Omnibus-Type/Archivo) | Copyright 2020 The Archivo Project Authors | [public/licenses/OFL-1.1-Archivo.txt](public/licenses/OFL-1.1-Archivo.txt) |
-| Noto Sans SC Black（子集） | [notofonts/noto-cjk](https://github.com/notofonts/noto-cjk) | Copyright 2014-2021 Adobe, with Reserved Font Name 'Source' | [public/licenses/OFL-1.1-NotoSansSC.txt](public/licenses/OFL-1.1-NotoSansSC.txt) |
+| Noto Sans SC Medium（子集） | [notofonts/noto-cjk](https://github.com/notofonts/noto-cjk) | Copyright 2014-2021 Adobe, with Reserved Font Name 'Source' | [public/licenses/OFL-1.1-NotoSansSC.txt](public/licenses/OFL-1.1-NotoSansSC.txt) |
 | JetBrains Mono Variable | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono) | Copyright 2020 The JetBrains Mono Project Authors | [public/licenses/OFL-1.1-JetBrainsMono.txt](public/licenses/OFL-1.1-JetBrainsMono.txt) |
 | Space Grotesk Variable | [floriankarsten/space-grotesk](https://github.com/floriankarsten/space-grotesk) | Copyright 2020 The Space Grotesk Project Authors | [public/licenses/OFL-1.1-SpaceGrotesk.txt](public/licenses/OFL-1.1-SpaceGrotesk.txt) |
 
