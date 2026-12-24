@@ -1,6 +1,28 @@
 import type { EntryMeta } from '../data/types'
 import { normalizeText } from './search'
 
+/** 每份词条表只归一化一次：推荐算法要两两比对，逐次重算会让打开详情页多等几十毫秒 */
+const indexes = new WeakMap<EntryMeta[], Map<string, EntryMeta>>()
+
+function indexOf(entries: EntryMeta[]): Map<string, EntryMeta> {
+  const cached = indexes.get(entries)
+  if (cached) return cached
+
+  const index = new Map<string, EntryMeta>()
+  const add = (name: string, entry: EntryMeta) => {
+    const key = normalizeText(name)
+    if (!index.has(key)) index.set(key, entry)
+  }
+  for (const entry of entries) {
+    add(entry.nameZh, entry)
+    add(entry.nameEn, entry)
+  }
+  for (const entry of entries) entry.aliases.forEach((alias) => add(alias, entry))
+
+  indexes.set(entries, index)
+  return index
+}
+
 /**
  * 把「容易搞混」里写的名字解析成站内词条。
  *
@@ -21,13 +43,5 @@ export function resolveConfusionTarget(label: string, entries: EntryMeta[]): Ent
   const needle = normalizeText(label)
   if (!needle) return null
 
-  for (const entry of entries) {
-    if (normalizeText(entry.nameZh) === needle || normalizeText(entry.nameEn) === needle) return entry
-  }
-  for (const entry of entries) {
-    for (const alias of entry.aliases) {
-      if (normalizeText(alias) === needle) return entry
-    }
-  }
-  return null
+  return indexOf(entries).get(needle) ?? null
 }
