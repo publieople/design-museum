@@ -1,4 +1,4 @@
-import { hasExperience } from '../data/experience'
+import { hasExperience, standaloneExperience } from '../data/experience'
 import { ExperiencePage } from './ExperiencePage'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ENTRIES, findEntry } from '../data'
@@ -57,7 +57,7 @@ function BulletList({ items }: { items: string[] }) {
  */
 export function EntryDetailPage({ slug }: { slug?: string }) {
   const route = useRoute()
-  if (hasExperience(slug) && route.query.get('view') !== 'lab') return <ExperiencePage slug={slug!} />
+  if (standaloneExperience('entry',slug,route.query)) return <ExperiencePage slug={slug!} />
   return <ArchiveEntryPage slug={slug} />
 }
 
@@ -87,6 +87,8 @@ function ArchiveEntryPage({ slug }: { slug?: string }) {
     if (dirty.current) writeTunedValues(entry.slug, values)
   }, [entry, values, stageOverride])
 
+  // Full scenes have their own lighting; carry controls, not the old archive backdrop.
+  const sceneQuery = entry ? buildEntryQuery(entry, values, null) : ''
   const resolved = useMemo(() => (entry ? resolveEntry(entry, locale) : null), [entry, locale])
 
   // 手写的 related 排前面，不够四件再用「同厅 + 共享标签」的推荐补齐
@@ -152,7 +154,7 @@ function ArchiveEntryPage({ slug }: { slug?: string }) {
               wall={wall}
               canHang={canHang}
               loopable={shouldAutoLoop(entry)}
-              liveHref={hasExperience(entry.slug) ? `/entry/${entry.slug}?${buildEntryQuery(entry, values, stageOverride)}` : hasLiveDemo(entry.slug) ? liveDemoPath(entry.slug) : undefined}
+              liveHref={hasExperience(entry.slug) ? `/entry/${entry.slug}${sceneQuery ? `?${sceneQuery}` : ''}` : hasLiveDemo(entry.slug) ? liveDemoPath(entry.slug) : undefined}
               hint={interactionHintKey(entry)}
               onStageChange={(next) => {
                 dirty.current = true
@@ -196,7 +198,7 @@ function ArchiveEntryPage({ slug }: { slug?: string }) {
               setStageOverride(null)
             }}
           />
-          <PromptPanel entry={resolved} values={values} stage={stageOverride} />
+          <PromptPanel entry={resolved} values={values} stage={stageOverride} archive={hasExperience(entry.slug)} />
         </aside>
 
         <div className="grid content-start gap-x-14 gap-y-12 pt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">

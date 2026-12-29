@@ -1,5 +1,5 @@
 import { isDemoReady, preloadDemo } from '../demos/registry'
-import { hasExperience } from '../data/experience'
+import { hasExperience, standaloneExperience } from '../data/experience'
 import { liveDemoLoader } from '../livedemos/registry'
 import { experienceComponent } from './experienceLoader'
 import { ROUTE_MODULES, type PageComponents } from '../pages/routeModules'
@@ -36,7 +36,7 @@ export function preloadRoute(target: string): Promise<void> | null {
   const jobs: Promise<void>[] = []
   if (!PAGES[key].isReady()) jobs.push(PAGES[key].preload())
   const canonical = param && hasExperience(param) && (
-    (key === 'entry' && route.query.get('view') !== 'lab')
+    (key === 'entry' && standaloneExperience(head,param,route.query))
       || (key === 'liveDetail' && liveDemoLoader(param))
   )
   if (canonical && param) {

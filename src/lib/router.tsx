@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { hasExperience } from '../data/experience'
+import { archiveExperience } from '../data/experience'
 import { ROUTE_EVENT, hrefFor, splitTarget, stripBase } from './routes'
 import { keepExhibitFor, markReturningExhibit, withRouteTransition } from './viewTransition'
 
@@ -64,7 +64,7 @@ export function useRoute(): Route {
 /** A workbench/experience switch changes the rendered surface, unlike parameter edits. */
 export function routeSurface(route: Route): string {
   const [head, slug] = route.segments
-  return head === 'entry' && hasExperience(slug) && route.query.get('view') === 'lab' ? `${route.path}?view=lab` : route.path
+  return head === 'entry' && archiveExperience(slug,route.query) ? `${route.path}?view=lab` : route.path
 }
 
 export function isPathChange(from: string, to: string): boolean {

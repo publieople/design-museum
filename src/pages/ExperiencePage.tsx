@@ -41,6 +41,11 @@ export function ExperiencePage({ slug }: { slug: string }) {
   const close = useCallback(() => setPanel(null), [setPanel])
   const modal = useModal(panel !== null, close)
   const closeButton = useRef<HTMLButtonElement>(null)
+  const isLiveRoute = route.segments[0]==='live'
+  useEffect(()=>{
+    if (!entry || !isLiveRoute) return
+    document.title = `${locale==='en'?entry.nameEn:entry.nameZh} · ${t('live.badge')} · ${t('site.name')}`
+  },[entry,isLiveRoute,locale,t])
 
   useEffect(() => {
     if (!toolbar.current || !wrapper.current) return
@@ -121,7 +126,7 @@ export function ExperiencePage({ slug }: { slug: string }) {
         </Suspense> : fallback}
       </ErrorBoundary>
       <div className="experience-end">
-        <details className="experience-notebook"><summary>{t('experience.notes')} <span>{subtitle}</span></summary><div className="experience-note-content">{notes}{panel===null?<PromptPanel entry={resolved} values={values} stage={stage}/>:null}</div></details>
+        <details className="experience-notebook"><summary>{t('experience.notes')} <span>{subtitle}</span></summary><div className="experience-note-content">{notes}{panel===null?<PromptPanel entry={resolved} values={values} stage={null}/>:null}</div></details>
         <div className="experience-links">
           <Link to={`${entryPath(slug)}?${archive}`}>{archiveLabel} ↗</Link>
           {!isWorkbench ? <Link to={liveDemoPath(slug)}>{t('experience.enter')} ↗</Link> : null}
@@ -133,10 +138,10 @@ export function ExperiencePage({ slug }: { slug: string }) {
       <div ref={modal} className="experience-drawer" role="dialog" aria-modal="true" aria-labelledby="experience-panel-heading" onClick={e=>e.stopPropagation()}>
         <header><div><span className="text-caption text-muted">{title}</span><h2 id="experience-panel-heading">{t(panel==='parameters'?'experience.parameters':'experience.notes')}</h2></div><button type="button" ref={closeButton} onClick={close} aria-label={t('experience.close')}>×</button></header>
         {panel==='parameters' ? <ControlPanel controls={resolved.controls} values={values} onChange={change} onReset={reset}/> : <>
-          <PromptPanel entry={resolved} values={values} stage={stage}/>
+          <PromptPanel entry={resolved} values={values} stage={null}/>
           <div className="experience-note-content">{notes}</div>
         </>}
-        {panel==='parameters' ? <PromptPanel entry={resolved} values={values} stage={stage}/> : null}
+        {panel==='parameters' ? <PromptPanel entry={resolved} values={values} stage={null}/> : null}
       </div>
     </div> : null}
   </div>

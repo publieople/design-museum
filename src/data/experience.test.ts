@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EXPERIENCE_SLUGS, hasExperience, standaloneExperience } from './experience'
+import { archiveExperience, EXPERIENCE_SLUGS, hasExperience, standaloneExperience } from './experience'
 import { findLiveDemo } from './live'
 import { WORKBENCH_MODULES } from '../workbenches/registry'
 import { LIVE_MODULES } from '../livedemos/registry'
@@ -20,5 +20,17 @@ describe('experience rollout', () => {
     expect(Object.keys(WORKBENCH_MODULES)).toHaveLength(14)
     expect(Object.keys(LIVE_MODULES)).toHaveLength(30)
     expect(standaloneExperience('entry','stagger',new URLSearchParams())).toBe(true)
+  })
+  it('preserves explicit backdrop legacy entry shares without changing live routes',()=>{
+    for(const slug of EXPERIENCE_SLUGS) {
+      for(const stage of ['light','dark','accent','photo']) {
+        const q=new URLSearchParams({stage})
+        expect(archiveExperience(slug,q)).toBe(true)
+        expect(standaloneExperience('entry',slug,q)).toBe(false)
+        if(findLiveDemo(slug)) expect(standaloneExperience('live',slug,q)).toBe(true)
+      }
+      expect(standaloneExperience('entry',slug,new URLSearchParams('stage=rainbow'))).toBe(true)
+      expect(standaloneExperience('entry',slug,new URLSearchParams('blur=24'))).toBe(true)
+    }
   })
 })

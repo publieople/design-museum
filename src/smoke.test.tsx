@@ -290,3 +290,16 @@ describe('experience thumbnail coverage', () => {
     for (const {slug} of LIVE_DEMOS) expect(index).toContain(`data-thumbnail="${slug}"`)
   })
 })
+
+describe('legacy backdrop and archive shares',()=>{
+  it('opens a real archive for old stage links and preserves controls when entering the new scene',()=>{
+    setServerRoute('/entry/frosted-glass?stage=photo&blur=24')
+    try{
+      const html=render(<EntryDetailPage slug="frosted-glass"/>)
+      expect(html).toContain('exhibit-stage')
+      expect(html).not.toContain('class="experience-shell"')
+      expect(html).toContain('href="/entry/frosted-glass/?blur=24"')
+      expect(html).toContain('blur=24&amp;stage=photo&amp;view=lab')
+    }finally{setServerRoute('/')}
+  })
+})
