@@ -3,24 +3,17 @@ import { flushSync } from 'react-dom'
 import { ENTRY_META, featuredMeta } from '../data/meta'
 import { CATEGORIES } from '../data/taxonomy'
 import type { EntryMeta } from '../data/types'
-import { preloadDemo } from '../demos/registry'
 import { useLocale, useT, type StringKey } from '../i18n'
 import type { Locale } from '../lib/prefs'
-import { usePrefs } from '../lib/prefs'
 import { hangSlots, type HangSlot } from '../lib/hang'
 import { resolveMeta } from '../lib/localize'
-import { shouldAutoLoop, thumbnailIsStill } from '../lib/loop'
+import { usePrefs } from '../lib/prefs'
 import { usePrefersReducedMotion } from '../lib/motion'
-import { useReplayKey } from '../lib/replay'
 import { Link, useQueryUpdater, useRoute } from '../lib/router'
 import { markExhibit, withWallTransition } from '../lib/viewTransition'
-import { useInView } from '../lib/viewport'
-import { DemoRunner } from '../components/DemoRunner'
-import { DemoStage } from '../components/DemoStage'
-import { ErrorBoundary } from '../components/ErrorBoundary'
+import { ExperienceThumbnail } from '../components/ExperienceThumbnail'
 import { HallTabs } from '../components/HallTabs'
 import { SearchBox } from '../components/SearchBox'
-import { hangsOnWall, resolveStage, wallStageFor } from '../components/stageStyles'
 import { IconArrowRight, IconPause, IconPlay } from '../components/icons'
 
 /** 开馆时墙上挂的十一件：自己会动、颜色与黑白相间，每间厅至少一件 */
@@ -39,14 +32,6 @@ const OPENING_SLUGS = [
 ]
 
 const OPENING = OPENING_SLUGS.flatMap((slug) => ENTRY_META.find((entry) => entry.slug === slug) ?? [])
-
-// 不等挂上墙才开始下载，免得代码到了之后再一件件往返
-if (typeof window !== 'undefined') OPENING_SLUGS.forEach((slug) => void preloadDemo(slug))
-
-/** 一次性动画每隔这么久重放一遍，不然墙过几秒就静止了 */
-const REPLAY_MS = 5200
-/** 相邻几件错开重放：同时重来像整面墙在闪，也会把开销挤在同一帧 */
-const REPLAY_STEP_MS = 640
 
 const ROUTES: { to: string; have: StringKey; sample: StringKey; tool: StringKey; code?: boolean }[] = [
   { to: '/reverse', have: 'home.haveCss', sample: 'home.haveCssSample', tool: 'nav.reverse', code: true },
@@ -71,27 +56,18 @@ interface HangingProps {
   slot: HangSlot
   /** 选中了这间厅：灯常亮，不用等悬停 */
   lit: boolean
-  /** 在墙上排第几 */
-  order: number
   playing: boolean
 }
 
 /** 墙上的一件：展台里是活的演示，名字写在下面 */
-function Hanging({ entry, slot, lit, order, playing }: HangingProps) {
-  const t = useT()
+function Hanging({ entry, slot, lit, playing }: HangingProps) {
   const locale = useLocale()
-  const { stage: stagePref, dark } = usePrefs()
-  const { ref, inView } = useInView<HTMLLIElement>({ rootMargin: '120px' })
   const nicheRef = useRef<HTMLDivElement | null>(null)
-  const [replayKey, replay] = useReplayKey()
 
   const resolved = resolveMeta(entry, locale)
-  const wall = hangsOnWall(stagePref)
-  const stage = wall ? wallStageFor(dark) : resolveStage(entry, stagePref)
 
   return (
     <li
-      ref={ref}
       data-hall={entry.category}
       data-slug={entry.slug}
       data-row={slot.row}
@@ -100,30 +76,7 @@ function Hanging({ entry, slot, lit, order, playing }: HangingProps) {
       style={{ '--span': slot.span, '--tile': `tile-${entry.slug}` } as CSSProperties}
     >
       <div ref={nicheRef} className="niche" data-lit={lit}>
-        <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
-          <DemoStage
-            fill
-            wall={wall}
-            stage={stage}
-            shape={entry.demo.shape}
-            still={thumbnailIsStill(entry)}
-            loopable={playing && inView && shouldAutoLoop(entry)}
-            autoReplayMs={REPLAY_MS + (order % 5) * REPLAY_STEP_MS}
-            onReplay={replay}
-            className="h-full"
-          >
-            {inView ? (
-              <DemoRunner
-                slug={entry.slug}
-                values={entry.defaults}
-                stage={stage}
-                replayKey={replayKey}
-                paused={!playing}
-                fit
-              />
-            ) : null}
-          </DemoStage>
-        </ErrorBoundary>
+        <ExperienceThumbnail entry={entry} playing={playing} variant="fill" />
       </div>
       <h3 className="mt-2.5 flex items-baseline gap-2 text-caption">
         <Link
@@ -152,7 +105,9 @@ export function HomePage() {
   const t = useT()
   const locale = useLocale()
   const [query, setQuery] = useState('')
-  const [playing, setPlaying] = useState(true)
+  const { loop } = usePrefs()
+  const [playOverride, setPlayOverride] = useState<boolean|null>(null)
+  const playing = playOverride ?? loop
   const reduced = usePrefersReducedMotion()
   // 选中的展厅记在地址里：看完展品退回来，墙还是离开时的样子
   const route = useRoute()
@@ -194,7 +149,8 @@ export function HomePage() {
             {reduced ? null : (
               <button
                 type="button"
-                onClick={() => setPlaying((value) => !value)}
+                onClick={() => setPlayOverride(!playing)}
+                aria-pressed={!playing}
                 className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 text-muted transition-colors hover:text-ink"
               >
                 {playing ? <IconPause size={16} /> : <IconPlay size={16} />}
@@ -214,7 +170,7 @@ export function HomePage() {
           {hanging.map((entry, index) => {
             const slot = slots[index]
             return slot ? (
-              <Hanging key={entry.slug} entry={entry} slot={slot} lit={hall !== ''} order={index} playing={playing} />
+              <Hanging key={entry.slug} entry={entry} slot={slot} lit={hall !== ''} playing={playing} />
             ) : null
           })}
         </ul>

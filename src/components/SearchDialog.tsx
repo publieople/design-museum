@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { animateResultUpdate } from '../lib/listMotion'
+import { usePrefersReducedMotion } from '../lib/motion'
 import { ENTRY_META } from '../data/meta'
 import { useLocale, useT } from '../i18n'
 import { usePresence } from '../lib/presence'
@@ -32,6 +35,8 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const route = useRoute()
   const panelRef = useModal(open, onClose)
   const mounted = usePresence(open)
+  const reduced = usePrefersReducedMotion()
+  const heightAnimation = useRef<Animation | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(-1)
@@ -56,6 +61,32 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     // 只在 path 变化时收；open 变化时收会让「刚打开就关」
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.path])
+
+  useEffect(() => {
+    if (active < 0) return
+    const list = listRef.current
+    const item = document.getElementById(`${listId}-${active}`)
+    if (!list || !item) return
+    const box = item.getBoundingClientRect()
+    const bounds = list.getBoundingClientRect()
+    if (box.top < bounds.top) list.scrollTop -= bounds.top - box.top
+    else if (box.bottom > bounds.bottom) list.scrollTop += box.bottom - bounds.bottom
+  }, [active, listId, listRef])
+
+  const changeQuery = (value: string) => {
+    const list = listRef.current
+    const from = list?.getBoundingClientRect().height ?? 0
+    heightAnimation.current?.cancel()
+    animateResultUpdate(list, () => flushSync(() => { setQuery(value); setActive(-1) }), '[data-motion-key]')
+    if (list && !reduced && typeof list.animate === 'function') {
+      const to = list.getBoundingClientRect().height
+      if (from > 0 && to > 0 && Math.abs(from - to) > 1) {
+        heightAnimation.current = list.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+          duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        })
+      }
+    }
+  }
 
   const go = useCallback(
     (slug: string) => {
@@ -109,7 +140,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
         aria-modal="true"
         aria-label={t('search.dialogTitle')}
         tabIndex={-1}
-        className="pop-in relative flex w-full max-w-2xl flex-col overflow-hidden rounded-[var(--radius-panel)] bg-raised text-ink shadow-[var(--shadow-overlay)] focus:outline-none"
+        className="pop-in search-dialog-panel relative flex w-full max-w-2xl flex-col overflow-hidden rounded-[var(--radius-panel)] bg-raised text-ink shadow-[var(--shadow-overlay)] focus:outline-none"
       >
         <div className="flex items-center gap-3 border-b-2 border-ink px-5 py-3">
           <span>
@@ -126,10 +157,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
             aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
             aria-label={t('search.aria')}
             placeholder={t('search.placeholder')}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              setActive(-1)
-            }}
+            onChange={(event) => changeQuery(event.target.value)}
             onKeyDown={onKeyDown}
             className="min-w-0 flex-1 bg-transparent py-1 text-[1.125rem] text-ink outline-none placeholder:text-muted"
           />
@@ -145,7 +173,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
 
         <div ref={listRef} className="edge-fade-y max-h-[60vh] overflow-y-auto">
           {query.trim().length === 0 ? (
-            <div className="flex flex-col gap-3 px-5 py-5">
+            <div className="search-result-state flex flex-col gap-3 px-5 py-5">
               <p className="label-mono">{t('search.examples')}</p>
               <div className="flex flex-wrap gap-2">
                 {examples.map((entry) => {
@@ -165,7 +193,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
               <p className="text-caption text-muted">{t('search.pinyinHint')}</p>
             </div>
           ) : hits.length === 0 ? (
-            <div className="flex flex-col gap-1 px-5 py-6">
+            <div className="search-result-state flex flex-col gap-1 px-5 py-6">
               <p className="text-body text-ink">{t('search.noResults')}</p>
               <p className="text-caption text-muted">{t('search.noResultsHint')}</p>
             </div>
@@ -175,7 +203,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                 const resolved = resolveMeta(entry, locale)
                 const selected = index === active
                 return (
-                  <li key={entry.slug} role="none" data-hall={entry.category}>
+                  <li key={entry.slug} role="none" data-hall={entry.category} data-motion-key={entry.slug}>
                     <button
                       type="button"
                       id={`${listId}-${index}`}

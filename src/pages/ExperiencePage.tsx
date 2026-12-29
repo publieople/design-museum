@@ -1,18 +1,17 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { findEntry } from '../data'
 import { findLiveDemo } from '../data/live'
 import { EXPERIENCE_SLUGS } from '../data/experience'
 import { useLocale, useT } from '../i18n'
 import { defaultValues } from '../lib/controls'
 import { buildEntryQuery, parseEntryState, writeTunedValues } from '../lib/entryState'
-import { lazyWithRetry } from '../lib/lazyWithRetry'
+import { experienceComponent } from '../lib/experienceLoader'
 import { resolveEntry } from '../lib/localize'
 import { useModal } from '../lib/useModal'
 import { usePrefs } from '../lib/prefs'
 import { useIsClient } from '../lib/useIsClient'
 import { Link, navigate, useRoute } from '../lib/router'
 import { entryPath, liveDemoPath } from '../lib/routes'
-import { liveDemoLoader } from '../livedemos/registry'
 import { WORKBENCH_MODULES } from '../workbenches/registry'
 import { ControlPanel } from '../components/ControlPanel'
 import { PromptPanel } from '../components/PromptPanel'
@@ -32,9 +31,8 @@ export function ExperiencePage({ slug }: { slug: string }) {
   const prefs = usePrefs()
   const isClient = useIsClient()
   const entry = findEntry(slug)
-  const loader = liveDemoLoader(slug) ?? WORKBENCH_MODULES[slug]
   const isWorkbench = Boolean(WORKBENCH_MODULES[slug])
-  const Demo = useMemo(() => loader ? lazyWithRetry(loader) : null, [loader])
+  const Demo = experienceComponent(slug)
   const [panel, setPanel] = useState<Panel>(null)
   const [replay, setReplay] = useState(0)
   const [paused, setPaused] = useState(false)

@@ -4,6 +4,7 @@ import { Switch } from './Switch'
 import { STAGES, stageHint, stageLabel } from '../data/taxonomy'
 import { useT, useLocale } from '../i18n'
 import { usePresence } from '../lib/presence'
+import { routeSurface, useRoute } from '../lib/router'
 import { usePrefs, type ThemeMode } from '../lib/prefs'
 import type { StagePref } from '../lib/prefs'
 
@@ -57,6 +58,14 @@ export function SettingsMenu({
   const mounted = usePresence(open)
   const uid = useId()
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const surface = routeSurface(useRoute())
+
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
+    setOpen(false)
+    onOpenChange?.(false)
+  }, [surface, onOpenChange])
 
   useEffect(() => {
     if (!open) return
@@ -64,16 +73,19 @@ export function SettingsMenu({
       setOpen(false)
       onOpenChange?.(false)
     }
-    const onPointerDown = (event: MouseEvent) => {
+    const onPointerDown = (event: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) close()
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close()
+      if (event.key === 'Escape') {
+        close()
+        if (rootRef.current?.contains(document.activeElement)) triggerRef.current?.focus()
+      }
     }
-    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
     return () => {
-      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
     // onOpenChange 由 Layout 传的 setState 提供，本身是稳定引用
@@ -92,7 +104,9 @@ export function SettingsMenu({
     <div ref={rootRef} className="relative">
       <button
         type="button"
+        ref={triggerRef}
         aria-expanded={open}
+        aria-controls={`${uid}-panel`}
         onClick={() => {
           setOpen(!open)
           onOpenChange?.(!open)
@@ -105,15 +119,16 @@ export function SettingsMenu({
 
       {mounted ? (
         <div
+          id={`${uid}-panel`}
           data-state={open ? 'open' : 'closed'}
           inert={!open}
           className={
             inDrawer
-              ? 'mt-3 w-full'
+              ? 'drawer-settings-region w-full'
               : 'pop-in origin-top-right absolute right-0 top-full z-40 mt-2 w-84 rounded-[var(--radius-panel)] bg-raised p-5 text-ink shadow-[var(--shadow-overlay)]'
           }
         >
-          <div className="flex flex-col gap-4">
+          <div className={`flex min-h-0 flex-col gap-4 ${inDrawer ? 'overflow-hidden pt-3' : ''}`}>
             <fieldset className="flex flex-col gap-2 border-0 p-0">
               <legend className="label-mono mb-1">{t('settings.theme')}</legend>
               <div className="flex flex-wrap gap-1.5">
@@ -202,6 +217,7 @@ export function SettingsMenu({
                 onClick={() => {
                   setOpen(false)
                   onOpenChange?.(false)
+                  triggerRef.current?.focus()
                 }}
                 className="text-link cursor-pointer text-caption"
               >

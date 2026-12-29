@@ -8,6 +8,8 @@ import { setServerRoute } from './lib/router'
 import { demoLoader, hasDemo } from './demos/registry'
 import { STAGES } from './data/taxonomy'
 import { PrefsProvider, PREF_DEFAULTS, type Prefs } from './lib/prefs'
+import { ExperienceThumbnail } from './components/ExperienceThumbnail'
+import { THUMBNAIL_SLUGS } from './thumbnails/registry'
 import { ToastProvider } from './components/Toast'
 import { AboutPage } from './pages/AboutPage'
 import { BrowsePage } from './pages/BrowsePage'
@@ -117,12 +119,14 @@ describe('页面渲染冒烟', () => {
     }
   })
 
-  it('词条库里非固定舞台的缩略图是定格的，角标提示点开', () => {
+  it('词条库里的滚动 / 指针类采用轻量预览，不挂完整舞台，角标仍提示点开', () => {
+    setServerRoute('/')
     const html = render(<BrowsePage />)
-    const expected = ENTRY_META.filter((entry) => entry.demo.shape !== 'stage').length
-    // 记 select-none 而不是 pointer-events-none：角标本身也带 pointer-events-none
-    const still = html.match(/select-none/g) ?? []
-    expect(still.length, `应有 ${expected} 张定格缩略图（滚动 / 指针类）`).toBe(expected)
+    const nonStage = ENTRY_META.filter((entry) => entry.demo.shape !== 'stage')
+    for (const entry of nonStage) {
+      expect(html).toContain(`data-thumbnail="${entry.slug}" data-active="false"`)
+    }
+    expect(html).not.toContain('stage-thumb')
     expect(html).toContain('点开自己动手')
     expect(render(<BrowsePage />, { locale: 'en' })).toContain('Open to try it')
   })
@@ -253,4 +257,34 @@ describe('demo 文案国际化', () => {
       ).toBeNull()
     },
   )
+})
+
+describe('experience thumbnail coverage', () => {
+  it('covers all 44 entries exactly once with a genuine scene, both languages', () => {
+    expect(new Set(THUMBNAIL_SLUGS)).toEqual(new Set(ENTRY_META.map(e=>e.slug)))
+    expect(THUMBNAIL_SLUGS).toHaveLength(44)
+    for (const entry of ENTRY_META) {
+      for (const locale of ['zh','en'] as const) {
+        const html = render(<ExperienceThumbnail entry={entry}/>, {locale})
+        expect(html).toContain(`data-thumbnail="${entry.slug}"`)
+        expect(html).toContain(`data-preview="${entry.slug}"`)
+        expect(html).toContain('data-active="false"')
+        expect(html.length).toBeGreaterThan(600)
+        expect(html).not.toMatch(/<(button|input|a|textarea|select)\b/)
+      }
+    }
+  })
+  it('uses the new scenes throughout the wall, catalogue, discovery, comparison and live index', () => {
+    setServerRoute('/')
+    expect(render(<HomePage/>)).toContain('data-thumbnail="aurora-gradient"')
+    const catalogue = render(<BrowsePage/>)
+    const feel = render(<FeelPage/>)
+    for (const slug of THUMBNAIL_SLUGS) {
+      expect(catalogue).toContain(`data-thumbnail="${slug}"`)
+      expect(feel).toContain(`data-thumbnail="${slug}"`)
+    }
+    expect(render(<ComparePage/>)).toContain('experience-thumbnail--compare')
+    const index = render(<LiveIndexPage/>)
+    for (const {slug} of LIVE_DEMOS) expect(index).toContain(`data-thumbnail="${slug}"`)
+  })
 })

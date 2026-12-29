@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { hasExperience } from '../data/experience'
 import { ROUTE_EVENT, hrefFor, splitTarget, stripBase } from './routes'
-import { markReturningExhibit, withRouteTransition } from './viewTransition'
+import { keepExhibitFor, markReturningExhibit, withRouteTransition } from './viewTransition'
 
 export interface Route {
   /** 不含 query 的路径，如 "/entry/frosted-glass" */
@@ -86,34 +86,38 @@ const PRELOAD_PATIENCE_MS = 1200
 /** 每次换页领一个号，等下载期间用户又点了别处，旧的那次就作废 */
 let turn = 0
 
-function afterPreload(target: string, go: () => void) {
+function afterPreload(target: string, go: (ticket: number) => void) {
   turn += 1
   const mine = turn
   const waiting = preloadRoute(target)
   if (!waiting) {
-    go()
+    go(mine)
     return
   }
   const patience = new Promise<void>((resolve) => {
     window.setTimeout(resolve, PRELOAD_PATIENCE_MS)
   })
   void Promise.race([waiting, patience]).then(() => {
-    if (mine === turn) go()
+    if (mine === turn) go(mine)
   })
 }
 
 export function navigate(to: string, options: { replace?: boolean } = {}) {
   const href = hrefFor(to)
+  const [head, slug] = parseRoute(to).segments
+  keepExhibitFor(head === 'entry' ? slug : undefined)
   // 只有路径真的变了才播转场：同一个页面里改 query（筛选项、参数）不播
   if (isPathChange(currentTarget(), to)) {
-    afterPreload(to, () => {
+    afterPreload(to, (ticket) => {
       withRouteTransition(() => {
+        if (ticket !== turn) return
         arrivalScroll = 0
         commit(href, options)
       })
     })
     return
   }
+  turn += 1
   commit(href, options)
 }
 
@@ -156,6 +160,7 @@ function onPopState(event: PopStateEvent) {
   const target = currentTarget()
   const path = routeSurface(parseRoute(target))
   if (path === shownPath) {
+    turn += 1
     broadcast()
     return
   }
@@ -165,10 +170,12 @@ function onPopState(event: PopStateEvent) {
     arrivalScroll = scrollByKey.get(historyKey()) ?? 0
     broadcast()
   }
-  afterPreload(target, () => {
+  keepExhibitFor(undefined)
+  afterPreload(target, (ticket) => {
+    const safeShow = () => { if (ticket === turn) show() }
     // 手势后退时浏览器已经自己播过一遍了，再播就是两遍
-    if (event.hasUAVisualTransition) show()
-    else withRouteTransition(show, () => markReturningExhibit(head === 'entry' ? slug : undefined))
+    if (event.hasUAVisualTransition) safeShow()
+    else withRouteTransition(safeShow, () => markReturningExhibit(head === 'entry' ? slug : undefined))
   })
 }
 
