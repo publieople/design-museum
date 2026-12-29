@@ -18,6 +18,20 @@ export const STRINGS = {
     en: 'Code MIT · content CC BY 4.0',
   },
 
+  'experience.enter': { zh: '进入现场', en: 'Enter experience' },
+  'experience.archive': { zh: '工作台', en: 'Workbench' },
+  'experience.archiveRecord': { zh: '档案', en: 'Archive' },
+  'experience.back': { zh: '展厅', en: 'Gallery' },
+  'experience.parameters': { zh: '参数', en: 'Parameters' },
+  'experience.notes': { zh: '原理与复制', en: 'Notes & copy' },
+  'experience.replay': { zh: '重播', en: 'Replay' },
+  'experience.pause': { zh: '暂停动效', en: 'Pause motion' },
+  'experience.resume': { zh: '继续动效', en: 'Resume motion' },
+  'experience.close': { zh: '关闭', en: 'Close' },
+  'experience.theme': { zh: '切换主题', en: 'Switch theme' },
+  'experience.language': { zh: '切换语言', en: 'Switch language' },
+  'experience.loading': { zh: '正在准备现场', en: 'Preparing the experience' },
+
   // 预渲染写进 <meta name="description"> 的文案（爬虫不跑 JS，这些必须静态存在）
   'seo.home.desc': {
     zh: '用 AI 做网页时最难的一步是把想要的效果说清楚。这里把 {n} 个常见效果做成可交互标本：看得到、摸得着、调得了参数，然后复制一句 AI 听得懂的需求。',
@@ -659,6 +673,12 @@ export const STRINGS = {
     zh: '颗粒噪点盖住整页，密度与对比度要在真实内容上才判断得准。盒子里只剩一块脏底。',
     en: 'Grain covers the whole page; its density and contrast can only be judged against real content. In a box it is just a dirty patch.',
   },
+  'live.note.masonry': { zh: '真实图墙用不同高度的图片填充列空间，对比瀑布流与标准网格。', en: 'A real inspiration wall compares mixed image heights, masonry columns and uniform grids.' },
+  'live.note.dock-magnify': { zh: '在应用启动器里移动指针，看图标随着距离连续放大。', en: 'A full desktop reveals how pointer distance magnifies neighboring application icons.' },
+  'live.note.bento-grid': { zh: '用完整界面看不同卡片尺寸、统一网格与小屏重排。', en: 'Use a complete dashboard to compare varying card spans, a uniform grid and narrow layouts.' },
+  'live.note.frosted-glass': { zh: '移动半透明浮层，看背景内容被模糊，而不是浮层自己。', en: 'Move a translucent layer over real content to see the backdrop blur rather than the foreground.' },
+  'live.note.glassmorphism': { zh: '完整天气控制中心把透视、描边、高光和投影分开比较。', en: 'A full weather control center compares transparency, borders, highlights and shadow.' },
+  'live.note.meteor-shower': { zh: '完整视口展示流星雨，比较数量、角度、时长和暂停效果。', en: 'Trails need the full night sky: compare count, angle, duration and still frames.' },
   'live.note.spotlight-glow': {
     zh: '光斑跟随指针照亮整页内容。整页才知道光落在哪里，盒子里的光斑只是装饰。',
     en: 'A spotlight follows the pointer across the whole page. Page scale shows where the light lands; in a box it is only decoration.',

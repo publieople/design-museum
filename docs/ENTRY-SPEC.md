@@ -225,3 +225,9 @@ GitHub Pages 做不了 301，这是能做到的最接近的东西——已经被
 
 **为什么删条目要立墓碑？** 每条在册词条都有一个被收录的静态地址。
 删了就 404，等于把已经赚到的搜索流量丢掉；墓碑跳转页成本几乎为零。
+
+### 呈现策略（阶段性试点）
+
+不改变 Entry 数据字段、catalog、slug 或 canonical。体验呈现注册表 `src/data/experience.ts` 目前仅启用 parallax、view-transitions、scroll-driven、command-palette；默认入口与旧现场共享真实场景；`?view=lab` 回原工作台。作为现场演示的组件可以接受可选 `values`、`onChange`、`replayKey`、`paused`；必须用同一套原控制定义，调参回写 URL，分享、需求句及速查表保持同一状态。缩略演示形态与原 demo 预算不变；整页滚动归现场实现，缩略标本仍使用自带滚动容器。
+
+最终呈现覆盖：30 A 类现场沿用既有 24 个 /live 并增加 6 个；14 B 类使用 src/workbenches/registry.ts 与原 /entry 路径，不产生虚构现场路由。所有 44 个 canonical 和原素材目录保持不变。新实景/工作台独立懒加载，原缩略标本仍供检索与档案使用。

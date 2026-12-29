@@ -1,0 +1,24 @@
+import {useEffect,useRef,useState} from 'react'
+import type {LiveDemoProps} from '../livedemos/registry'
+import {useLocale} from '../i18n'
+import {usePrefersReducedMotion} from '../lib/motion'
+import './easing.css'
+type Curve=[number,number,number,number]
+const CURVES:{id:string;name:string;curve:Curve;color:string}[]=[{id:'linear',name:'linear',curve:[0,0,1,1],color:'#7c8ca0'},{id:'ease-in',name:'ease-in',curve:[.42,0,1,1],color:'#d47c4f'},{id:'cubic-bezier(0.22, 1, 0.36, 1)',name:'ease-out-quint',curve:[.22,1,.36,1],color:'#3a6dcc'},{id:'cubic-bezier(0.34, 1.56, 0.64, 1)',name:'back-out',curve:[.34,1.56,.64,1],color:'#b16eb6'}]
+const coord=(t:number,a:number,b:number)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t
+function sample(c:Curve,x:number){let a=0,b=1;for(let i=0;i<22;i++){const m=(a+b)/2;if(coord(m,c[0],c[2])<x)a=m;else b=m}return coord((a+b)/2,c[1],c[3])}
+export default function Easing({values={},paused=false,replayKey=0}:LiveDemoProps){
+ const locale=useLocale(),l=(zh:string,en:string)=>locale==='zh'?zh:en,reduce=usePrefersReducedMotion()||paused
+ const duration=Number(values.duration??900),distance=Number(values.distance??100),delay=Number(values.delay??300),selected=String(values.easing??CURVES[2].id)
+ const [run,setRun]=useState(false),[loop,setLoop]=useState(false),[progress,setProgress]=useState(0),[showCustom,setShowCustom]=useState(false),[custom,setCustom]=useState<Curve>([.25,.1,.65,1])
+ const start=useRef(0)
+ useEffect(()=>{if(!run||reduce)return;let frame=0;const tick=(t:number)=>{if(!start.current)start.current=t;const elapsed=t-start.current;const p=Math.min(1,elapsed/duration);setProgress(p);if(elapsed>=duration+delay){if(loop){start.current=t;frame=requestAnimationFrame(tick)}else setRun(false)}else frame=requestAnimationFrame(tick)};frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame)},[run,reduce,duration,delay,loop])
+ useEffect(()=>{start.current=0;setProgress(0);setRun(false)},[replayKey])
+ const play=()=>{start.current=0;setProgress(reduce?1:0);setRun(!reduce)}
+ const all=showCustom?[...CURVES,{id:'custom',name:'custom',curve:custom,color:'#6f9a71'}]:CURVES
+ const graph=(c:Curve)=>Array.from({length:61},(_,i)=>`${45+i/60*510},${230-sample(c,i/60)*170}`).join(' ')
+ return <section className="ea-stage"><header><div><p>M / DYNAMICS LAB · 01</p><h2>{l('同样的距离，不同的节奏','Same distance. Different rhythm.')}</h2><span>{l('所有轨道从同一起点、同时出发。曲线决定每一时刻的位置。','Every track starts together. The curve determines position at each moment.')}</span></div><div><button type="button" onClick={play}>{l('开始竞速','Start race')} ↗</button><button type="button" aria-pressed={loop} onClick={()=>setLoop(v=>!v)}>{l('循环','Loop')}</button><button type="button" onClick={()=>setRun(false)}>{l('暂停','Pause')}</button></div></header>
+ <div className="ea-work"><div className="ea-race"><div className="ea-race-head"><span>TRANSIT / MOTION TEST</span><span>{Math.round(progress*duration)}ms / {duration}ms</span></div>{all.map(c=><div key={c.id} className="ea-lane" data-selected={c.id===selected}><div><strong>{c.name}</strong><small>{Math.round(sample(c.curve,progress)*distance)}%</small></div><div className="ea-track"><div className="ea-end" style={{left:`${distance*.86}%`}}/><span className="ea-runner" style={{background:c.color,left:`${sample(c.curve,progress)*distance*.86}%`}}/></div></div>)}<div className="ea-timeline"><label>{l('时间轴','Timeline')} <b>{Math.round(progress*100)}%</b></label><input type="range" min="0" max="1" step=".01" value={progress} onChange={e=>{setRun(false);setProgress(Number(e.target.value))}}/></div></div>
+ <div className="ea-graph"><div className="ea-race-head"><span>{l('时间 / 位移曲线','Time / distance')}</span><button type="button" aria-pressed={showCustom} onClick={()=>setShowCustom(v=>!v)}>{l('自定义','Custom')}</button></div><svg viewBox="0 0 600 270" role="img" aria-label={l('缓动曲线图','Easing curves')}>{[0,.25,.5,.75,1].map(t=><g key={t}><path d={`M${45+t*510} 35V230M45 ${230-t*170}H555`} stroke="var(--line)" fill="none"/><text x={45+t*510} y={250} textAnchor="middle" fill="var(--muted)" fontSize="12">{t.toFixed(2)}</text></g>)}{all.map(c=><polyline key={c.id} points={graph(c.curve)} fill="none" stroke={c.color} strokeWidth={c.id===selected?4:2}/>)}<path d={`M${45+progress*510} 35V230`} stroke="var(--ink)" strokeDasharray="5 5"/>{all.map(c=><circle key={c.id} cx={45+progress*510} cy={230-sample(c.curve,progress)*170} r="5" fill={c.color}/>)}</svg>
+ {showCustom?<div className="ea-custom">{custom.map((n,i)=><label key={i}>{['x₁','y₁','x₂','y₂'][i]} {n.toFixed(2)}<input type="range" min={i%2===0?0:-.5} max={i%2===0?1:1.5} step=".01" value={n} onChange={e=>setCustom(c=>c.map((v,j)=>j===i?Number(e.target.value):v) as Curve)}/></label>)}</div>:<p>{l('实线为位置函数；虚线为当前时刻。拖动下方时间轴停止自动播放。','Solid lines are displacement functions; the dashed line is the current time. Drag the timeline to inspect a frame.')}</p>}</div></div></section>
+}

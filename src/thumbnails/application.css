@@ -1,0 +1,82 @@
+.thumb-application{--ta-paper:var(--stage-bg,var(--canvas));--ta-ink:var(--stage-ink,var(--ink));--ta-muted:var(--stage-muted,var(--muted));--ta-accent:var(--accent,var(--ta-ink));--ta-surface:color-mix(in srgb,var(--ta-ink) 5%,var(--ta-paper));--ta-line:color-mix(in srgb,var(--ta-ink) 21%,var(--ta-paper));--ta-slow:1;display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;pointer-events:none;color:var(--ta-ink)}
+.thumb-application .ta-canvas{display:block;width:100%;height:auto;max-width:100%;max-height:100%;font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+.thumb-application .ta-heading{font-size:12px;fill:var(--ta-ink);font-weight:700;letter-spacing:-.2px}
+.thumb-application .ta-small{font-size:8.5px;fill:var(--ta-ink);font-weight:600}
+.thumb-application .ta-micro{font-size:6.8px;fill:var(--ta-muted);font-weight:550}
+.thumb-application .ta-vt-detail,.thumb-application .ta-skeleton-loaded,.thumb-application .ta-heart-slow,.thumb-application .ta-vf-heavy,.thumb-application .ta-cu-start,.thumb-application .ta-ts-fill,.thumb-application .ta-tn-new{opacity:0}
+.thumb-application .ta-vt-shared,.thumb-application .ta-vt-caption,.thumb-application .ta-ft-paper,.thumb-application .ta-ft-smooth,.thumb-application .ta-ft-step,.thumb-application .ta-ac-answer,.thumb-application .ta-cr-progress,.thumb-application .ta-cu-bar{transform-origin:0 0;transform-box:view-box}
+.thumb-application .ta-cu-bar{transform-box:fill-box;transform-origin:center bottom}
+.thumb-application .ta-cr-progress{transform-box:fill-box;transform-origin:left center}
+.thumb-application .ta-gt-ramp-alt,.thumb-application .ta-cu-mid1,.thumb-application .ta-cu-mid2,.thumb-application .ta-ac-count-closed{opacity:0}
+.thumb-application .ta-vt-list{animation:ta-vt-list calc(3.8s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+.thumb-application .ta-vt-detail{animation:ta-vt-detail calc(3.8s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+.thumb-application .ta-vt-shared{animation:ta-vt-shared calc(3.8s * var(--thumb-speed,var(--ta-slow))) cubic-bezier(.22,1,.36,1) infinite}
+.thumb-application .ta-vt-caption{animation:ta-vt-caption calc(3.8s * var(--thumb-speed,var(--ta-slow))) cubic-bezier(.22,1,.36,1) infinite}
+@keyframes ta-vt-list{0%,15%,88%,100%{opacity:1}35%,72%{opacity:0}}
+@keyframes ta-vt-detail{0%,12%,90%,100%{opacity:0}34%,72%{opacity:1}}
+@keyframes ta-vt-shared{0%,12%,90%,100%{transform:translate(0,0) scale(1)}35%,72%{transform:translate(0,-13px) scale(1.9)}}
+@keyframes ta-vt-caption{0%,12%,90%,100%{transform:none}35%,72%{transform:translate(176px,-70px) scale(1.1)}}
+.thumb-application .ta-command-pop{animation:ta-pop calc(3.4s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes ta-pop{0%,15%,82%,100%{opacity:1;transform:none}32%,43%{opacity:0;transform:translateY(10px) scale(.96)}58%{opacity:1;transform:none}}
+.thumb-application .ta-command-selection{animation:ta-command-select calc(3.4s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+@keyframes ta-command-select{0%,100%{transform:none}42%,63%{transform:translateY(24px)}64%,86%{transform:translateY(48px)}}
+.thumb-application .ta-toast-pop{animation:ta-toast calc(3.6s * var(--thumb-speed,var(--ta-slow))) ease-out infinite}
+@keyframes ta-toast{0%,12%,82%,100%{opacity:1;transform:none}29%,40%{opacity:0;transform:translateY(15px)}58%{opacity:1;transform:none}}
+.thumb-application .ta-skeleton-sheen{animation:ta-sheen calc(1.6s * var(--thumb-speed,var(--ta-slow))) linear infinite}
+@keyframes ta-sheen{from{transform:translateX(-8px) rotate(21deg)}to{transform:translateX(120px) rotate(21deg)}}
+.thumb-application .ta-skeleton-loaded{animation:ta-loaded calc(4s * var(--thumb-speed,var(--ta-slow))) var(--ta-delay,0s) ease-in-out infinite}
+@keyframes ta-loaded{0%,36%,95%,100%{opacity:0}47%,86%{opacity:1}}
+.thumb-application .ta-skeleton-loading{animation:ta-loading calc(4s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+@keyframes ta-loading{0%,36%,95%,100%{opacity:1}47%,86%{opacity:.05}}
+.thumb-application .ta-heart-fast{animation:ta-heart calc(3.8s * var(--thumb-speed,var(--ta-slow))) ease-out infinite}
+.thumb-application .ta-heart-slow{animation:ta-heart-late calc(3.8s * var(--thumb-speed,var(--ta-slow))) ease-out infinite}
+@keyframes ta-heart{0%,12%,90%,100%{opacity:1}26%,37%{opacity:0}43%,89%{opacity:1}}
+@keyframes ta-heart-late{0%,56%,100%{opacity:0}68%,88%{opacity:1}}
+.thumb-application .ta-ac-answer{animation:ta-ac-answer calc(3s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite;transform-origin:center top;transform-box:fill-box}
+.thumb-application .ta-ac-rows{animation:ta-ac-rows calc(3s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+@keyframes ta-ac-answer{0%,13%,75%,100%{transform:scaleY(1);opacity:1}35%,57%{transform:scaleY(0);opacity:0}}
+@keyframes ta-ac-rows{0%,13%,75%,100%{transform:none}35%,57%{transform:translateY(-38px)}}
+.thumb-application .ta-ac-count-open{animation:ta-ac-count-open calc(3s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+.thumb-application .ta-ac-count-closed{animation:ta-ac-count-closed calc(3s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+@keyframes ta-ac-count-open{0%,100%{opacity:1}35%,57%{opacity:0}75%{opacity:1}}
+@keyframes ta-ac-count-closed{0%,100%{opacity:0}35%,57%{opacity:1}75%{opacity:0}}
+.thumb-application .ta-ft-paper{animation:ta-ft-paper calc(3.8s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+.thumb-application .ta-ft-smooth{animation:ta-ft-small calc(3.8s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+.thumb-application .ta-ft-step{animation:ta-ft-small calc(3.8s * var(--thumb-speed,var(--ta-slow))) steps(2,end) infinite}
+@keyframes ta-ft-paper{0%,15%,90%,100%{transform:none}45%,65%{transform:scaleX(.78)}}
+@keyframes ta-ft-small{0%,15%,90%,100%{transform:none}45%,65%{transform:scale(.81)}}
+.thumb-application .ta-gt-ramp-alt{animation:ta-gt-mix calc(3.4s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+@keyframes ta-gt-mix{0%,10%,90%,100%{opacity:0}38%,70%{opacity:1}}
+.thumb-application .ta-cr-letter{animation:ta-cr-reveal calc(3.1s * var(--thumb-speed,var(--ta-slow))) calc(var(--ta-i,0)*.055s * var(--thumb-speed,var(--ta-slow))) ease-out infinite}
+@keyframes ta-cr-reveal{0%,11%,100%{opacity:1;transform:none}18%,30%{opacity:0;transform:translateY(8px)}46%,95%{opacity:1;transform:none}}
+.thumb-application .ta-cr-progress{animation:ta-cr-progress calc(3.1s * var(--thumb-speed,var(--ta-slow))) linear infinite}
+@keyframes ta-cr-progress{0%,11%,100%{transform:scaleX(1)}18%,30%{transform:scaleX(0)}80%,95%{transform:scaleX(1)}}
+.thumb-application .ta-vf-light{animation:ta-vf-light calc(3.8s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+.thumb-application .ta-vf-heavy{animation:ta-vf-heavy calc(3.8s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+@keyframes ta-vf-light{0%,15%,90%,100%{opacity:1}43%,68%{opacity:0}}
+@keyframes ta-vf-heavy{0%,15%,90%,100%{opacity:0}43%,68%{opacity:1}}
+.thumb-application .ta-cu-bar{animation:ta-cu-rise calc(3.6s * var(--thumb-speed,var(--ta-slow))) ease-out infinite}
+@keyframes ta-cu-rise{0%,14%,100%{transform:scaleY(1)}25%,31%{transform:scaleY(.04)}68%,96%{transform:scaleY(1)}}
+.thumb-application .ta-cu-start{animation:ta-cu-start calc(3.6s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+.thumb-application .ta-cu-final{animation:ta-cu-final calc(3.6s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+@keyframes ta-cu-start{0%,15%,100%{opacity:0}25%,34.9%{opacity:1}35%,98%{opacity:0}}
+@keyframes ta-cu-final{0%,15%,100%{opacity:1}25%,59.9%{opacity:0}60%,98%{opacity:1}}
+.thumb-application .ta-cu-mid1{animation:ta-cu-mid1 calc(3.6s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+.thumb-application .ta-cu-mid2{animation:ta-cu-mid2 calc(3.6s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+@keyframes ta-cu-mid1{0%,100%{opacity:0}35%{opacity:1}47%{opacity:0}}
+@keyframes ta-cu-mid2{0%,100%{opacity:0}47%{opacity:1}60%{opacity:0}}
+.thumb-application .ta-ts-fill{animation:ta-ts-fill calc(3.6s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+@keyframes ta-ts-fill{0%,14%,89%,100%{opacity:0}41%,67%{opacity:1}}
+.thumb-application .ta-tb-balance{animation:ta-tb-bars calc(3.5s * var(--thumb-speed,var(--ta-slow))) ease-in-out infinite}
+@keyframes ta-tb-bars{0%,12%,100%{opacity:.4;transform:translateX(-2px)}35%,85%{opacity:1;transform:none}}
+.thumb-application .ta-tn-old{animation:ta-tn-old calc(3.2s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+.thumb-application .ta-tn-new{animation:ta-tn-new calc(3.2s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+@keyframes ta-tn-old{0%,100%{opacity:1}50%,95%{opacity:0}}
+@keyframes ta-tn-new{0%,100%{opacity:0}50%,95%{opacity:1}}
+.thumb-application .ta-tw-letter{animation:ta-tw-type calc(3.8s * var(--thumb-speed,var(--ta-slow))) calc(var(--ta-i,0)*.06s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite}
+@keyframes ta-tw-type{0%,13%,100%{opacity:1}20%,31%{opacity:0}32%,99%{opacity:1}}
+.thumb-application .ta-tw-caret{animation:ta-caret calc(.8s * var(--thumb-speed,var(--ta-slow))) steps(1,end) infinite,ta-caret-move calc(3.8s * var(--thumb-speed,var(--ta-slow))) steps(18,end) infinite}
+@keyframes ta-caret-move{0%,13%,100%{transform:none}20%,31%{transform:translateX(var(--ta-caret-back,0px))}82%,99%{transform:none}}
+@keyframes ta-caret{0%,100%{opacity:1}50%{opacity:0}}
+.thumb-application[data-active=false] *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.thumb-application,.thumb-application *{animation:none!important;transition:none!important}}

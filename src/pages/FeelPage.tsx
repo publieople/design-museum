@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useRef } from 'react'
+import { flushSync } from 'react-dom'
+import { useQueryUpdater, useRoute } from '../lib/router'
+import { animateResultUpdate } from '../lib/listMotion'
 import { ENTRY_META } from '../data/meta'
 import { FEELS, INTENTS, SCENES } from '../data/taxonomy'
 import { useLocale, useT } from '../i18n'
@@ -16,27 +19,27 @@ function toggle(list: string[], value: string): string[] {
 export function FeelPage() {
   const t = useT()
   const locale = useLocale()
-  const [scenes, setScenes] = useState<string[]>([])
-  const [feels, setFeels] = useState<string[]>([])
-  const [intents, setIntents] = useState<string[]>([])
+  const route = useRoute()
+  const update = useQueryUpdater()
+  const resultRef = useRef<HTMLElement>(null)
+  const choices = (key: string, options: readonly {id:string}[]) => [...new Set((route.query.get(key)??'').split(','))].filter(id=>options.some(option=>option.id===id))
+  const scenes = choices('scene',SCENES)
+  const feels = choices('feel',FEELS)
+  const intents = choices('intent',INTENTS)
+  const apply = (patch:Record<string,string|null>) => animateResultUpdate(resultRef.current,()=>flushSync(()=>update(patch)))
 
-  const results = useMemo(
-    () =>
-      ENTRY_META.filter((entry) => {
-        if (scenes.length > 0 && !entry.scenes.some((scene) => scenes.includes(scene))) return false
-        if (feels.length > 0 && !entry.feel.some((item) => feels.includes(item))) return false
-        if (intents.length > 0 && !entry.intent.some((item) => intents.includes(item))) return false
-        return true
-      }),
-    [scenes, feels, intents],
-  )
+
+  const results = ENTRY_META.filter((entry) => {
+    if (scenes.length > 0 && !entry.scenes.some((scene) => scenes.includes(scene))) return false
+    if (feels.length > 0 && !entry.feel.some((item) => feels.includes(item))) return false
+    if (intents.length > 0 && !entry.intent.some((item) => intents.includes(item))) return false
+    return true
+  })
 
   const answered = scenes.length + feels.length + intents.length > 0
 
   const reset = () => {
-    setScenes([])
-    setFeels([])
-    setIntents([])
+    apply({scene:null,feel:null,intent:null})
   }
 
   return (
@@ -53,14 +56,14 @@ export function FeelPage() {
             hint: pick(item.hint, locale),
           }))}
           selected={feels}
-          onToggle={(value) => setFeels((current) => toggle(current, value))}
+          onToggle={(value) => apply({feel:toggle(feels,value).join(',')})}
         />
         <FilterRow
           size="lg"
           legend={t('feel.q1')}
           options={SCENES.map((item) => ({ value: item.id, label: pick(item.label, locale) }))}
           selected={scenes}
-          onToggle={(value) => setScenes((current) => toggle(current, value))}
+          onToggle={(value) => apply({scene:toggle(scenes,value).join(',')})}
         />
         <FilterRow
           size="lg"
@@ -71,11 +74,11 @@ export function FeelPage() {
             hint: pick(item.hint, locale),
           }))}
           selected={intents}
-          onToggle={(value) => setIntents((current) => toggle(current, value))}
+          onToggle={(value) => apply({intent:toggle(intents,value).join(',')})}
         />
       </div>
 
-      <section className="flex flex-col gap-8">
+      <section ref={resultRef} className="flex flex-col gap-8">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="text-h2">{answered ? t('feel.candidates') : t('feel.all')}</h2>
           <div className="flex items-baseline gap-4 text-caption">
@@ -99,8 +102,8 @@ export function FeelPage() {
           />
         ) : (
           <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((entry) => (
-              <SpecimenPlate key={entry.slug} entry={entry} />
+            {results.map((entry,index) => (
+              <SpecimenPlate key={entry.slug} entry={entry} eager={index<3} />
             ))}
           </ul>
         )}

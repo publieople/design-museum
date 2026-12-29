@@ -1,8 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { CATEGORIES } from '../data/taxonomy'
 import { useLocale, useT } from '../i18n'
 import { useHeaderHidden } from '../lib/headerScroll'
-import { Link, useRoute } from '../lib/router'
+import { Link, routeSurface, useRoute } from '../lib/router'
 import { usePresence } from '../lib/presence'
 import { useModal } from '../lib/useModal'
 import { MuseumMark } from './MuseumMark'
@@ -30,11 +30,16 @@ export function Layout({ children }: { children: ReactNode }) {
   const t = useT()
   const locale = useLocale()
   const route = useRoute()
+  const surface = routeSurface(route)
   const [headerHidden, setHeaderHidden] = useHeaderHidden()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const drawerRef = useModal(drawerOpen, () => setDrawerOpen(false))
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+  const closeSearch = useCallback(() => setSearchOpen(false), [])
+  const drawerRef = useModal(drawerOpen, closeDrawer)
+  const navRef = useRef<HTMLElement | null>(null)
+  const markerRef = useRef<HTMLSpanElement | null>(null)
   const drawerMounted = usePresence(drawerOpen)
 
   const nav: NavItem[] = [
@@ -53,13 +58,33 @@ export function Layout({ children }: { children: ReactNode }) {
     setDrawerOpen(false)
     // oxlint-disable-next-line react/set-state-in-effect
     setSearchOpen(false)
-  }, [route.path])
+  }, [surface])
+
+  useLayoutEffect(() => {
+    const navElement = navRef.current
+    const marker = markerRef.current
+    if (!navElement || !marker) return
+    const link = navElement.querySelector<HTMLElement>('a[aria-current="page"]')
+    const measure = () => {
+      marker.style.opacity = link ? '1' : '0'
+      if (link) {
+        marker.style.width = `${link.offsetWidth}px`
+        marker.style.transform = `translateX(${link.offsetLeft}px)`
+      }
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    observer?.observe(navElement)
+    if (link) observer?.observe(link)
+    return () => observer?.disconnect()
+  }, [route.path, locale])
 
   // ⌘K / Ctrl+K 打开全站搜索；斜杠留给页面里的搜索框
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return
       event.preventDefault()
+      setDrawerOpen(false)
       setSearchOpen((prev) => !prev)
     }
     window.addEventListener('keydown', onKeyDown)
@@ -77,7 +102,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <header
         className="site-header"
-        data-hidden={headerHidden && !settingsOpen && !drawerOpen ? 'true' : undefined}
+        data-hidden={headerHidden && !settingsOpen && !drawerOpen && !searchOpen ? 'true' : undefined}
         onFocusCapture={() => setHeaderHidden(false)}
       >
         <div className={`flex h-16 items-center justify-between gap-3 sm:gap-6 ${GUTTER}`}>
@@ -89,7 +114,8 @@ export function Layout({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-5">
-            <nav aria-label={t('nav.menu')} className="hidden items-center gap-5 lg:flex">
+            <nav aria-label={t('nav.menu')} ref={navRef} className="relative hidden items-center gap-5 lg:flex">
+              <span ref={markerRef} aria-hidden="true" className="site-nav-marker pointer-events-none absolute -bottom-1 left-0 h-0.5 bg-ink" />
               {nav.map((item) => {
                 const active = isActive(route.path, item.to)
                 return (
@@ -98,7 +124,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     to={item.to}
                     aria-current={active ? 'page' : undefined}
                     className={`whitespace-nowrap py-1 text-[0.9375rem] transition-colors ${
-                      active ? 'font-medium text-ink no-underline' : 'text-muted no-underline hover:text-ink'
+                      active ? 'text-ink no-underline' : 'text-muted no-underline hover:text-ink'
                     }`}
                   >
                     {item.label}
@@ -124,7 +150,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
               <button
                 type="button"
-                onClick={() => setDrawerOpen(true)}
+                onClick={() => { setSearchOpen(false); setDrawerOpen(true) }}
                 aria-label={t('nav.menu')}
                 aria-expanded={drawerOpen}
                 className="flex size-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] transition-colors hover:bg-current/12 lg:hidden"
@@ -233,7 +259,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
-      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchDialog open={searchOpen} onClose={closeSearch} />
     </div>
   )
 }

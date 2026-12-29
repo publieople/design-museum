@@ -1,3 +1,4 @@
+import { standaloneExperience } from './data/experience'
 import { Suspense, useEffect, useLayoutEffect } from 'react'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/Toast'
@@ -6,7 +7,7 @@ import { translate } from './i18n'
 import { pageFor } from './lib/pageFor'
 import { PAGES } from './lib/pages'
 import { PrefsProvider, usePrefs } from './lib/prefs'
-import { takeArrivalScroll, useRoute } from './lib/router'
+import { routeSurface, takeArrivalScroll, useRoute } from './lib/router'
 import { TITLE_KEYS } from './lib/routes'
 
 function RouteFallback() {
@@ -29,13 +30,14 @@ function Routes() {
   const devOnly = head === 'debug' && !import.meta.env.DEV
   // 现场页自己写标题（要带词条名），别让外壳盖成「现场演示」
   const liveDetail = head === 'live' && Boolean(param)
+  const surface = routeSurface(route)
 
   // 用 layout effect：转场拍新画面之前就要滚到位。
   // 前进到新页面回顶部，后退回到离开时的位置，首次打开交给浏览器自己。
   useLayoutEffect(() => {
     const top = takeArrivalScroll()
     if (top !== null) window.scrollTo({ top, behavior: 'instant' })
-  }, [route.path])
+  }, [surface])
 
   useEffect(() => {
     // 现场页的标题由页面自己写（要带词条名），这里别用站点标题盖掉它
@@ -63,7 +65,7 @@ function Routes() {
 function Shell() {
   const route = useRoute()
   const [head, param] = route.segments
-  if (head === 'live' && param) return <Routes />
+  if (standaloneExperience(head, param, route.query)) return <Routes />
   return (
     <Layout>
       <Routes />

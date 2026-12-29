@@ -137,3 +137,17 @@
 - **新页面**：`src/pages/XPage.tsx` → `src/pages/routeModules.ts` → `src/lib/routes.ts` 的 `STATIC_PAGES` → `src/lib/pageFor.tsx` → `src/prerenderApp.tsx` 的 `loadPages()`。缺一步预渲染就漏页。
 - **新现场页**：`src/data/live.ts` 登记 → `src/livedemos/<slug>.tsx` → `src/livedemos/registry.ts`，文案 key 为 `live.note.<slug>`。
 - 改视觉后要截图人眼验收：375px 与 1280px、明暗两主题、中英两种语言。`pnpm screenshots` 出全站截图，`pnpm screenshots:diff` 与基线比对。
+
+### 体验优先试点（四件，待视觉验收）
+
+`src/data/experience.ts` 是分阶段启用的呈现注册表。试点四件的 canonical `/entry/<slug>/` 默认直接呈现实景；原 `/live/<slug>/` 映射同一实现，旧工作台从 `?view=lab` 进入。其余条目在这一轮保持原样。共享 ExperiencePage 顶部工具条不遮挡实景，语言/明暗、上下一件、重播、参数与实验说明保持博物馆中性色；参数与复制提示词沿用 Entry 控件及 URL schema。实景在各自组件内拥有原创场景语言；不新增依赖、外部请求或全站主题。动效必须尊重减少动态；控件可键盘到达。封面不再占据完整首屏，静态渲染仍保留说明与提示词，避免破坏 SEO。
+
+P0 扩展已启用 scroll-reveal、cursor-follower、scroll-progress、sticky-header、sticky-stack、scroll-snap、virtual-scrolling、fluid-type。视差按真实体验反馈由单一短景改为连续三幕旅程，5 个以上视口滚动距离，并保留同步对照与静态帧。其余未验收场景不由注册表提前启用。
+
+P1 扩展：30 个 A 类实景已启用，添加 Dock、瀑布流、Bento、毛玻璃、玻璃拟态、流星雨六个真实旧版未有的 `/live/<slug>/` 入口；保留原 24 个现场与词条 slug。旧有其他词条的工作台不因 A 类扩展而改动；体验按页面级懒加载，实景本身仍使用同一控制参数。
+
+P2 扩展：十四件 B 类词条使用独立互动工作台体验（均在原 /entry/<slug>/），不新造 /live URL。每件工作台有真实交互或同参数对照；需要讲解、复做参数和复制提示词时可打开共享抽屉，?view=lab 保留原档案／缩略标本。完整 44 件已启用 EXPERIENCE_SLUGS（30 A + 14 B），LIVE_DEMOS 只含 30 A，WORKBENCH_MODULES 只含 14 B。
+
+### 外层展陈缩影 / Thumbnail scenes
+
+新版展品的外层缩略图统一使用 `ExperienceThumbnail`。首页墙、词条库、相似展品、感觉导航和对照预览，以及真实现场索引都由同一份 44 件缩影注册表提供视觉。缩影是单独绘制的微型场景、不会嵌套整页现场或重用旧档案舞台。纯视觉缩影不抢鼠标、键盘、触摸与滚轮；点击外层展品链接进入完整体验。首屏优先渲染真实缩影，远处展品保留等高展框、距视口 360px 才挂载（不挂完整场景）；每件都有可识别的定格画面，只有进入视口、页面可见、播放偏好启用且未要求减少动态时才播放 CSS 动效；首页和对照的暂停可立即冻结、对照同步重播。保留原词条标识、真实 href、原档案小舞台与参数契约。

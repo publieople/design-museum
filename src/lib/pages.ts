@@ -1,4 +1,7 @@
 import { isDemoReady, preloadDemo } from '../demos/registry'
+import { hasExperience, standaloneExperience } from '../data/experience'
+import { liveDemoLoader } from '../livedemos/registry'
+import { experienceComponent } from './experienceLoader'
 import { ROUTE_MODULES, type PageComponents } from '../pages/routeModules'
 import { pageKeyFor } from './pageFor'
 import { preloadable, type Preloadable } from './preloadable'
@@ -25,12 +28,22 @@ export const PAGES = {
 
 /** 提前下载某个地址要用的代码；已经齐了就返回 null，调用方可以立刻切过去 */
 export function preloadRoute(target: string): Promise<void> | null {
-  const [head, param] = parseRoute(target).segments
+  const route = parseRoute(target)
+  const [head, param] = route.segments
   const key = pageKeyFor(head, param, !import.meta.env.DEV)
   if (!key) return null
 
   const jobs: Promise<void>[] = []
   if (!PAGES[key].isReady()) jobs.push(PAGES[key].preload())
-  if (key === 'entry' && param && !isDemoReady(param)) jobs.push(preloadDemo(param))
+  const canonical = param && hasExperience(param) && (
+    (key === 'entry' && standaloneExperience(head,param,route.query))
+      || (key === 'liveDetail' && liveDemoLoader(param))
+  )
+  if (canonical && param) {
+    const scene = experienceComponent(param)
+    if (scene && !scene.isReady()) jobs.push(scene.preload())
+  } else if (key === 'entry' && param && !isDemoReady(param)) {
+    jobs.push(preloadDemo(param))
+  }
   return jobs.length > 0 ? Promise.all(jobs).then(() => undefined) : null
 }

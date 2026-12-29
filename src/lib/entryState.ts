@@ -58,8 +58,11 @@ export function entryLink(
   entry: Pick<Entry, 'slug' | 'controls'>,
   values: ControlValues,
   stage: StageId | null,
+  archive = false,
 ): string {
-  const query = buildEntryQuery(entry, values, stage)
+  const params = new URLSearchParams(buildEntryQuery(entry, values, stage))
+  if (archive) params.set('view','lab')
+  const query = params.toString()
   return absoluteUrl(`/entry/${entry.slug}${query ? `?${query}` : ''}`)
 }
 

@@ -355,10 +355,6 @@
   transform: none;
 }
 
-.exhibit-stage {
-  view-transition-name: exhibit;
-}
-
 /* 中性色块：清单抬头、索引卡。铺满整屏的 .bleed 不垫底色，墙就是页面本身。 */
 .wall {
   border-radius: var(--radius-card);
@@ -631,20 +627,19 @@
 /* 换页：整页淡入淡出，被点的那件展品（view-transition-name: exhibit，
    见 lib/viewTransition.ts 的 markExhibit）从墙上走到详情页的位置。 */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-route-transition] main {
-    view-transition-name: museum-page;
+  /* A named main can be thousands of pixels in a scrolling scene. Crossfade
+     the viewport instead, and give only the bounded shared hero its own name. */
+  html[data-route-transition]::view-transition-old(root) {
+    animation: museum-page-out 140ms ease-in both;
   }
 
-  ::view-transition-old(museum-page) {
-    animation: museum-page-out 160ms ease-in both;
-  }
-
-  ::view-transition-new(museum-page) {
-    animation: museum-page-in 300ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  html[data-route-transition]::view-transition-new(root) {
+    animation: museum-page-in 260ms 40ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   ::view-transition-group(exhibit) {
-    animation-duration: 480ms;
+    z-index: 2;
+    animation-duration: 440ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -676,7 +671,7 @@
   }
 
   ::view-transition-group(.tile) {
-    animation-duration: 480ms;
+    animation-duration: 360ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -685,7 +680,7 @@
   }
 
   ::view-transition-new(.tile):only-child {
-    animation: museum-tile-in 420ms 110ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: museum-tile-in 280ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   /* 弹层：从触发它的那个角长出来，退场更快。时长与 lib/presence.ts 的 EXIT_MS 对应。 */
@@ -1032,4 +1027,35 @@
     linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
+}
+
+/* The selection track is separate from each tab so interrupted changes glide
+   from their actual position. SSR still shows the correct active background. */
+.hall-rail-pill { width: 0; opacity: 0; }
+.hall-rail:not([data-ready]) button[aria-current="true"] { background: var(--accent-soft); }
+.hall-rail[data-ready] .hall-rail-pill { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .hall-rail[data-ready]:not([data-reduced]) .hall-rail-pill {
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.site-nav-marker { width: 0; opacity: 0; }
+.search-dialog-panel { transform-origin: center top; }
+.drawer-settings-region { display: grid; grid-template-rows: 1fr; }
+@media (prefers-reduced-motion: no-preference) {
+  .site-nav-marker {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+  }
+  .search-result-state { animation: museum-page-in 180ms ease-out both; }
+  .drawer-settings-region { animation: museum-settings-open 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .drawer-settings-region[data-state="closed"] { animation: museum-settings-close 150ms ease-in both; }
+}
+@keyframes museum-settings-open {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+@keyframes museum-settings-close {
+  from { grid-template-rows: 1fr; opacity: 1; }
+  to { grid-template-rows: 0fr; opacity: 0; }
 }

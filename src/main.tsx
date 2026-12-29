@@ -16,7 +16,7 @@ setRoutePreloader(preloadRoute)
 
 // 页面代码到手再挂载：在那之前屏幕上一直是预渲染好的正文，
 // 不会先被骨架顶掉、再把页脚弹来弹去。
-void Promise.resolve(preloadRoute(stripBase(window.location.pathname))).then(() => {
+void Promise.resolve(preloadRoute(stripBase(window.location.pathname) + window.location.search)).then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

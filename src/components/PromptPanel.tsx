@@ -13,6 +13,7 @@ interface PromptPanelProps {
   values: ControlValues
   /** 用户没指定背景时不写进分享链接 */
   stage: StageId | null
+  archive?: boolean
 }
 
 /**
@@ -20,11 +21,11 @@ interface PromptPanelProps {
  * 三个页签同时都在 DOM 里，非当前页签用 hidden 藏住——
  * 预渲染要保证三种文案都存在，切换只是显隐，不重新挂载。
  */
-export function PromptPanel({ entry, values, stage }: PromptPanelProps) {
+export function PromptPanel({ entry, values, stage, archive = false }: PromptPanelProps) {
   const t = useT()
   const [tab, setTab] = useState<Tab>('zh')
   const prompt = buildPrompt(entry, values)
-  const link = entryLink(entry, values, stage)
+  const link = entryLink(entry, values, stage, archive)
 
   const tabs = [
     {

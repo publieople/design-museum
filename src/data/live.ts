@@ -58,12 +58,17 @@ export const LIVE_DEMOS: readonly LiveDemo[] = [
   { slug: 'mesh-gradient', group: 'surface', noteKey: 'live.note.mesh-gradient' },
   { slug: 'grain-noise', group: 'surface', noteKey: 'live.note.grain-noise' },
   { slug: 'spotlight-glow', group: 'surface', noteKey: 'live.note.spotlight-glow' },
+  { slug: 'meteor-shower', group: 'surface', noteKey: 'live.note.meteor-shower' },
+  { slug: 'frosted-glass', group: 'surface', noteKey: 'live.note.frosted-glass' },
+  { slug: 'glassmorphism', group: 'surface', noteKey: 'live.note.glassmorphism' },
   { slug: 'fluid-type', group: 'type', noteKey: 'live.note.fluid-type' },
   { slug: 'gradient-text', group: 'type', noteKey: 'live.note.gradient-text' },
   { slug: 'text-stroke', group: 'type', noteKey: 'live.note.text-stroke' },
   { slug: 'variable-font', group: 'type', noteKey: 'live.note.variable-font' },
   { slug: 'sticky-stack', group: 'layout', noteKey: 'live.note.sticky-stack' },
   { slug: 'sticky-header', group: 'layout', noteKey: 'live.note.sticky-header' },
+  { slug: 'bento-grid', group: 'layout', noteKey: 'live.note.bento-grid' },
+  { slug: 'masonry', group: 'layout', noteKey: 'live.note.masonry' },
   { slug: 'marquee', group: 'motion', noteKey: 'live.note.marquee' },
   { slug: 'count-up', group: 'motion', noteKey: 'live.note.count-up' },
   { slug: 'char-reveal', group: 'motion', noteKey: 'live.note.char-reveal' },
@@ -72,6 +77,7 @@ export const LIVE_DEMOS: readonly LiveDemo[] = [
   { slug: 'command-palette', group: 'overlay', noteKey: 'live.note.command-palette' },
   { slug: 'toast', group: 'overlay', noteKey: 'live.note.toast' },
   { slug: 'cursor-follower', group: 'pointer', noteKey: 'live.note.cursor-follower' },
+  { slug: 'dock-magnify', group: 'pointer', noteKey: 'live.note.dock-magnify' },
 ]
 
 const BY_SLUG = new Map(LIVE_DEMOS.map((demo) => [demo.slug, demo]))

@@ -18,6 +18,12 @@ describe('路由', () => {
     expect(isPathChange('/browse', '/entry/toast')).toBe(true)
     expect(isPathChange('/browse?cat=visual', '/browse')).toBe(false)
     expect(isPathChange('/', '/')).toBe(false)
+    expect(isPathChange('/entry/parallax?speed=0.4', '/entry/parallax?speed=0.5')).toBe(false)
+    expect(isPathChange('/entry/parallax?speed=0.4', '/entry/parallax?speed=0.4&view=lab')).toBe(true)
+    expect(isPathChange('/entry/parallax?view=lab&speed=0.4', '/entry/parallax?view=lab&speed=0.5')).toBe(false)
+    expect(isPathChange('/entry/frosted-glass?stage=photo&blur=24','/entry/frosted-glass?view=lab&stage=photo&blur=24')).toBe(false)
+    expect(isPathChange('/entry/frosted-glass?stage=photo&blur=24','/entry/frosted-glass?blur=24')).toBe(true)
+    expect(isPathChange('/entry/frosted-glass?stage=rainbow&blur=24','/entry/frosted-glass?blur=24')).toBe(false)
   })
 
   describe('老 hash 链接', () => {

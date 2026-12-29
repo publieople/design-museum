@@ -7,8 +7,9 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
+import { archiveExperience } from '../data/experience'
 import { ROUTE_EVENT, hrefFor, splitTarget, stripBase } from './routes'
-import { markReturningExhibit, withRouteTransition } from './viewTransition'
+import { keepExhibitFor, markReturningExhibit, withRouteTransition } from './viewTransition'
 
 export interface Route {
   /** 不含 query 的路径，如 "/entry/frosted-glass" */
@@ -60,8 +61,14 @@ export function useRoute(): Route {
 }
 
 /** 两次地址的「路径」是否不同（query 不算） */
+/** A workbench/experience switch changes the rendered surface, unlike parameter edits. */
+export function routeSurface(route: Route): string {
+  const [head, slug] = route.segments
+  return head === 'entry' && archiveExperience(slug,route.query) ? `${route.path}?view=lab` : route.path
+}
+
 export function isPathChange(from: string, to: string): boolean {
-  return parseRoute(from).path !== parseRoute(to).path
+  return routeSurface(parseRoute(from)) !== routeSurface(parseRoute(to))
 }
 
 type RoutePreloader = (target: string) => Promise<void> | null
@@ -79,34 +86,38 @@ const PRELOAD_PATIENCE_MS = 1200
 /** 每次换页领一个号，等下载期间用户又点了别处，旧的那次就作废 */
 let turn = 0
 
-function afterPreload(target: string, go: () => void) {
+function afterPreload(target: string, go: (ticket: number) => void) {
   turn += 1
   const mine = turn
   const waiting = preloadRoute(target)
   if (!waiting) {
-    go()
+    go(mine)
     return
   }
   const patience = new Promise<void>((resolve) => {
     window.setTimeout(resolve, PRELOAD_PATIENCE_MS)
   })
   void Promise.race([waiting, patience]).then(() => {
-    if (mine === turn) go()
+    if (mine === turn) go(mine)
   })
 }
 
 export function navigate(to: string, options: { replace?: boolean } = {}) {
   const href = hrefFor(to)
+  const [head, slug] = parseRoute(to).segments
+  keepExhibitFor(head === 'entry' ? slug : undefined)
   // 只有路径真的变了才播转场：同一个页面里改 query（筛选项、参数）不播
   if (isPathChange(currentTarget(), to)) {
-    afterPreload(to, () => {
+    afterPreload(to, (ticket) => {
       withRouteTransition(() => {
+        if (ticket !== turn) return
         arrivalScroll = 0
         commit(href, options)
       })
     })
     return
   }
+  turn += 1
   commit(href, options)
 }
 
@@ -122,7 +133,7 @@ function commit(href: string, options: { replace?: boolean }) {
 
 /** pushState/replaceState 不发事件，手动广播一次让订阅者同步 */
 function broadcast() {
-  shownPath = parseRoute(currentTarget()).path
+  shownPath = routeSurface(parseRoute(currentTarget()))
   shownKey = historyKey()
   window.dispatchEvent(new Event(ROUTE_EVENT))
 }
@@ -147,8 +158,9 @@ export function takeArrivalScroll(): number | null {
 
 function onPopState(event: PopStateEvent) {
   const target = currentTarget()
-  const { path } = parseRoute(target)
+  const path = routeSurface(parseRoute(target))
   if (path === shownPath) {
+    turn += 1
     broadcast()
     return
   }
@@ -158,16 +170,18 @@ function onPopState(event: PopStateEvent) {
     arrivalScroll = scrollByKey.get(historyKey()) ?? 0
     broadcast()
   }
-  afterPreload(target, () => {
+  keepExhibitFor(undefined)
+  afterPreload(target, (ticket) => {
+    const safeShow = () => { if (ticket === turn) show() }
     // 手势后退时浏览器已经自己播过一遍了，再播就是两遍
-    if (event.hasUAVisualTransition) show()
-    else withRouteTransition(show, () => markReturningExhibit(head === 'entry' ? slug : undefined))
+    if (event.hasUAVisualTransition) safeShow()
+    else withRouteTransition(safeShow, () => markReturningExhibit(head === 'entry' ? slug : undefined))
   })
 }
 
 /** 只在浏览器入口调一次 */
 export function startRouter() {
-  shownPath = parseRoute(currentTarget()).path
+  shownPath = routeSurface(parseRoute(currentTarget()))
   shownKey = historyKey()
   window.addEventListener('popstate', onPopState)
   // 站内后退由上面还原位置；刷新仍交给浏览器，所以离开前要还回 auto

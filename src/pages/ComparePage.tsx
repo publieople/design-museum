@@ -1,8 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { markExhibit, withBrowseTransition } from '../lib/viewTransition'
 import { ENTRY_META } from '../data/meta'
 import { CATEGORIES } from '../data/taxonomy'
 import type { EntryMeta } from '../data/types'
-import { hasDemo } from '../demos/registry'
+import { usePrefs } from '../lib/prefs'
+import { usePrefersReducedMotion } from '../lib/motion'
 import { useLocale, useT } from '../i18n'
 import {
   comparePair,
@@ -13,36 +16,27 @@ import {
 } from '../lib/compare'
 import { groupRowsByHall } from '../lib/indexData'
 import { resolveMeta } from '../lib/localize'
-import { shouldAutoLoop } from '../lib/loop'
-import { usePrefs } from '../lib/prefs'
-import { useReplayKey } from '../lib/replay'
 import { Link, navigate, useRoute } from '../lib/router'
 import { comparePath, entryPath } from '../lib/routes'
 import { buttonClass } from '../components/Button'
-import { DemoRunner } from '../components/DemoRunner'
-import { DemoStage } from '../components/DemoStage'
+import { ExperienceThumbnail } from '../components/ExperienceThumbnail'
 import { EmptyState } from '../components/EmptyState'
-import { ErrorBoundary } from '../components/ErrorBoundary'
 import { FilterRow } from '../components/FilterRow'
 import { PageHeader } from '../components/PageHeader'
 import { SearchField } from '../components/SearchField'
-import { hangsOnWall, resolveStage, wallStageFor } from '../components/stageStyles'
 
 /** 半面墙：一件展品、它的名字，和「它这边」写下的区别。没写时明说，不留空白。 */
-function Half({ entry, diff }: { entry: EntryMeta; diff: string | null }) {
+function Half({ entry, diff, playing, replayKey }: { entry: EntryMeta; diff: string | null; playing: boolean; replayKey: number }) {
   const t = useT()
   const locale = useLocale()
-  const { stage: stagePref, dark } = usePrefs()
-  const [replayKey, replay] = useReplayKey()
   const resolved = resolveMeta(entry, locale)
-  const wall = hangsOnWall(stagePref)
-  const stage = wall ? wallStageFor(dark) : resolveStage(entry, stagePref)
   const title = locale === 'en' ? resolved.nameEn : resolved.nameZh
 
   return (
     <article
       data-hall={entry.category}
-      className="wall flex flex-col gap-6 px-[clamp(1.25rem,4vw,4rem)] py-8 sm:py-10"
+      data-slug={entry.slug}
+      className="exhibit wall flex flex-col gap-6 px-[clamp(1.25rem,4vw,4rem)] py-8 sm:py-10"
     >
       <header>
         <h3 className="text-h1">{title}</h3>
@@ -51,20 +45,7 @@ function Half({ entry, diff }: { entry: EntryMeta; diff: string | null }) {
         </p>
       </header>
 
-      {hasDemo(entry.slug) ? (
-        <ErrorBoundary label={entry.slug} message={t('error.renderFailed')}>
-          <DemoStage
-            wall={wall}
-            stage={stage}
-            shape={entry.demo.shape}
-            loopable={shouldAutoLoop(entry)}
-            onReplay={replay}
-            className="flex min-h-[21rem] flex-col justify-center"
-          >
-            <DemoRunner slug={entry.slug} values={entry.defaults} stage={stage} replayKey={replayKey} />
-          </DemoStage>
-        </ErrorBoundary>
-      ) : null}
+      <div className="niche"><ExperienceThumbnail entry={entry} variant="compare" playing={playing} replayKey={replayKey} /></div>
 
       <div className="wall-label flex flex-1 flex-col gap-3 p-5">
         <p className="text-caption text-muted">{resolved.oneLiner}</p>
@@ -74,6 +55,7 @@ function Half({ entry, diff }: { entry: EntryMeta; diff: string | null }) {
         </p>
         <Link
           to={entryPath(entry.slug)}
+          onClick={(event)=>{if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) markExhibit(event.currentTarget.closest('article')?.querySelector<HTMLElement>('.niche')??null)}}
           className={`${buttonClass({ variant: 'secondary', size: 'sm' })} mt-auto self-start`}
         >
           {t('compare.openEntry')}
@@ -94,10 +76,16 @@ export function ComparePage() {
   const t = useT()
   const locale = useLocale()
   const route = useRoute()
+  const pairRef = useRef<HTMLDivElement>(null)
   const pairs = useMemo(() => comparePairs(ENTRY_META), [])
   const nameOf = (entry: EntryMeta) => (locale === 'en' ? entry.nameEn : entry.nameZh)
 
   // 筛选只作用于下方「全部对照」：它是浏览状态，不进 URL，也不影响上方由 ?a=&b= 决定的当前对
+  const { loop } = usePrefs()
+  const reduced = usePrefersReducedMotion()
+  const [playOverride, setPlayOverride] = useState<boolean|null>(null)
+  const [replayKey, setReplayKey] = useState(0)
+  const playing = playOverride ?? loop
   const [query, setQuery] = useState('')
   const [hall, setHall] = useState('')
   const filtered = useMemo(() => filterPairs(pairs, query, hall), [pairs, query, hall])
@@ -146,7 +134,7 @@ export function ComparePage() {
           pair ? (
             <button
               type="button"
-              onClick={() => navigate(comparePath(pair.b.slug, pair.a.slug))}
+              onClick={() => withBrowseTransition(pairRef.current,()=>flushSync(()=>navigate(comparePath(pair.b.slug,pair.a.slug))))}
               className={buttonClass({ variant: 'secondary', size: 'sm' })}
             >
               {t('compare.swap')}
@@ -159,15 +147,21 @@ export function ComparePage() {
         <section style={{ gridColumn: 'full' }}>
           <h2 className="sr-only">{t('compare.diffTitle')}</h2>
           {/* 两件展品的底色一样，中间留一道缝才看得出是两件 */}
-          <div className="grid gap-1.5 md:grid-cols-2">
+          {reduced ? null : <div className="mb-2 flex justify-end gap-2 px-4">
+            <button type="button" onClick={() => setPlayOverride(!playing)} aria-pressed={!playing} className={buttonClass({ variant: 'secondary', size:'sm' })}>{t(playing ? 'home.pause' : 'home.play')}</button>
+            <button type="button" onClick={() => { setReplayKey(n=>n+1); setPlayOverride(true) }} className={buttonClass({ variant:'secondary', size:'sm' })}>{t('stage.replay')}</button>
+          </div>}
+          <div ref={pairRef} className="grid gap-1.5 md:grid-cols-2">
             <Half
               key={pair.a.slug}
               entry={pair.a}
+              playing={playing} replayKey={replayKey}
               diff={confusionDiff(pair.a, pair.b, ENTRY_META)}
             />
             <Half
               key={pair.b.slug}
               entry={pair.b}
+              playing={playing} replayKey={replayKey}
               diff={confusionDiff(pair.b, pair.a, ENTRY_META)}
             />
           </div>
@@ -226,7 +220,7 @@ export function ComparePage() {
                       <Link
                         to={comparePath(item.a.slug, item.b.slug)}
                         aria-current={current ? 'true' : undefined}
-                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                        onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })}
                         className={`row-link -mx-2 flex items-baseline gap-2 px-2 py-2 no-underline ${
                           current ? 'font-semibold text-accent' : ''
                         }`}

@@ -1,0 +1,72 @@
+.thumb-motion {
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:var(--tm-soft);
+  --tm-paper:color-mix(in srgb,var(--stage-bg,#faf9f5) 96%,var(--stage-ink,#263c3c) 4%);
+  --tm-ink:var(--stage-ink,var(--ink,#263c3c));
+  --tm-line:color-mix(in srgb,var(--stage-bg,#faf9f5) 71%,var(--stage-ink,#263c3c) 29%);
+  --tm-soft:color-mix(in srgb,var(--stage-bg,#eeeee8) 92%,var(--stage-ink,#263c3c) 8%);
+  --tm-cycle:4s;
+}
+.thumb-motion[data-preview="parallax"] { background:#c8d9d7; }
+.thumb-motion[data-slowed="true"] { --tm-cycle:12s; }
+.thumb-motion .tm-far { animation:tmFar var(--tm-cycle) ease-in-out infinite; }
+.thumb-motion .tm-middle { animation:tmMid var(--tm-cycle) ease-in-out infinite; }
+.thumb-motion .tm-near { animation:tmNear var(--tm-cycle) ease-in-out infinite; }
+@keyframes tmFar { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+@keyframes tmMid { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-13px); } }
+@keyframes tmNear { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-27px); } }
+.thumb-motion .tm-cursor-dot { animation:tmPointer var(--tm-cycle) ease-in-out infinite; }
+.thumb-motion .tm-cursor-ring { animation:tmPointer var(--tm-cycle) ease-in-out .22s infinite; }
+@keyframes tmPointer { 0%,100%{transform:translate(0,0)} 32%{transform:translate(88px,41px)} 70%{transform:translate(163px,-11px)} }
+.thumb-motion .tm-reveal { animation:tmReveal var(--tm-cycle) ease-in-out infinite; animation-delay:calc(-1.7s + var(--tm-i)*.32s); }
+@keyframes tmReveal { 0%,12%{transform:translateY(13px);opacity:.28} 35%,77%{transform:translateY(0);opacity:1} 100%{transform:translateY(13px);opacity:.28} }
+.thumb-motion .tm-page { animation:tmPage var(--tm-cycle) ease-in-out infinite; }
+@keyframes tmPage { 0%,8%,100%{transform:translateY(0)} 65%,80%{transform:translateY(-108px)} }
+.thumb-motion .tm-progress { transform-box:fill-box;transform-origin:left center;transform:scaleX(.52); }
+.thumb-motion .tm-progress { animation:tmProgress var(--tm-cycle) ease-in-out infinite; }
+@keyframes tmProgress { 0%,8%,100%{transform:scaleX(.13)} 65%,80%{transform:scaleX(.92)} }
+.thumb-motion .tm-lens { animation:tmAssembly var(--tm-cycle) ease-in-out infinite; }
+@keyframes tmAssembly { 0%,12%,100%{transform:translateX(0)} 53%,77%{transform:translateX(var(--tm-shift))} }
+.thumb-motion .tm-snap { animation:tmSnap var(--tm-cycle) cubic-bezier(.2,.77,.24,1) infinite; }
+@keyframes tmSnap { 0%,20%,100%{transform:translateX(0)} 43%,78%{transform:translateX(-242px)} }
+.thumb-motion .tm-stack-0 { transform-box:fill-box; transform-origin:center top; animation:tmStackBack var(--tm-cycle) ease-in-out infinite; }
+.thumb-motion .tm-stack-1 { animation:tmStackMid var(--tm-cycle) ease-in-out infinite; }
+.thumb-motion .tm-stack-2 { animation:tmStackFront var(--tm-cycle) ease-in-out infinite; }
+@keyframes tmStackBack { 0%,100%{transform:scale(1)} 65%,80%{transform:scale(.91) translateY(-8px)} }
+@keyframes tmStackMid { 0%,100%{transform:translateY(0)} 65%,80%{transform:translateY(-5px)} }
+@keyframes tmStackFront { 0%,100%{transform:translateY(20px)} 65%,80%{transform:translateY(-15px)} }
+.thumb-motion .tm-logs { animation:tmLogs var(--tm-cycle) ease-in-out infinite; }
+@keyframes tmLogs { 0%,10%,100%{transform:translateY(0)} 66%,80%{transform:translateY(-56px)} }
+.thumb-motion .tm-scrollbar { animation:tmScrollbar var(--tm-cycle) ease-in-out infinite; }
+@keyframes tmScrollbar { 0%,10%,100%{transform:translateY(-12px)} 66%,80%{transform:translateY(21px)} }
+.thumb-motion .tm-lift { animation:tmLift var(--tm-cycle) ease-in-out infinite; }
+.thumb-motion .tm-pointer { animation:tmHoverPointer var(--tm-cycle) ease-in-out infinite; }
+@keyframes tmLift { 0%,18%,100%{transform:translateY(0)} 40%,72%{transform:translateY(-9px)} }
+@keyframes tmHoverPointer { 0%,100%{transform:translate(36px,13px)} 40%,72%{transform:translate(0,0)} }
+.thumb-motion .tm-magnet { animation:tmMagnet var(--tm-cycle) cubic-bezier(.23,.9,.3,1) infinite; }
+.thumb-motion .tm-magnet-pointer { animation:tmMagnetPointer var(--tm-cycle) ease-in-out infinite; }
+@keyframes tmMagnet { 0%,15%,100%{transform:translate(0,0)} 46%,70%{transform:translate(14px,-8px)} }
+@keyframes tmMagnetPointer { 0%,100%{transform:translate(26px,-10px)} 46%,70%{transform:translate(-20px,12px)} }
+.thumb-motion .tm-wave { transform:scale(.46);opacity:.18; }
+.thumb-motion .tm-wave { animation:tmRipple var(--tm-cycle) ease-out infinite; }
+@keyframes tmRipple { 0%,14%{transform:scale(.05);opacity:0} 15%{transform:scale(.05);opacity:.45} 48%,100%{transform:scale(2.7);opacity:0} }
+.thumb-motion .tm-stagger { animation:tmStagger var(--tm-cycle) cubic-bezier(.22,1,.36,1) infinite;animation-delay:calc(-1.8s + var(--tm-i)*.17s); }
+@keyframes tmStagger { 0%,9%,100%{transform:translateY(13px);opacity:.3} 28%,79%{transform:translateY(0);opacity:1} }
+.thumb-motion .tm-ease { transform:translateX(90px); }
+.thumb-motion .tm-ease-1 { transform:translateX(52px); }
+.thumb-motion .tm-ease-2 { transform:translateX(150px); }
+.thumb-motion .tm-ease { animation:tmEase var(--tm-cycle) linear -1.35s infinite; }
+.thumb-motion .tm-ease-1 { animation-timing-function:cubic-bezier(.42,0,1,1); }
+.thumb-motion .tm-ease-2 { animation-timing-function:cubic-bezier(.1,1,.36,1); }
+@keyframes tmEase { 0%,100%{transform:translateX(0)} 55%,72%{transform:translateX(193px)} }
+.thumb-motion .tm-spring { transform:translateX(161px); }
+.thumb-motion .tm-tween { transform:translateX(128px); }
+.thumb-motion .tm-spring { animation:tmSpring var(--tm-cycle) linear -1.2s infinite; }
+.thumb-motion .tm-tween { animation:tmTween var(--tm-cycle) ease-in-out -1.2s infinite; }
+@keyframes tmSpring { 0%,8%,100%{transform:translateX(0)} 24%{transform:translateX(188px)} 31%{transform:translateX(145px)} 39%{transform:translateX(163px)} 45%,78%{transform:translateX(154px)} 88%{transform:translateX(-11px)} 94%{transform:translateX(6px)} }
+@keyframes tmTween { 0%,8%,100%{transform:translateX(0)} 45%,78%{transform:translateX(154px)} }
+.thumb-motion[data-active="false"] * { animation-play-state:paused; }
+@media(prefers-reduced-motion:reduce) { .thumb-motion * { animation:none!important; } }

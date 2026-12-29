@@ -4,9 +4,12 @@ import { ENTRIES, findEntry } from './data'
 import { LIVE_DEMOS } from './data/live'
 import { ENTRY_META } from './data/meta'
 import { defaultValues } from './lib/controls'
+import { setServerRoute } from './lib/router'
 import { demoLoader, hasDemo } from './demos/registry'
 import { STAGES } from './data/taxonomy'
 import { PrefsProvider, PREF_DEFAULTS, type Prefs } from './lib/prefs'
+import { ExperienceThumbnail } from './components/ExperienceThumbnail'
+import { THUMBNAIL_SLUGS } from './thumbnails/registry'
 import { ToastProvider } from './components/Toast'
 import { AboutPage } from './pages/AboutPage'
 import { BrowsePage } from './pages/BrowsePage'
@@ -21,6 +24,7 @@ import { ComparePage } from './pages/ComparePage'
 import { LiveIndexPage } from './pages/LiveIndexPage'
 import { LivePage } from './pages/LivePage'
 import { LIVE_MODULES } from './livedemos/registry'
+import { WORKBENCH_MODULES } from './workbenches/registry'
 
 /**
  * 没有浏览器时的渲染冒烟：任何页面或 demo 在渲染期抛错都会在这里被抓住。
@@ -115,22 +119,30 @@ describe('页面渲染冒烟', () => {
     }
   })
 
-  it('词条库里非固定舞台的缩略图是定格的，角标提示点开', () => {
+  it('词条库里的滚动 / 指针类采用轻量预览，不挂完整舞台，角标仍提示点开', () => {
+    setServerRoute('/')
     const html = render(<BrowsePage />)
-    const expected = ENTRY_META.filter((entry) => entry.demo.shape !== 'stage').length
-    // 记 select-none 而不是 pointer-events-none：角标本身也带 pointer-events-none
-    const still = html.match(/select-none/g) ?? []
-    expect(still.length, `应有 ${expected} 张定格缩略图（滚动 / 指针类）`).toBe(expected)
+    const nonStage = ENTRY_META.filter((entry) => entry.demo.shape !== 'stage')
+    for (const entry of nonStage) {
+      expect(html).toContain(`data-thumbnail="${entry.slug}" data-mounted=`)
+    }
+    expect((html.match(/data-mounted="true"/g)??[])).toHaveLength(6)
+    expect((html.match(/data-mounted="false"/g)??[])).toHaveLength(38)
+    expect(html).not.toContain('stage-thumb')
     expect(html).toContain('点开自己动手')
     expect(render(<BrowsePage />, { locale: 'en' })).toContain('Open to try it')
   })
 
   it('非固定舞台的详情页舞台更高，并给出「自己动手」提示', () => {
+    setServerRoute('/entry/scroll-snap?view=lab')
     const scroll = render(<EntryDetailPage slug="scroll-snap" />)
+    setServerRoute('/')
     expect(scroll).toContain('自己动手试试')
     expect(scroll).toContain('min-h-80')
     // 固定舞台不带定格类，也不改高度
+    setServerRoute('/entry/frosted-glass?view=lab')
     const stage = render(<EntryDetailPage slug="frosted-glass" />)
+    setServerRoute('/')
     expect(stage).not.toContain('min-h-80')
   })
 
@@ -156,7 +168,7 @@ describe('页面渲染冒烟', () => {
       expect(html, demo.slug).toContain(`/live/${demo.slug}/`)
     }
     // 没有现场页的词条不该出现这个入口
-    expect(render(<EntryDetailPage slug="frosted-glass" />)).not.toContain('进入现场')
+    expect(render(<EntryDetailPage slug="stagger" />)).not.toContain('/live/stagger/')
   })
 
   it('找不到的词条给出友好提示', () => {
@@ -185,6 +197,17 @@ describe('现场页演示冒烟', () => {
       ).toBeNull()
     },
   )
+})
+
+describe('独立互动工作台冒烟', () => {
+  it.each(Object.keys(WORKBENCH_MODULES))('%s 以实际默认参数渲染，英文不残留中文', async slug => {
+    const entry = findEntry(slug)!
+    const {default: Scene} = await WORKBENCH_MODULES[slug]()
+    const zh = render(<Scene values={defaultValues(entry)} />)
+    const en = render(<Scene values={defaultValues(entry)} />, {locale:'en'})
+    expect(zh.length).toBeGreaterThan(200)
+    expect(en.match(/[\u4e00-\u9fff]+/g)).toBeNull()
+  })
 })
 
 describe('demo 渲染冒烟', () => {
@@ -236,4 +259,47 @@ describe('demo 文案国际化', () => {
       ).toBeNull()
     },
   )
+})
+
+describe('experience thumbnail coverage', () => {
+  it('covers all 44 entries exactly once with a genuine scene, both languages', () => {
+    expect(new Set(THUMBNAIL_SLUGS)).toEqual(new Set(ENTRY_META.map(e=>e.slug)))
+    expect(THUMBNAIL_SLUGS).toHaveLength(44)
+    for (const entry of ENTRY_META) {
+      for (const locale of ['zh','en'] as const) {
+        const html = render(<ExperienceThumbnail entry={entry}/>, {locale})
+        expect(html).toContain(`data-thumbnail="${entry.slug}"`)
+        expect(html).toContain(`data-preview="${entry.slug}"`)
+        expect(html).toContain('data-active="false"')
+        expect(html.length).toBeGreaterThan(600)
+        expect(html).not.toMatch(/<(button|input|a|textarea|select)\b/)
+      }
+    }
+  })
+  it('uses the new scenes throughout the wall, catalogue, discovery, comparison and live index', () => {
+    setServerRoute('/')
+    expect(render(<HomePage/>)).toContain('data-thumbnail="aurora-gradient"')
+    const catalogue = render(<BrowsePage/>)
+    const feel = render(<FeelPage/>)
+    for (const slug of THUMBNAIL_SLUGS) {
+      expect(catalogue).toContain(`data-thumbnail="${slug}"`)
+      expect(feel).toContain(`data-thumbnail="${slug}"`)
+    }
+    expect(render(<ComparePage/>)).toContain('experience-thumbnail--compare')
+    const index = render(<LiveIndexPage/>)
+    for (const {slug} of LIVE_DEMOS) expect(index).toContain(`data-thumbnail="${slug}"`)
+  })
+})
+
+describe('legacy backdrop and archive shares',()=>{
+  it('opens a real archive for old stage links and preserves controls when entering the new scene',()=>{
+    setServerRoute('/entry/frosted-glass?stage=photo&blur=24')
+    try{
+      const html=render(<EntryDetailPage slug="frosted-glass"/>)
+      expect(html).toContain('exhibit-stage')
+      expect(html).not.toContain('class="experience-shell"')
+      expect(html).toContain('href="/entry/frosted-glass/?blur=24"')
+      expect(html).toContain('blur=24&amp;stage=photo&amp;view=lab')
+    }finally{setServerRoute('/')}
+  })
 })

@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef } from 'react'
+import { flushSync } from 'react-dom'
+import { animateResultUpdate } from '../lib/listMotion'
+import { cancelSiteTransition, withBrowseTransition } from '../lib/viewTransition'
 import { ENTRY_META, featuredMeta } from '../data/meta'
 import {
   CATEGORIES,
@@ -31,22 +34,22 @@ import { SearchBox } from '../components/SearchBox'
 import { Select } from '../components/Select'
 import { SpecimenPlate } from '../components/SpecimenPlate'
 
-function ExhibitGrid({ entries }: { entries: EntryMeta[] }) {
+function ExhibitGrid({ entries, eager = false }: { entries: EntryMeta[]; eager?: boolean }) {
   return (
     <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-      {entries.map((entry) => (
-        <SpecimenPlate key={entry.slug} entry={entry} />
+      {entries.map((entry,index) => (
+        <SpecimenPlate key={entry.slug} entry={entry} eager={eager && index<6} />
       ))}
     </ul>
   )
 }
 
 /** 一间展厅：整面墙刷满，厅名直接写在墙上 */
-function Room({ category, entries }: { category: CategoryMeta; entries: EntryMeta[] }) {
+function Room({ category, entries, eager }: { category: CategoryMeta; entries: EntryMeta[]; eager: boolean }) {
   const t = useT()
   const locale = useLocale()
   return (
-    <section data-hall={category.id} className="results-in wall bleed py-14 sm:py-20">
+    <section data-hall={category.id} className="wall bleed py-14 sm:py-20">
       <div className="flex flex-col gap-10">
         <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
           <h2 className="text-display">{locale === 'en' ? category.nameEn : category.nameZh}</h2>
@@ -55,7 +58,7 @@ function Room({ category, entries }: { category: CategoryMeta; entries: EntryMet
             <span className="ml-2 font-semibold">{t('home.unit', { n: entries.length })}</span>
           </p>
         </header>
-        <ExhibitGrid entries={entries} />
+        <ExhibitGrid entries={entries} eager={eager} />
       </div>
     </section>
   )
@@ -71,7 +74,16 @@ export function BrowsePage() {
   const locale = useLocale()
   const route = useRoute()
   const updateQuery = useQueryUpdater()
-  const [sort, setSort] = useState<BrowseSort>('code')
+  const resultsRef = useRef<HTMLDivElement | null>(null)
+  const sort: BrowseSort = route.query.get('sort') === 'nameZh' ? 'nameZh' : 'code'
+  const updateAnimated = (patch: Record<string, string | null> | ((params: URLSearchParams) => Record<string, string | null>), typing = false) => {
+    const apply = () => flushSync(() => updateQuery(typeof patch === 'function' ? patch(new URLSearchParams(window.location.search)) : patch))
+    if (typing) {
+      cancelSiteTransition()
+      animateResultUpdate(resultsRef.current, apply)
+    }
+    else withBrowseTransition(resultsRef.current, apply)
+  }
 
   const q = route.query.get('q') ?? ''
   const cat = route.query.get('cat') ?? ''
@@ -96,20 +108,19 @@ export function BrowsePage() {
   const hall = CATEGORIES.find((category) => category.id === cat)
 
   const clearFilters = () => {
-    updateQuery({ q: null, cat: null, scene: null, feel: null, tag: null })
+    updateAnimated({ q: null, cat: null, scene: null, feel: null, tag: null })
   }
 
   const toggleSingle = (key: 'scene' | 'feel') => (value: string) => {
-    const current = route.query.get(key) ?? ''
-    updateQuery({ [key]: current === value ? null : value })
+    updateAnimated((params) => ({ [key]: params.get(key) === value ? null : value }))
   }
 
   const toggleTagValue = (value: string) => {
-    updateQuery({ tag: serializeTags(toggleTag(tags, value)) })
+    updateAnimated((params) => ({ tag: serializeTags(toggleTag(parseTags(params.get('tag')), value)) }))
   }
 
   return (
-    <div className="page">
+    <div className="page" ref={resultsRef} data-browse-results>
       <div data-hall={hall?.id} className={`bleed pt-10 ${hall ? 'wall' : ''}`}>
         <div className="flex flex-col gap-6">
           <div className="grid items-start gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
@@ -117,10 +128,10 @@ export function BrowsePage() {
               <h1 className="text-h1">{t('titles.browse')}</h1>
               <p className="max-w-[34em] text-body">{t('browse.lede', { n: ENTRY_META.length })}</p>
             </div>
-            <SearchBox value={q} onChange={(value) => updateQuery({ q: value || null })} />
+            <SearchBox value={q} onChange={(value) => updateAnimated({ q: value || null }, true)} />
           </div>
 
-          <HallTabs active={cat} onSelect={(value) => updateQuery({ cat: value || null })} />
+          <HallTabs active={cat} onSelect={(value) => updateAnimated({ cat: value || null })} />
 
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 pb-6">
             <div className="min-w-0 flex-1">
@@ -176,7 +187,7 @@ export function BrowsePage() {
                   value,
                   label: value === 'code' ? t('browse.sortCode') : t('browse.sortName'),
                 }))}
-                onChange={(value) => setSort(value as BrowseSort)}
+                onChange={(value) => updateAnimated({ sort: value === 'code' ? null : value })}
                 label={t('browse.sort')}
                 align="right"
               />
@@ -202,22 +213,23 @@ export function BrowsePage() {
           />
           <section className="flex flex-col gap-6">
             <h2 className="text-h2">{t('home.nowShowing')}</h2>
-            <ExhibitGrid entries={recommended} />
+            <ExhibitGrid entries={recommended} eager />
           </section>
         </div>
       ) : mixed ? (
-        <section key={`${cat}-${sort}`} data-hall={hall?.id} className={`results-in bleed pb-20 pt-4 ${hall ? 'wall' : ''}`}>
+        <section data-hall={hall?.id} className={`bleed pb-20 pt-4 ${hall ? 'wall' : ''}`}>
           <h2 className="sr-only">{t('browse.results')}</h2>
-          <ExhibitGrid entries={results} />
+          <ExhibitGrid entries={results} eager />
         </section>
       ) : (
         CATEGORIES.map((category) => {
           const entries = results.filter((entry) => entry.category === category.id)
           return entries.length > 0 ? (
-            <Room key={`${category.id}-${cat}`} category={category} entries={entries} />
+            <Room key={category.id} category={category} entries={entries} eager={category.id===results[0]?.category} />
           ) : null
         })
       )}
+
 
       {hasFilter && results.length > 0 && !hall ? (
         <div className="py-10">

@@ -1,11 +1,18 @@
 import { ROUTE_EVENT } from './routes'
 import type { ThemeMode } from './prefs'
+import { animateResultUpdate, nameBrowseTiles } from './listMotion'
 
-/** 正在播的是第几次转场：被后一次打断时，前一次的收尾不能拆掉后一次的标记 */
-let run = 0
-
-/** lib.dom 已把 startViewTransition 标成必需，但旧浏览器上并不存在，所以按可选处理 */
-type StartViewTransition = (callback: () => void) => { finished: Promise<void> }
+type Transition = { finished: Promise<void>; ready?: Promise<void>; updateCallbackDone?: Promise<void>; skipTransition?: () => void }
+type StartViewTransition = (callback: () => void | Promise<void>) => Transition
+type Scope = {
+  marks: Set<HTMLElement>
+  transition?: Transition
+  pendingUpdate?: () => void
+  cleanup: () => void
+}
+let activeScope: Scope | null = null
+let pendingExhibit: HTMLElement | null = null
+let themeTimer: number | undefined
 
 function startViewTransition(): StartViewTransition | undefined {
   if (typeof document === 'undefined') return undefined
@@ -17,155 +24,216 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-const ANIMATING_CLASS = 'theme-animating'
+function clearMarks(scope: Scope) {
+  for (const item of scope.marks) {
+    item.style.removeProperty('view-transition-name')
+    item.style.removeProperty('view-transition-class')
+  }
+  scope.marks.clear()
+}
 
-/**
- * 主题/语言这类整页换装的切换包一层过渡。
- * 优先用 View Transitions（真交叉淡入）；不支持时退回「临时打开全局 transition」——
- * 只在切换的 300ms 内挂 class，避免把全局 transition 常开（那会拖慢所有交互）。
- */
+/** An interrupted animation must not leave a dataset or a named tile behind. */
+export function cancelSiteTransition() {
+  const scope = activeScope
+  if (!scope) return
+  // Flush a queued wall/filter update before another interaction reads the URL.
+  // Route updates instead carry their own navigation ticket and may be superseded.
+  scope.transition?.skipTransition?.()
+  scope.pendingUpdate?.()
+  scope.cleanup()
+}
+
+function beginScope(kind: 'wallTransition' | 'routeTransition'): Scope {
+  cancelSiteTransition()
+  const root = document.documentElement
+  root.dataset[kind] = 'true'
+  const scope: Scope = {
+    marks: new Set(),
+    cleanup: () => {
+      clearMarks(scope)
+      if (activeScope !== scope) return
+      delete root.dataset[kind]
+      activeScope = null
+    },
+  }
+  activeScope = scope
+  return scope
+}
+
+function watchTransition(scope: Scope, transition: Transition) {
+  scope.transition = transition
+  // Skipping an interrupted transition intentionally rejects ready. Consume
+  // that rejection; the actual update still owns its normal error boundary.
+  void transition.ready?.catch(() => {})
+  void transition.updateCallbackDone?.catch(() => {})
+  void transition.finished.then(scope.cleanup, scope.cleanup)
+  window.setTimeout(scope.cleanup, 1400)
+}
+
+/** Theme/locale are crossfades; fallback keeps the color transition short-lived. */
 export function withThemeTransition(apply: () => void) {
-  if (typeof document === 'undefined') {
+  if (typeof document === 'undefined' || prefersReducedMotion()) {
     apply()
     return
   }
-
+  cancelSiteTransition()
   const start = startViewTransition()
-  if (start && !prefersReducedMotion()) {
+  if (start) {
     try {
-      start.call(document, apply)
+      const transition = start.call(document, apply)
+      void transition.ready?.catch(() => {})
+      void transition.updateCallbackDone?.catch(() => {})
+      void transition.finished.catch(() => {})
       return
     } catch {
-      // 掉到回退分支
+      // Older implementations can fail; use the color-only fallback.
     }
   }
-
-  if (prefersReducedMotion()) {
-    apply()
-    return
-  }
-
   const root = document.documentElement
-  root.classList.add(ANIMATING_CLASS)
+  root.classList.add('theme-animating')
   apply()
-  window.setTimeout(() => root.classList.remove(ANIMATING_CLASS), 320)
-}
-
-/**
- * 路由切换的转场：只有路径真的变了才调它。
- *
- * View Transitions 的难点是「什么时候算新画面已经画好」：地址变化本身不通知任何人，
- * React 的提交时机也不确定。所以回调返回一个「等路由广播再让出一个宏任务」的 Promise，
- * 让浏览器在新页面真的进 DOM 之后再抓新快照，否则会拍到两张一样的旧图。
- * 200ms 兜底，避免目标等于当前地址时把整页卡住。
- *
- * settle 在新页面进 DOM 之后、拍新快照之前调，用来给新页面里的元素认领名字。
- */
-export function withRouteTransition(apply: () => void, settle?: () => void) {
-  const start = startViewTransition()
-  if (!start || prefersReducedMotion()) {
-    apply()
-    return
-  }
-
-  const root = document.documentElement
-  // 转场期间才给 main 起 view-transition-name（见 global.css），
-  // 免得切主题的交叉淡入也跟着带位移。
-  root.dataset.routeTransition = 'true'
-  run += 1
-  const mine = run
-  const cleanup = () => {
-    if (mine !== run) return
-    delete root.dataset.routeTransition
-    marked?.style.removeProperty('view-transition-name')
-    marked = null
-  }
-
-  try {
-    const transition = start.call(document, () => {
-      return new Promise<void>((resolve) => {
-        let settled = false
-        const done = () => {
-          if (settled) return
-          settled = true
-          // 用定时器而不是 requestAnimationFrame：窗口被别的窗口挡住时
-          // rAF 会被节流甚至完全不触发，Promise 不 resolve 的话浏览器会一直
-          // 挂着旧快照，页面看起来就"卡住了"。路由广播是在 pushState 之后同步发的，
-          // 让出一个宏任务足够 React 把新页面画进 DOM。
-          window.setTimeout(() => {
-            settle?.()
-            resolve()
-          }, 24)
-        }
-        window.addEventListener(ROUTE_EVENT, done, { once: true })
-        window.setTimeout(done, 200)
-        apply()
-      })
-    })
-    // 兜底：不管转场结果如何，标记都要摘掉
-    window.setTimeout(cleanup, 1200)
-    void transition.finished.then(cleanup, cleanup)
-  } catch {
-    cleanup()
-    apply()
-  }
-}
-
-/**
- * 首页换展厅：apply 里要用 flushSync 提交，浏览器才拍得到新的排布。
- * 期间给 <html> 挂 data-wall-transition，每件展品凭 --tile 各自认领新旧位置（见 global.css）。
- */
-export function withWallTransition(apply: () => void) {
-  const start = startViewTransition()
-  if (!start || prefersReducedMotion()) {
-    apply()
-    return
-  }
-
-  const root = document.documentElement
-  root.dataset.wallTransition = 'true'
-  run += 1
-  const mine = run
-  const cleanup = () => {
-    if (mine !== run) return
-    delete root.dataset.wallTransition
-  }
-  try {
-    void start.call(document, apply).finished.then(cleanup, cleanup)
-  } catch {
-    cleanup()
-    apply()
-  }
+  window.clearTimeout(themeTimer)
+  themeTimer = window.setTimeout(() => root.classList.remove('theme-animating'), 320)
 }
 
 const EXHIBIT_NAME = 'exhibit'
-let marked: HTMLElement | null = null
 
-/**
- * 点墙上的展品时叫它一声：给它的展台起名 exhibit，和详情页的展台配成一对，
- * 转场时浏览器就会把它从墙上移到新位置。
- * 同一时刻只能有一个元素叫这个名字（重名会让整次转场作废），所以先摘掉上一个。
- */
-export function markExhibit(element: HTMLElement | null) {
-  marked?.style.removeProperty('view-transition-name')
-  // 从词条页点「相似展品」时，当前展台也叫这个名字，先让给被点的那件
-  for (const stage of document.querySelectorAll<HTMLElement>('.exhibit-stage')) {
-    stage.style.setProperty('view-transition-name', 'none')
+function heroInViewport(element: HTMLElement | null): boolean {
+  if (!element?.isConnected) return false
+  const { width, height, top, bottom } = element.getBoundingClientRect()
+  return width > 0 && height > 0 && top < window.innerHeight && bottom > 0 && height <= window.innerHeight * 1.4
+}
+
+function currentHero(): HTMLElement | null {
+  const legacy = document.querySelector<HTMLElement>('.exhibit-stage')
+  if (legacy && heroInViewport(legacy)) return legacy
+  const canonical = document.querySelector<HTMLElement>('.experience-shell #live-main > :first-child')
+  // A long scrolling scene or a loading skeleton is not a coherent shared object.
+  if (!canonical || canonical.classList.contains('experience-loading')) return null
+  if (heroInViewport(canonical)) return canonical
+  // Long scenes have a bounded stage inside their scrolling region. Prefer the
+  // authored focal area rather than trying to snapshot many screens of content.
+  const candidates = canonical.querySelectorAll<HTMLElement>('[data-entry-hero], .px-composition, .sda-stage, .ss-stage, figure, [role="img"]')
+  for (const candidate of candidates) {
+    if (heroInViewport(candidate) && candidate.offsetWidth >= 120 && candidate.offsetHeight >= 100) return candidate
   }
-  element?.style.setProperty('view-transition-name', EXHIBIT_NAME)
-  marked = element
+  return null
+}
+
+function labelHero(scope: Scope, element: HTMLElement | null) {
+  if (!element || !heroInViewport(element)) return
+  element.style.setProperty('view-transition-name', EXHIBIT_NAME)
+  scope.marks.add(element)
 }
 
 /**
- * 从词条页退回来：让展台回到墙上原来那一格。
- * 新页面自己有展台（退回另一个词条）时不认领，否则会重名。
+ * Route changes wait briefly for React's actual commit before taking the new
+ * snapshot. A canonical standalone scene may mount after its outer shell;
+ * wait only a bounded interval and fall back to a page crossfade if needed.
  */
-export function markReturningExhibit(slug: string | undefined) {
-  if (!slug || document.querySelector('.exhibit-stage')) return
-  markExhibit(document.querySelector<HTMLElement>(`.exhibit[data-slug="${CSS.escape(slug)}"] .niche`))
+export function withRouteTransition(apply: () => void, settle?: () => void) {
+  const source = pendingExhibit
+  pendingExhibit = null
+  const start = startViewTransition()
+  if (!start || prefersReducedMotion()) {
+    cancelSiteTransition()
+    apply()
+    return
+  }
+  const scope = beginScope('routeTransition')
+  labelHero(scope, heroInViewport(source) ? source : currentHero())
+  let applied = false
+  const applyOnce = () => { if (!applied) { applied = true; apply() } }
+  try {
+    const transition = start.call(document, () => new Promise<void>((resolve) => {
+      if (activeScope !== scope) { resolve(); return }
+      let settled = false
+      const done = () => {
+        if (settled) return
+        settled = true
+        window.removeEventListener(ROUTE_EVENT, done)
+        const deadline = Date.now() + 180
+        const finish = () => {
+          if (activeScope !== scope) { resolve(); return }
+          const loading = document.querySelector('.experience-shell #live-main > .experience-loading')
+          if (loading && Date.now() < deadline) { window.setTimeout(finish, 24); return }
+          clearMarks(scope)
+          settle?.()
+          if (scope.marks.size === 0) labelHero(scope, currentHero())
+          resolve()
+        }
+        window.setTimeout(finish, 24)
+      }
+      window.addEventListener(ROUTE_EVENT, done, { once: true })
+      window.setTimeout(done, 180)
+      applyOnce()
+    }))
+    watchTransition(scope, transition)
+  } catch {
+    scope.cleanup()
+    applyOnce()
+  }
 }
 
-/** 把主题偏好落到 <html data-theme>；system 时移除属性，交给 CSS 媒体查询 */
+/** Home's hanging wall already owns stable tile identifiers in CSS. */
+export function withWallTransition(apply: () => void) {
+  runWallTransition(apply)
+}
+
+/** Browse's grid spans multiple rooms; match only visible tiles by slug. */
+export function withBrowseTransition(root: HTMLElement | null, apply: () => void) {
+  if (!startViewTransition() || prefersReducedMotion()) {
+    cancelSiteTransition()
+    animateResultUpdate(root, apply)
+    return
+  }
+  runWallTransition(apply, root)
+}
+
+function runWallTransition(apply: () => void, browseRoot?: HTMLElement | null) {
+  const start = startViewTransition()
+  if (!start || prefersReducedMotion()) {
+    cancelSiteTransition()
+    apply()
+    return
+  }
+  const scope = beginScope('wallTransition')
+  const mark = () => { if (browseRoot) nameBrowseTiles(browseRoot, (item) => scope.marks.add(item)) }
+  mark()
+  let applied = false
+  const applyOnce = () => { if (!applied) { applied = true; scope.pendingUpdate = undefined; apply() } }
+  scope.pendingUpdate = applyOnce
+  try {
+    const transition = start.call(document, () => {
+      if (activeScope !== scope) { applyOnce(); return }
+      clearMarks(scope)
+      applyOnce()
+      mark()
+    })
+    watchTransition(scope, transition)
+  } catch {
+    scope.cleanup()
+    applyOnce()
+  }
+}
+
+/** Link handlers nominate a source. Do not write a transition name until a
+ * route transition actually begins (preloading can be cancelled). */
+export function markExhibit(element: HTMLElement | null) {
+  pendingExhibit = element
+}
+
+/** Discard any nominated source that doesn't lead to the requested entry. */
+export function keepExhibitFor(slug: string | undefined) {
+  if (pendingExhibit?.closest<HTMLElement>('.exhibit[data-slug]')?.dataset.slug !== slug) pendingExhibit = null
+}
+
+export function markReturningExhibit(slug: string | undefined) {
+  if (!slug || !activeScope || currentHero()) return
+  labelHero(activeScope, document.querySelector<HTMLElement>(`.exhibit[data-slug="${CSS.escape(slug)}"] .niche`))
+}
+
+/** 用户偏好写到 html；system 交给 CSS 媒体查询。 */
 export function applyTheme(theme: ThemeMode) {
   if (typeof document === 'undefined') return
   const root = document.documentElement

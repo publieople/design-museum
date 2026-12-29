@@ -1,7 +1,7 @@
 import { codeOrder } from '../data/taxonomy'
 import type { EntryMeta } from '../data/types'
 
-/** 词条库排序：编号（按展厅动线的默认序）或中文名（拼音）。排序只是本地状态，不写 URL */
+/** 词条库排序：编号（按展厅动线的默认序）或中文名（拼音）。排序记录在词条库 URL，保证详情页返回时保留墙的排列 */
 export type BrowseSort = 'code' | 'nameZh'
 
 /** 排序选项的稳定顺序，页面按这个顺序渲染切换按钮 */

@@ -4,6 +4,7 @@ import { defaultValues } from './controls'
 import {
   buildEntryQuery,
   clearTunedValues,
+  entryLink,
   parseEntryState,
   readTunedValues,
   valuesForSheet,
@@ -47,6 +48,19 @@ describe('URL 状态', () => {
     expect(parsed.values.blur).toBe(24)
     expect(parsed.values.saturate).toBe(200)
     expect(parsed.stage).toBe('photo')
+  })
+
+  it('档案分享链接明确保留档案视图，实景分享不加旧舞台',()=>{
+    const values={...defaultValues(entry),blur:24}
+    const archive=new URL(entryLink(entry,values,'photo',true))
+    expect(archive.searchParams.get('view')).toBe('lab')
+    expect(archive.searchParams.get('stage')).toBe('photo')
+    expect(archive.searchParams.get('blur')).toBe('24')
+    expect(new URL(entryLink(entry,values,null,true)).searchParams.get('view')).toBe('lab')
+    const immersive=new URL(entryLink(entry,values,null))
+    expect(immersive.searchParams.get('view')).toBeNull()
+    expect(immersive.searchParams.get('stage')).toBeNull()
+    expect(immersive.searchParams.get('blur')).toBe('24')
   })
 
   it('越界的数值会被夹回控件范围', () => {
