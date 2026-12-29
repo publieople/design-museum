@@ -218,16 +218,17 @@ const PAGES: PageCase[] = [
   },
   {
     label: '词条详情（固定舞台）',
-    path: '/entry/frosted-glass',
+    path: '/entry/frosted-glass?view=lab',
     shell: 'layout',
     node: <EntryDetailPage slug="frosted-glass" />,
   },
   {
     label: '词条详情（滚动类）',
-    path: '/entry/scroll-snap',
+    path: '/entry/scroll-snap?view=lab',
     shell: 'layout',
     node: <EntryDetailPage slug="scroll-snap" />,
   },
+  { label: '沉浸入口', path: '/entry/parallax', shell: 'live', node: <EntryDetailPage slug="parallax" />, skipTarget: '#live-main' },
   { label: '404', path: '/no-such-page', shell: 'layout', node: <NotFound /> },
 ]
 

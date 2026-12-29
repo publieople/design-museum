@@ -4,8 +4,8 @@ import { findLiveDemo } from './live'
 import { LIVE_MODULES } from '../livedemos/registry'
 import { findEntry } from './index'
 describe('experience rollout', () => {
-  it('enables precisely four real existing live entries, without adding or renaming data', () => {
-    expect(EXPERIENCE_SLUGS).toEqual(['parallax','view-transitions','scroll-driven','command-palette'])
+  it('enables precisely the implemented real live entries, without adding or renaming data', () => {
+    expect(EXPERIENCE_SLUGS).toEqual(['parallax','view-transitions','scroll-driven','command-palette','scroll-reveal','cursor-follower','scroll-progress','sticky-header','sticky-stack','scroll-snap','virtual-scrolling','fluid-type'])
     for (const slug of EXPERIENCE_SLUGS) {
       expect(findEntry(slug)).toBeTruthy()
       expect(findLiveDemo(slug)).toBeTruthy()
@@ -15,6 +15,6 @@ describe('experience rollout', () => {
       expect(standaloneExperience('entry',slug,new URLSearchParams('view=lab'))).toBe(false)
       expect(standaloneExperience('live',slug,new URLSearchParams())).toBe(true)
     }
-    expect(standaloneExperience('entry','scroll-reveal',new URLSearchParams())).toBe(false)
+    expect(standaloneExperience('entry','mesh-gradient',new URLSearchParams())).toBe(false)
   })
 })

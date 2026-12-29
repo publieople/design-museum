@@ -1,327 +1,255 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { useLocale } from '../i18n'
 import { pick } from '../i18n/pick'
+import type { ControlValues } from '../data/types'
 import { usePrefersReducedMotion } from '../lib/motion'
-import { Link } from '../lib/router'
-import { entryPath } from '../lib/routes'
-
-/**
- * Full-page scroll snapping: one tall container, five panels, one dot per panel.
- *
- * The page is a single scroller so the mechanism stays visible. Snapping is a
- * property of the container (scroll-snap-type) plus a property of each child
- * (scroll-snap-align); neither works alone, and the demo only reads correctly
- * when the container is exactly one viewport tall — which is also why the
- * entry warns against mandatory snapping in containers taller than the screen.
- */
-
-const CSS_TEXT = [
-  '/*',
-  ' * Container: the snap axis and strictness live here.',
-  ' * Panel: the stop point lives there. Neither works on its own.',
-  ' */',
-  '.live-ss-track {',
-  '  height: 100svh;',
-  '  overflow-y: auto;',
-  '  scroll-snap-type: y mandatory;',
-  '  scroll-behavior: smooth;',
-  '  scroll-padding-top: 0px;',
-  '  overscroll-behavior-y: contain;',
-  '}',
-  '',
-  '.live-ss-panel {',
-  '  min-height: 100%;',
-  '  scroll-snap-align: start;',
-  '  scroll-snap-stop: always;',
-  '}',
-  '',
-  '@media (prefers-reduced-motion: reduce) {',
-  '  /* snapping is not motion; smooth scrolling is. Drop the latter, keep the page usable. */',
-  '  .live-ss-track {',
-  '    scroll-snap-type: none;',
-  '    scroll-behavior: auto;',
-  '  }',
-  '  .live-ss-panel {',
-  '    scroll-snap-align: none;',
-  '  }',
-  '}',
-].join('\n')
-
-const SNIPPET = [
-  '.gallery {',
-  '  height: 100svh;',
-  '  overflow-y: auto;',
-  '  scroll-snap-type: y mandatory;   /* the container owns the axis */',
-  '  scroll-padding-top: 16px;         /* breathing room at the stop point */',
-  '}',
-  '',
-  '.gallery > section {',
-  '  min-height: 100%;',
-  '  scroll-snap-align: start;         /* the child owns the stop point */',
-  '  scroll-snap-stop: always;         /* never skip a panel on a fast flick */',
-  '}',
-  '',
-  '@media (prefers-reduced-motion: reduce) {',
-  '  .gallery { scroll-snap-type: none; scroll-behavior: auto; }',
-  '  .gallery > section { scroll-snap-align: none; }',
-  '}',
-].join('\n')
-
-const JS_SNIPPET = [
-  'const track = /* the scroll container */',
-  'const panels = [...track.querySelectorAll("[data-panel]")]',
-  '',
-  '/* the dots read state from the scroller, they do not drive it */',
-  'const io = new IntersectionObserver((entries) => {',
-  '  for (const entry of entries) {',
-  '    if (!entry.isIntersecting) continue',
-  '    setActive(Number(entry.target.dataset.panel))',
-  '  }',
-  '}, { root: track, threshold: 0.55 })',
-  '',
-  'panels.forEach((panel) => io.observe(panel))',
-  'return () => io.disconnect()',
-].join('\n')
+import './scroll-snap.css'
 
 const T = {
-  eyebrow: { zh: '现场 · 滚动捕捉', en: 'LIVE · SCROLL SNAP' },
-  title: { zh: '滚一下，正好停在一节开头', en: 'One flick, one panel' },
-  lede: {
-    zh: '这一页只有一个滚动容器：它比屏幕高正好一倍。上下滚动，面板会自己对齐到边界；右侧的圆点告诉你停在第几节。',
-    en: 'This page is one scroll container, exactly one viewport tall. Scroll and each panel settles on its own edge; the dots on the right show which one you are on.',
-  },
-  hint: { zh: '滚动 · 或点右侧圆点', en: 'Scroll — or tap a dot' },
-  heroNote: {
-    zh: '为什么必须整页：吸附是容器和子项的约定。放进一个 600px 高的盒子里，你只能看到「它好像会吸一下」，看不到它和视口高度、和指示点、和键盘翻页之间的关系——而它出问题，几乎总是出在这些关系上。',
-    en: 'Why the whole page: snapping is a contract between a container and its children. Inside a 600px box you only see that it sort of clicks; you cannot see how it relates to viewport height, to the dots, or to keyboard paging — and that is where it breaks.',
-  },
-  panels: [
-    {
-      id: 'principle',
-      label: { zh: '原理', en: 'Mechanics' },
-      title: { zh: '两行 CSS，各管一半', en: 'Two declarations, two owners' },
-      figure: ['container: snap-type', 'child: snap-align', 'snap-stop: always'],
-      body: {
-        zh: 'scroll-snap-type 写在滚动容器上，声明轴和严格程度；scroll-snap-align 写在每一节上，声明停在哪条边。写在容器上的 align 不生效，写在子项上的 type 也不生效——这是最常见的失败，看起来「加了但没反应」。start 表示子项的上边缘对齐容器上边缘，center 和 end 也一样按各自的边对齐。',
-        en: 'scroll-snap-type goes on the scroll container and declares the axis and strictness; scroll-snap-align goes on each panel and declares which edge stops. An align on the container does nothing, and a type on a child does nothing — the most common failure, where it looks added but never reacts. start aligns the child top with the container top, and center and end follow their own edges.',
-      },
-    },
-    {
-      id: 'when',
-      label: { zh: '边界', en: 'Limits' },
-      title: { zh: 'mandatory 只在容器等于视口时老实', en: 'mandatory behaves only when the container is the viewport' },
-      figure: ['panel > container?', 'content gets pinned', 'use proximity'],
-      body: {
-        zh: 'mandatory 的意思是「不许停在两节之间」。如果某一节比容器还高，它的尾部就会被永久藏住：你滚到可滚的尽头，浏览器还是会把这一节的开头吸回来。纵向全屏分节用它没问题；一屏放不下的长文章就别用 mandatory，改用 proximity，让它在附近才吸。容器也必须有确定的高度和 overflow，否则根本没有可吸附的滚动。',
-        en: 'mandatory means never rest between panels. If one panel is taller than the container, its tail is permanently unreachable: you scroll to the end and the browser still pulls the panel start back. It is fine for full-screen vertical sections; for a long article that does not fit one screen, use proximity so it only snaps when close. The container also needs a definite height and overflow, or there is no scroll to snap.',
-      },
-    },
-    {
-      id: 'dots',
-      label: { zh: '指示点', en: 'The dots' },
-      title: { zh: '圆点读状态，不驱动状态', en: 'The dots read the state, they do not drive it' },
-      figure: ['IO root = track', 'threshold 0.55', 'click = scrollTo'],
-      body: {
-        zh: '指示点应该是滚动的镜子，不是第二套真相。用 IntersectionObserver 以容器为 root、阈值 0.55 观察每一节，谁过半谁就是当前节，点击时再 scrollTo 到那一节的 offsetTop。要留神两件事：吸附只作用在滚动容器内部，页面上那些 position: fixed 的元素不参与；键盘用户按 PageDown 走的是原生滚动，不会替你调 scrollTo，所以别把导航只做成鼠标能用的圆点。',
-        en: 'Dots should mirror the scroll, not become a second source of truth. Observe each panel with an IntersectionObserver rooted at the container, threshold 0.55, so whichever is past half becomes current, and on click scrollTo that panel offsetTop. Two things to watch: snapping only applies inside the scroll container and never to position: fixed elements, and PageDown uses native scrolling rather than your scrollTo — so do not make the dots the only way to navigate.',
-      },
-    },
-    {
-      id: 'reduced',
-      label: { zh: '降级', en: 'Fallback' },
-      title: { zh: '吸附不是动画，平滑滚动才是', en: 'Snapping is not motion; smooth scrolling is' },
-      figure: ['snap: keep or drop?', 'behavior: auto', 'never trap focus'],
-      body: {
-        zh: '吸附本身不产生位移，但它经常和 scroll-behavior: smooth 绑在一起，而平滑滚动确实是动画。系统要求减少动态时，把 scroll-behavior 改成 auto——瞬间跳过去，节的结构还在。要不要连吸附一起去掉，看你的取舍：这一页选择一起去掉，退回普通滚动，因为强制吸附会让惯性的滚动变得难以预测。',
-        en: 'Snapping itself does not move anything, but it is usually paired with scroll-behavior: smooth, and smooth scrolling is motion. When the system asks for reduced motion, set scroll-behavior to auto — an instant jump keeps the section structure. Whether to drop snapping too is a judgement call: this page drops it and falls back to plain scrolling, because forced snapping makes inertial scrolling unpredictable.',
-      },
-    },
-  ] as const,
-  paramsTitle: { zh: '推荐取值', en: 'Recommended values' },
-  params: [
-    { label: { zh: '严格程度', en: 'Strictness' }, value: { zh: '全屏分节用 mandatory，其它用 proximity', en: 'mandatory for full-screen sections, proximity elsewhere' } },
-    { label: { zh: '对齐边', en: 'Alignment' }, value: 'snap-align: start' },
-    { label: { zh: '留白', en: 'Padding' }, value: 'scroll-padding: 12–24px' },
-    { label: { zh: '快速滑动', en: 'Fast flick' }, value: 'scroll-snap-stop: always' },
-    { label: { zh: '面板高度', en: 'Panel height' }, value: { zh: '不超过容器', en: 'no taller than the container' } },
-    { label: { zh: '降级', en: 'Fallback' }, value: { zh: 'scroll-behavior: auto，可选去掉吸附', en: 'scroll-behavior: auto, snapping optional' } },
-  ],
-  codeTitle: { zh: '这一页实际在用的', en: 'What this page actually runs' },
-  codeNote: {
-    zh: '容器负责 snap-type 与 overflow，面板负责 snap-align；圆点用 IntersectionObserver 反向读书数。',
-    en: 'The container owns snap-type and overflow, panels own snap-align, and the dots read the position back through an IntersectionObserver.',
-  },
-  reducedNote: {
-    zh: '如果系统开了减少动态，这一页的吸附会被关掉、平滑滚动改成瞬时：变成普通的上下滚动，节还在，只是不再自己对齐。',
-    en: 'If reduced motion is on, snapping is turned off here and smooth scrolling becomes instant: plain vertical scrolling, sections intact, no automatic alignment.',
-  },
-  back: { zh: '回到词条：滚动捕捉', en: 'Back to the entry: Scroll Snap' },
+  eyebrow: { zh: '走入地貌图鉴', en: 'INTO THE TERRAIN ATLAS' },
+  intro: { zh: '横向滑动，观察自然如何在页边停住。触控板、Shift + 滚轮或方向键均可浏览。', en: 'Swipe across the atlas and watch where a page settles. Use a trackpad, Shift + wheel, or arrow keys.' },
+  label: { zh: '横向地貌展览', en: 'Horizontal terrain exhibition' },
+  mode: { zh: '吸附强度', en: 'Snap strictness' },
+  mandatory: { zh: '强制对齐', en: 'Mandatory' },
+  proximity: { zh: '附近吸附', en: 'Proximity' },
+  none: { zh: '普通滚动', en: 'No snapping' },
+  previous: { zh: '上一幅', en: 'Previous plate' },
+  next: { zh: '下一幅', en: 'Next plate' },
+  position: { zh: '实际滚动位置', en: 'Actual scroll position' },
+  aligned: { zh: '已对齐', en: 'Aligned' },
+  between: { zh: '停在两幅之间', en: 'Between plates' },
+  alignment: { zh: '吸附位置', en: 'Alignment' },
+  padding: { zh: '边距', en: 'Padding' },
+  stop: { zh: '跨幅限制', en: 'Skip limit' },
+  yes: { zh: '开启', en: 'On' },
+  no: { zh: '关闭', en: 'Off' },
+  reduced: { zh: '减少动态：即时切换', en: 'Reduced motion: instant jumps' },
+  guide: { zh: '停在哪里，由 CSS 决定。', en: 'CSS decides where scrolling settles.' },
+  guideNote: { zh: '横向容器使用原生惯性滚动，不劫持纵向滚轮。切换强制、附近吸附或普通滚动，再滑一次，比较页面最终停住的位置。方向键与分页按钮也直接操作同一个滚动容器。', en: 'This horizontal container uses native momentum and does not hijack vertical scrolling. Switch between mandatory, proximity and no snapping, then swipe again to compare where it stops. Arrow keys and page controls operate this same scroller.' },
 } as const
 
-export default function LiveScrollSnap() {
+const PLATES = [
+  {
+    name: { zh: '风之褶皱', en: 'Folded by wind' },
+    sub: { zh: '砂丘 · 柔软的边界', en: 'Dunes / soft boundaries' },
+    body: { zh: '漫过沙脊的风，将地表写成一张不断变化的等高线图。', en: 'Wind over the ridge rewrites the earth as a constantly changing contour map.' },
+    coordinate: '01 / 24° N',
+    id: 'dune',
+  },
+  {
+    name: { zh: '水的指纹', en: 'A fingerprint of water' },
+    sub: { zh: '河口 · 交错的流线', en: 'Estuary / branching currents' },
+    body: { zh: '支流分开，又汇合。水在平坦的地面留下自己的路线。', en: 'Channels part and meet again. Water leaves its own pathways across a flat plain.' },
+    coordinate: '02 / 41° N',
+    id: 'estuary',
+  },
+  {
+    name: { zh: '岩石的时间', en: 'Time in stone' },
+    sub: { zh: '峡谷 · 层层切面', en: 'Canyon / exposed strata' },
+    body: { zh: '沟谷将岩层展开。不同的年代，一层一层出现在眼前。', en: 'A canyon opens the layers of rock. Different ages appear, one stratum at a time.' },
+    coordinate: '03 / 36° N',
+    id: 'canyon',
+  },
+  {
+    name: { zh: '雪的折线', en: 'A line drawn in snow' },
+    sub: { zh: '山脊 · 冷静的轮廓', en: 'Ridge / a quiet silhouette' },
+    body: { zh: '在光与阴影之间，白色山脊把空间划成清晰的方向。', en: 'Between light and shadow, a white ridge divides the landscape into clear directions.' },
+    coordinate: '04 / 62° N',
+    id: 'alpine',
+  },
+] as const
+
+function Landscape({ kind }: { kind: typeof PLATES[number]['id'] }) {
+  return (
+    <svg className="sn-landscape" viewBox="0 0 900 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id={`sn-lines-${kind}`} width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0v8M4 0v8" stroke="var(--sn-line)" strokeWidth=".7" opacity=".22"/></pattern>
+        <pattern id={`sn-dots-${kind}`} width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".75" fill="var(--sn-line)" opacity=".22"/><circle cx="8" cy="9" r=".5" fill="var(--sn-line)" opacity=".22"/></pattern>
+      </defs>
+      <rect width="900" height="640" fill="var(--sn-sky)"/>
+      {kind === 'dune' && (
+        <>
+          <circle cx="704" cy="157" r="93" fill="var(--sn-sun)"/>
+          <path d="M0 327Q150 185 332 300T674 280Q805 214 900 280V640H0Z" fill="var(--sn-far)"/>
+          <path d="M0 392Q250 194 467 384T900 312V640H0Z" fill="var(--sn-mid)"/>
+          <path d="M0 397Q212 389 388 299Q565 225 708 445T900 382V640H0Z" fill="var(--sn-shadow)"/>
+          <path d="M0 445Q178 342 388 299Q530 247 635 406Q724 526 900 465V640H0Z" fill="var(--sn-front)"/>
+          <path d="M0 513Q240 395 437 500T900 467V640H0Z" fill="var(--sn-front2)"/>
+          <path d="M0 545Q269 416 450 527T900 506V640H0Z" fill={`url(#sn-lines-${kind})`}/>
+          {Array.from({length:9},(_,i)=><path key={i} d={`M-30 ${462+i*20}Q178 ${375+i*17} 353 ${394+i*17}T920 ${468+i*17}`} stroke="var(--sn-line)" opacity=".25" strokeWidth="1.6" fill="none"/>)}
+          <path d="M340 348q17-11 37-16m27 3 15-3m-99 28 11-6" stroke="var(--sn-line)" strokeWidth="3" strokeLinecap="round" opacity=".85" fill="none"/>
+        </>
+      )}
+      {kind === 'estuary' && (
+        <>
+          <path d="M0 0H900V640H0Z" fill="var(--sn-mid)"/>
+          <path d="M0 0H900V640H0Z" fill={`url(#sn-dots-${kind})`}/>
+          <path d="M-30 88Q175 100 267 228T451 338Q657 409 936 558" stroke="var(--sn-shadow)" strokeWidth="225" fill="none"/>
+          <path d="M-35 88Q175 100 267 228T451 338Q657 409 936 558" stroke="var(--sn-front)" strokeWidth="182" fill="none"/>
+          <path d="M-20 95Q175 103 276 236T447 340Q659 415 926 555" stroke="var(--sn-far)" strokeWidth="86" fill="none"/>
+          <path d="M387 317Q570 299 674 139T891-20M511 363Q605 312 716 334T922 273M310 262Q149 324 98 464T-36 592M574 404Q445 481 448 652" stroke="var(--sn-shadow)" strokeWidth="56" fill="none"/>
+          <path d="M387 317Q570 299 674 139T891-20M511 363Q605 312 716 334T922 273M310 262Q149 324 98 464T-36 592M574 404Q445 481 448 652" stroke="var(--sn-front)" strokeWidth="39" fill="none"/>
+          <path d="M694 116Q730 118 789 172T936 166M109 444Q208 494 209 662M688 334q45 51 123 27m-361 149q49 13 63 54" stroke="var(--sn-front)" strokeWidth="20" fill="none"/>
+          <path d="M-5 94Q175 100 267 228T451 338Q657 409 936 558" stroke="var(--sn-line)" strokeDasharray="7 9" strokeWidth="1.8" opacity=".58" fill="none"/>
+          <path d="M523 242 551 217l12 19-29 25z" fill="var(--sn-sun)"/>
+        </>
+      )}
+      {kind === 'canyon' && (
+        <>
+          <circle cx="685" cy="92" r="58" fill="var(--sn-sun)"/>
+          <path d="M0 212 215 160 324 199 472 138 605 218 785 186 900 238v402H0Z" fill="var(--sn-far)"/>
+          <path d="M0 267 170 218 289 270 377 219 486 319 603 268 731 333 900 277v363H0Z" fill="var(--sn-mid)"/>
+          <path d="M0 99 126 153 251 240 337 290 296 337 350 402 261 440 304 498 206 640H0Z" fill="var(--sn-shadow)"/>
+          <path d="M900 151 735 221 640 296 587 348 622 411 522 471 553 542 650 640h250Z" fill="var(--sn-shadow)"/>
+          <path d="M0 78 123 145 250 232 337 290 239 310 308 354 264 403 293 479 162 640H0Z" fill="var(--sn-front)"/>
+          <path d="M900 132 717 209 650 273 587 348 685 324 639 389 700 422 612 492 733 640h167Z" fill="var(--sn-front2)"/>
+          {[0,1,2,3,4,5,6].map(i=><g key={i} fill="none" stroke="var(--sn-line)" opacity=".42" strokeWidth={i%2===0?3:1.4}><path d={`M0 ${152+i*65} 150 ${201+i*65} 236 ${245+i*65}`}/><path d={`M900 ${185+i*61} 754 ${232+i*61} 681 ${272+i*61}`}/></g>)}
+          <path d="M357 640q75-87 117-121t-7-102q-23-35 12-62t-5-55" stroke="var(--sn-sky)" strokeWidth="19" fill="none" opacity=".78"/>
+        </>
+      )}
+      {kind === 'alpine' && (
+        <>
+          <circle cx="652" cy="138" r="88" fill="var(--sn-sun)"/>
+          <path d="M0 345 189 161 325 300 486 132 668 306 764 207 900 345V640H0Z" fill="var(--sn-far)"/>
+          <path d="M0 393 204 224 324 357 455 204 635 340 717 265 900 426V640H0Z" fill="var(--sn-mid)"/>
+          <path d="M0 524 280 187 394 315 498 260 611 409 728 278 900 482V640H0Z" fill="var(--sn-shadow)"/>
+          <path d="M0 524 280 187 258 310 309 287 394 315 289 420 240 535 181 640H0Z" fill="var(--sn-front)"/>
+          <path d="M498 260 477 362 522 338 611 409 534 432 478 525 390 640H285Z" fill="var(--sn-front)"/>
+          <path d="M728 278 708 358 763 334 900 482V640H658Z" fill="var(--sn-front2)"/>
+          <path d="M0 566Q156 529 324 565T629 548 900 541v99H0Z" fill="var(--sn-mid)"/>
+          <path d="M33 602Q210 570 379 601T890 589" stroke="var(--sn-line)" opacity=".5" strokeWidth="2" fill="none" />
+          <path d="M268 215 281 190 292 207M489 281 499 262 510 279M718 299 728 279 739 298" fill="none" stroke="var(--sn-sky)" strokeWidth="2"/>
+        </>
+      )}
+      <rect x="26" y="27" width="848" height="586" rx="2" fill="none" stroke="var(--sn-line)" strokeWidth="1.1" opacity=".43"/>
+      <g fill="var(--sn-line)" fontFamily="monospace" fontSize="13" letterSpacing="3" opacity=".78"><text x="46" y="50">FIELD PLATE / {kind.toUpperCase()}</text><text x="854" y="590" textAnchor="end">NOT TO SCALE</text></g>
+    </svg>
+  )
+}
+
+type SnapMode = 'x mandatory' | 'x proximity' | 'none'
+export default function ScrollSnapLive({ values, onChange }: { values?: ControlValues; onChange?: (id: string, value: number | string | boolean) => void } = {}) {
   const locale = useLocale()
   const reduced = usePrefersReducedMotion()
-  const track = useRef<HTMLDivElement | null>(null)
+  const [fallbackMode, setFallbackMode] = useState<SnapMode>('x mandatory')
+  const snap = (values?.snap ?? fallbackMode) as SnapMode
+  const padding = Number(values?.padding ?? 12)
+  const align = String(values?.align ?? 'start')
+  const stop = values?.stop !== false
+  const track = useRef<HTMLDivElement>(null)
+  const cards = useRef<Array<HTMLElement | null>>([])
   const [active, setActive] = useState(0)
+  const [position, setPosition] = useState(0)
+  const [error, setError] = useState(0)
+
+  const offsets = () => {
+    const root = track.current
+    if (!root) return []
+    const rootRect = root.getBoundingClientRect()
+    return cards.current.map(card => {
+      if (!card) return 0
+      const rect = card.getBoundingClientRect()
+      const space = align === 'center' ? (root.clientWidth - card.offsetWidth) / 2 : align === 'end' ? root.clientWidth - card.offsetWidth - padding : padding
+      return Math.max(0, Math.min(root.scrollWidth - root.clientWidth, root.scrollLeft + rect.left - rootRect.left - space))
+    })
+  }
 
   useEffect(() => {
     const root = track.current
-    if (!root || typeof IntersectionObserver === 'undefined') return
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'))
-    if (panels.length === 0) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          const index = Number(entry.target.getAttribute('data-panel'))
-          if (!Number.isNaN(index)) setActive(index)
-        }
-      },
-      { root, threshold: 0.55 },
-    )
-    panels.forEach((panel) => observer.observe(panel))
-    return () => observer.disconnect()
-  }, [])
+    if (!root) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const rect = root.getBoundingClientRect()
+      let closest = 0
+      let delta = Infinity
+      cards.current.forEach((card, index) => {
+        if (!card) return
+        const space = align === 'center' ? (root.clientWidth - card.offsetWidth) / 2 : align === 'end' ? root.clientWidth - card.offsetWidth - padding : padding
+        const offset = Math.max(0, Math.min(root.scrollWidth - root.clientWidth, root.scrollLeft + card.getBoundingClientRect().left - rect.left - space))
+        const distance = Math.abs(root.scrollLeft - offset)
+        if (distance < delta) { closest = index; delta = distance }
+      })
+      setPosition(Math.round(root.scrollLeft))
+      setActive(closest)
+      setError(Math.round(delta))
+    }
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    root.addEventListener('scroll', queue, { passive: true })
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(queue) : undefined
+    observer?.observe(root)
+    return () => { cancelAnimationFrame(frame); observer?.disconnect(); root.removeEventListener('scroll', queue) }
+  }, [snap, align, padding])
 
-  function goTo(index: number) {
+  const go = (index: number) => {
     const root = track.current
     if (!root) return
-    const target = root.querySelector<HTMLElement>('[data-panel="' + index + '"]')
-    if (!target) return
-    const top = target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop
-    root.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
+    const destination = offsets()[Math.max(0, Math.min(PLATES.length - 1, index))]
+    root.scrollTo({ left: destination, behavior: reduced ? 'instant' : 'smooth' })
   }
 
-  const total = T.panels.length + 2
+  const keyboard = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return
+    let target = active
+    if (event.key === 'ArrowRight') target++
+    else if (event.key === 'ArrowLeft') target--
+    else if (event.key === 'Home') target = 0
+    else if (event.key === 'End') target = PLATES.length - 1
+    else return
+    if (target < 0 || target >= PLATES.length) return
+    event.preventDefault()
+    go(target)
+  }
+
+  const changeMode = (mode: SnapMode) => {
+    setFallbackMode(mode)
+    onChange?.('snap', mode)
+  }
 
   return (
-    <div className="relative bg-canvas pb-28">
-      <style>{CSS_TEXT}</style>
-
-      <div className="relative">
-        <div ref={track} className="live-ss-track">
-          <section
-            data-panel={0}
-            aria-label={pick(T.title, locale)}
-            className="live-ss-panel flex flex-col justify-center gap-5 px-5 py-14 sm:px-8"
-          >
-            <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-5">
-              <div className="flex items-baseline justify-between gap-4">
-                <p className="label-mono text-accent">{pick(T.eyebrow, locale)}</p>
-                <span className="tabular-nums text-[13px] text-muted">
-                  {'01 / 0' + total}
-                </span>
-              </div>
-              <h2 className="max-w-[20ch] font-display text-display font-semibold leading-[1.04] text-ink">
-                {pick(T.title, locale)}
-              </h2>
-              <p className="max-w-[52ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-line py-3">
-                <span className="label-mono">{pick(T.hint, locale)}</span>
-                <span className="tabular-nums text-[13px] text-muted">
-                  scroll-snap-type: y mandatory
-                </span>
-              </div>
-              <p className="max-w-[56ch] text-caption text-ink-2">
-                {pick(T.heroNote, locale)}
-              </p>
-            </div>
-          </section>
-
-          {T.panels.map((panel, index) => (
-            <section
-              key={panel.id}
-              data-panel={index + 1}
-              aria-labelledby={'live-ss-panel-' + panel.id}
-              className="live-ss-panel flex flex-col justify-center px-5 py-14 sm:px-8"
-            >
-              <div className="mx-auto grid w-full max-w-[88rem] gap-6 md:grid-cols-[5.5rem_minmax(0,1fr)_minmax(0,15rem)] md:gap-10">
-                <div className="flex items-baseline gap-3 md:flex-col md:gap-2">
-                  <span aria-hidden="true" className="font-display text-h1 leading-none text-line-strong">
-                    {'0' + (index + 2)}
-                  </span>
-                  <span className="label-mono text-muted">{pick(panel.label, locale)}</span>
-                </div>
-                <div className="flex max-w-[58ch] flex-col gap-3">
-                  <h2 id={'live-ss-panel-' + panel.id} className="font-display text-h2 text-ink">
-                    {pick(panel.title, locale)}
-                  </h2>
-                  <p className="text-body text-ink-2">{pick(panel.body, locale)}</p>
-                </div>
-                <pre className="self-start overflow-x-auto font-mono text-[13px] leading-relaxed text-muted">
-                  {panel.figure.join('\n')}
-                </pre>
-              </div>
-            </section>
-          ))}
-
-          <section
-            data-panel={total - 1}
-            aria-label={pick(T.codeTitle, locale)}
-            className="live-ss-panel flex flex-col justify-center px-5 py-14 sm:px-8"
-          >
-            <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-4">
-              <div className="flex items-baseline justify-between gap-3 border-b-2 border-ink pb-3">
-                <h2 className="font-display text-h2 text-ink">{pick(T.codeTitle, locale)}</h2>
-                <span className="label-mono">L-05</span>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
-                  {SNIPPET}
-                </pre>
-                <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
-                  {JS_SNIPPET}
-                </pre>
-              </div>
-              <p className="max-w-[62ch] text-caption text-ink-2">{pick(T.codeNote, locale)}</p>
-              <p className="max-w-[62ch] text-caption text-muted">{pick(T.reducedNote, locale)}</p>
-              <div className="grid gap-2 border-t border-line pt-4 sm:grid-cols-2">
-                {T.params.map((row) => (
-                  <div key={row.label.zh} className="flex items-baseline gap-3">
-                    <span className="label-mono w-20 shrink-0">{pick(row.label, locale)}</span>
-                    <span className="text-caption text-ink">
-                      {typeof row.value === 'string' ? row.value : pick(row.value, locale)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <Link
-                to={entryPath('scroll-snap')}
-                className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
-              >
-                {pick(T.back, locale)} →
-              </Link>
-            </div>
-          </section>
+    <div className="sn-experience">
+      <header className="sn-heading">
+        <div><span className="sn-kicker">L–05 / TERRAIN ATLAS</span><h2>{pick(T.eyebrow, locale)}</h2></div>
+        <p>{pick(T.intro, locale)}</p>
+        <div className="sn-mode" role="group" aria-label={pick(T.mode, locale)}>
+          <button type="button" aria-pressed={snap === 'x mandatory'} onClick={() => changeMode('x mandatory')}>{pick(T.mandatory, locale)}</button>
+          <button type="button" aria-pressed={snap === 'x proximity'} onClick={() => changeMode('x proximity')}>{pick(T.proximity, locale)}</button>
+          <button type="button" aria-pressed={snap === 'none'} onClick={() => changeMode('none')}>{pick(T.none, locale)}</button>
         </div>
-
-        <nav
-          aria-label={pick({ zh: '分节导航', en: 'Section navigation' }, locale)}
-          className="absolute right-2 top-1/2 hidden -translate-y-1/2 flex-col items-end gap-2 sm:flex"
-        >
-          {Array.from({ length: total }, (_, index) => (
-            <button
-              key={index}
-              type="button"
-              onClick={() => goTo(index)}
-              aria-current={active === index ? 'true' : undefined}
-              aria-label={pick({ zh: '跳到第 ' + (index + 1) + ' 节', en: 'Go to section ' + (index + 1) }, locale)}
-              className={
-                'flex items-center gap-2 tabular-nums text-[13px] transition-colors ' +
-                (active === index ? 'text-accent' : 'text-muted hover:text-ink')
-              }
-            >
-              <span className="hidden md:inline">{'0' + (index + 1)}</span>
-              <span
-                aria-hidden="true"
-                className={
-                  'h-[2px] transition-all ' +
-                  (active === index ? 'w-8 bg-accent' : 'w-4 bg-line-strong')
-                }
-              />
-            </button>
+      </header>
+      <div className="sn-gallery" style={{ '--sn-pad': `${padding}px`, '--sn-align': align, '--sn-stop': stop ? 'always' : 'normal', '--sn-type': snap } as CSSProperties} data-align={align}>
+        <div className="sn-track" ref={track} tabIndex={0} role="region" aria-label={pick(T.label, locale)} onKeyDown={keyboard}>
+          <div className="sn-space sn-first" aria-hidden="true"/>
+          {PLATES.map((plate, i) => (
+            <article key={plate.id} ref={el => { cards.current[i] = el }} className={'sn-card sn-' + plate.id} aria-label={pick(plate.name, locale)}>
+              <div className="sn-card-text">
+                <p className="sn-coordinate">{plate.coordinate}</p>
+                <h3>{pick(plate.name, locale)}</h3>
+                <p className="sn-subtitle">{pick(plate.sub, locale)}</p>
+                <p className="sn-description">{pick(plate.body, locale)}</p>
+                <span className="sn-index">0{i+1}<small>/04</small></span>
+              </div>
+              <figure><Landscape kind={plate.id}/></figure>
+            </article>
           ))}
-        </nav>
+          <div className="sn-space sn-last" aria-hidden="true"/>
+        </div>
+        <div className="sn-instrument">
+          <div className="sn-arrows">
+            <button type="button" aria-label={pick(T.previous, locale)} title={pick(T.previous, locale)} onClick={() => go(active - 1)} disabled={active === 0}>←</button>
+            <output data-testid="scroll-snap-active">{String(active + 1).padStart(2,'0')}<small> / 04</small></output>
+            <button type="button" aria-label={pick(T.next, locale)} title={pick(T.next, locale)} onClick={() => go(active + 1)} disabled={active === PLATES.length - 1}>→</button>
+          </div>
+          <nav className="sn-plates" aria-label={pick(T.label, locale)}>
+            {PLATES.map((plate, index) => <button type="button" key={plate.id} aria-current={active === index ? 'location' : undefined} onClick={() => go(index)}><span aria-hidden="true">0{index+1}</span>{pick(plate.name, locale)}</button>)}
+          </nav>
+          <div className="sn-status"><b>{error < 3 ? pick(T.aligned, locale) : pick(T.between, locale)}</b><span>{pick(T.position, locale)}: {position}px</span></div>
+        </div>
+      </div>
+      <div className="sn-detail">
+        <div><h3>{pick(T.guide, locale)}</h3><p>{pick(T.guideNote, locale)}</p></div>
+        <dl><div><dt>{pick(T.mode, locale)}</dt><dd><code>{snap}</code></dd></div><div><dt>{pick(T.alignment, locale)}</dt><dd><code>{align}</code></dd></div><div><dt>{pick(T.padding, locale)}</dt><dd>{padding}px</dd></div><div><dt>{pick(T.stop, locale)}</dt><dd>{stop ? pick(T.yes, locale) : pick(T.no, locale)}</dd></div>{reduced && <div><dt>{pick(T.reduced, locale)}</dt><dd><code>auto</code></dd></div>}</dl>
       </div>
     </div>
   )

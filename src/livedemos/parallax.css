@@ -125,3 +125,15 @@
 @media (prefers-reduced-motion: reduce) {
   .px-live *, .px-live *::before, .px-live *::after { scroll-behavior: auto; transition-duration: 0s !important; }
 }
+/* Three linked landscapes share one continuous document scroll journey. */
+.px-scroll-region { min-height: 570svh; }
+.px-journey-art,.px-journey-next { position:absolute;inset:0; }
+.px-journey-next { pointer-events:none; }
+.px-scene-indicator { color:var(--muted); font-size:.69rem; font-variant-numeric:tabular-nums; }
+.px-forest {
+  --px-sky-top:#b8c8a8;--px-sky-low:#dfd5b3;--px-sun:#f3d9a2;--px-far:#8ba49a;--px-ridge:#607f72;--px-water:#87aaa4;--px-water-light:#d6dfc8;--px-mid-light:#57796a;--px-mid-dark:#36584c;--px-building:#d6c6a7;--px-building-shadow:#3a4638;--px-building-top:#a48969;--px-near:#244b3d;--px-near-dark:#173b32;--px-walk:#998768;--px-railing:#cfb38d;--px-plant:#426956;
+}
+.px-lake {
+  --px-sky-top:#727f9a;--px-sky-low:#e0b9a2;--px-sun:#f7d19c;--px-far:#79849a;--px-snow:#e4d7d0;--px-ridge:#606e88;--px-water:#9baeb8;--px-water-light:#efd4c4;--px-mid-light:#637e84;--px-mid-dark:#43606a;--px-building:#e3c4a4;--px-building-shadow:#524b4c;--px-building-top:#b78266;--px-glass:#74909a;--px-near:#465a66;--px-near-dark:#263947;--px-walk:#b59b82;--px-railing:#dfb89b;--px-plant:#3c5362;
+}
+@media(max-width:640px){.px-scroll-region{min-height:500svh}.px-scene-indicator{display:none}}

@@ -4,6 +4,7 @@ import { ENTRIES, findEntry } from './data'
 import { LIVE_DEMOS } from './data/live'
 import { ENTRY_META } from './data/meta'
 import { defaultValues } from './lib/controls'
+import { setServerRoute } from './lib/router'
 import { demoLoader, hasDemo } from './demos/registry'
 import { STAGES } from './data/taxonomy'
 import { PrefsProvider, PREF_DEFAULTS, type Prefs } from './lib/prefs'
@@ -126,11 +127,15 @@ describe('页面渲染冒烟', () => {
   })
 
   it('非固定舞台的详情页舞台更高，并给出「自己动手」提示', () => {
+    setServerRoute('/entry/scroll-snap?view=lab')
     const scroll = render(<EntryDetailPage slug="scroll-snap" />)
+    setServerRoute('/')
     expect(scroll).toContain('自己动手试试')
     expect(scroll).toContain('min-h-80')
     // 固定舞台不带定格类，也不改高度
+    setServerRoute('/entry/frosted-glass?view=lab')
     const stage = render(<EntryDetailPage slug="frosted-glass" />)
+    setServerRoute('/')
     expect(stage).not.toContain('min-h-80')
   })
 
