@@ -1,11 +1,13 @@
 import type { ComponentType } from 'react'
+import type { ControlValues } from '../data/types'
 
 /**
  * 现场页演示的唯一加载表：src/pages/LivePage.tsx 按 slug 取加载器，
  * 页面级 lazy 保证 /live/ 索引不会把所有整页演示一起下载。
  * 注册表与 src/data/live.ts 的一致性由 src/data/live.test.ts 守着。
  */
-export type LiveDemoComponent = ComponentType
+export interface LiveDemoProps { values?: ControlValues; replayKey?: number; paused?: boolean; onChange?: (id: string, value: number | string | boolean) => void }
+export type LiveDemoComponent = ComponentType<LiveDemoProps>
 
 export const LIVE_MODULES: Record<string, () => Promise<{ default: LiveDemoComponent }>> = {
   'scroll-driven': () => import('./scroll-driven'),

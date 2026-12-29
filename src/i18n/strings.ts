@@ -18,6 +18,19 @@ export const STRINGS = {
     en: 'Code MIT · content CC BY 4.0',
   },
 
+  'experience.enter': { zh: '进入现场', en: 'Enter experience' },
+  'experience.archive': { zh: '工作台', en: 'Workbench' },
+  'experience.back': { zh: '展厅', en: 'Gallery' },
+  'experience.parameters': { zh: '参数', en: 'Parameters' },
+  'experience.notes': { zh: '原理与复制', en: 'Notes & copy' },
+  'experience.replay': { zh: '重播', en: 'Replay' },
+  'experience.pause': { zh: '暂停动效', en: 'Pause motion' },
+  'experience.resume': { zh: '继续动效', en: 'Resume motion' },
+  'experience.close': { zh: '关闭', en: 'Close' },
+  'experience.theme': { zh: '切换主题', en: 'Switch theme' },
+  'experience.language': { zh: '切换语言', en: 'Switch language' },
+  'experience.loading': { zh: '正在准备现场', en: 'Preparing the experience' },
+
   // 预渲染写进 <meta name="description"> 的文案（爬虫不跑 JS，这些必须静态存在）
   'seo.home.desc': {
     zh: '用 AI 做网页时最难的一步是把想要的效果说清楚。这里把 {n} 个常见效果做成可交互标本：看得到、摸得着、调得了参数，然后复制一句 AI 听得懂的需求。',

@@ -1,3 +1,4 @@
+import { standaloneExperience } from './data/experience'
 import { Suspense, useEffect, useLayoutEffect } from 'react'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/Toast'
@@ -6,7 +7,7 @@ import { translate } from './i18n'
 import { pageFor } from './lib/pageFor'
 import { PAGES } from './lib/pages'
 import { PrefsProvider, usePrefs } from './lib/prefs'
-import { takeArrivalScroll, useRoute } from './lib/router'
+import { routeSurface, takeArrivalScroll, useRoute } from './lib/router'
 import { TITLE_KEYS } from './lib/routes'
 
 function RouteFallback() {
@@ -35,7 +36,7 @@ function Routes() {
   useLayoutEffect(() => {
     const top = takeArrivalScroll()
     if (top !== null) window.scrollTo({ top, behavior: 'instant' })
-  }, [route.path])
+  }, [routeSurface(route)])
 
   useEffect(() => {
     // 现场页的标题由页面自己写（要带词条名），这里别用站点标题盖掉它
@@ -63,7 +64,7 @@ function Routes() {
 function Shell() {
   const route = useRoute()
   const [head, param] = route.segments
-  if (head === 'live' && param) return <Routes />
+  if (standaloneExperience(head, param, route.query)) return <Routes />
   return (
     <Layout>
       <Routes />

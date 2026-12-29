@@ -1,3 +1,4 @@
+import { standaloneExperience } from './data/experience'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Layout } from './components/Layout'
 import { ToastProvider } from './components/Toast'
@@ -63,7 +64,7 @@ export function renderPage(target: string, pages: PageComponents): string {
   const route = parseRoute(target)
   const [head, param] = route.segments
   // 现场页是独立壳：不套站点头尾，页面本身就是演示
-  const standalone = head === 'live' && Boolean(param)
+  const standalone = standaloneExperience(head, param, route.query)
   const page = pageFor(head, param, pages, false)
   return renderToStaticMarkup(
     <PrefsProvider>

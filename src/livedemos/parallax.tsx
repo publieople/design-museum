@@ -1,542 +1,303 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import type { ControlValues } from '../data/types'
 import { useLocale } from '../i18n'
-import { pick } from '../i18n/pick'
 import { usePrefersReducedMotion } from '../lib/motion'
-import { Link } from '../lib/router'
-import { entryPath } from '../lib/routes'
+import './parallax.css'
+
+type Mode = 'depth' | 'flat' | 'compare'
+type LayerOffset = [number, number, number]
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+
+/** The same artwork is drawn in all comparison panes, with only its transforms changed. */
+function Valley({ offsets, markers, label }: { offsets: LayerOffset; markers: boolean; label: string }) {
+  const id = useId()
+  const paint = (name: string) => `url(#${id}-${name})`
+  const position = (layer: number) => ({ transform: `translate3d(0, ${offsets[layer]}px, 0)` })
+  return (
+    <div className="px-valley" role="img" aria-label={label}>
+      <svg className="px-layer" data-layer="back" style={position(0)} viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-sky`} x1="0" y1="0" x2=".25" y2="1">
+            <stop stopColor="var(--px-sky-top)" />
+            <stop offset=".66" stopColor="var(--px-sky-low)" />
+            <stop offset="1" stopColor="var(--px-haze)" />
+          </linearGradient>
+          <radialGradient id={`${id}-halo`}>
+            <stop stopColor="var(--px-sun)" stopOpacity=".54" />
+            <stop offset="1" stopColor="var(--px-sun)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect x="-100" y="-160" width="1400" height="1120" fill={paint('sky')} />
+        <circle cx="824" cy="214" r="190" fill={paint('halo')} />
+        <circle cx="824" cy="214" r="61" fill="var(--px-sun)" />
+        <path d="M-80 416 80 267 173 328 264 179 344 316 421 248 544 396 650 273 717 345 859 222 957 328 1087 187 1280 368V900H-80Z" fill="var(--px-far)" />
+        <g opacity=".23" fill="var(--px-snow)"><path d="m264 179 24 175 56-38-71-56Z"/><path d="m1087 187 17 163 74-76-69-33Z"/><path d="m859 222 24 138 74-32-72-56Z"/></g>
+        <path d="m173 328 91-149 80 137-71-56-20 24-25-22Zm686-106 98 106-72-56-22 18-24-18Zm228-35 91 87-69-33-20 11-26-21Z" fill="var(--px-snow)" opacity=".88" />
+        <path d="M-80 524 97 344 209 388 313 295 440 410 548 353 681 459 790 369 904 433 1045 332 1280 450V900H-80Z" fill="var(--px-ridge)" />
+        <g fill="none" stroke="var(--px-snow)" strokeWidth=".95" opacity=".24"><path d="m-15 451 104-87 56 24M241 439l72-92 67 64M657 447l62-62 31 32M973 435l67-67 86 45"/><path d="m-26 475 115-92 39 26M244 460l69-92 56 55M665 464l54-60 21 24M980 457l60-68 71 43"/></g>
+        <path d="M-80 555 230 461 432 499 615 463 864 493 1140 436 1280 496V900H-80Z" fill="var(--px-haze)" opacity=".72"/>
+        <path d="M-80 566Q234 516 425 545T833 534 1280 549V900H-80Z" fill="var(--px-water)" />
+        <g stroke="var(--px-water-light)" strokeWidth="1.25" opacity=".6">
+          {[0, 1, 2, 3, 4, 5, 6].map(n => <path key={n} d={`M${190 + n * 28} ${576 + n * 11}h${480 - n * 49}`} />)}
+        </g>
+      </svg>
+      <svg className="px-layer" data-layer="mid" style={position(1)} viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-land`} x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="var(--px-mid-light)"/>
+            <stop offset="1" stopColor="var(--px-mid-dark)" />
+          </linearGradient>
+        </defs>
+        <path d="M-100 528 78 433 162 462 277 531 393 546 523 594 700 609 822 552 968 489 1092 511 1300 396V900H-100Z" fill={paint('land')} />
+        <path d="M-100 637 62 569 214 562 421 617 680 621 870 589 1094 564 1300 518V900H-100Z" fill="var(--px-mid-dark)" opacity=".52"/>
+        {/* A modern lakeside pavilion: glazed colonnade, folded roof and reflected light. */}
+        <g transform="translate(535 405)">
+          <path d="M-42 113 224 113 293 149 16 149Z" fill="var(--px-building-shadow)" />
+          <path d="M-5 32 214 32 261 59 261 129 40 129-5 99Z" fill="var(--px-building)" />
+          <path d="M-5 32 214 32 261 59 40 59Z" fill="var(--px-snow)" opacity=".84"/>
+          <path d="M40 65H250V120H40Z" fill="var(--px-glass)" />
+          {[0, 1, 2, 3, 4, 5].map(n => (
+            <g key={n}>
+              <path d={`M${43 + n * 40} 59v70`} stroke="var(--px-building)" strokeWidth="7" />
+              <path d={`M${52 + n * 40} 70l24 36`} stroke="var(--px-water-light)" strokeWidth="1" opacity=".35" />
+            </g>
+          ))}
+          <path d="M-67 29 164-14 283 40 42 79Z" fill="var(--px-building-shadow)" />
+          <path d="M-67 21 164-21 283 32 42 70Z" fill="var(--px-building)" />
+          <path d="M-56 23 164-17 269 32 44 65Z" fill="var(--px-building-top)" />
+          <g stroke="var(--px-building)" strokeWidth="1.4" opacity=".5" fill="none">{[0,1,2,3,4].map(n => <path key={n} d={`M${-41+n*19} ${25+n*8} ${169+n*19} ${-13+n*9}`} />)}</g>
+          <path d="M66 130h184l16 12H80Z" fill="var(--px-building-top)" />
+          <path d="M80 142h186l15 10H92Z" fill="var(--px-building)" />
+          <g opacity=".55" stroke="var(--px-water-light)" strokeWidth="1.25"><path d="M94 156h126M110 161h118M126 166h63"/></g>
+        </g>
+        <g fill="var(--px-mid-dark)">
+          {[[-23, 541, 42], [39, 514, 50], [96, 528, 31], [174, 553, 25], [949, 543, 45], [996, 525, 55], [1053, 536, 37], [1124, 491, 65], [1190, 509, 52]].map(([x, y, r], n) => (
+            <path key={n} d={`M${x} ${y-r*1.7}l${r*.32} ${r*.7}h-${r*.17}l${r*.3} ${r*.51}h-${r*.2}l${r*.28} ${r*.49}h-${r*.49}v${r*.24}h-${r*.12}v-${r*.24}h-${r*.49}l${r*.28} -${r*.49}h-${r*.2}l${r*.3} -${r*.51}h-${r*.17}Z`} />
+          ))}
+        </g>
+      </svg>
+      <svg className="px-layer" data-layer="front" style={position(2)} viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g transform="translate(0 -92)">
+        <path d="M-120 694 113 592 282 631 438 705 609 730 761 666 1019 595 1310 655V1200H-120Z" fill="var(--px-near)" />
+        <path d="M-100 774 342 683 723 693 1300 625V1200H-100Z" fill="var(--px-near-dark)" />
+        <path d="M-160 1200 553 720 647 710 1560 1200Z" fill="var(--px-walk)" />
+        <path d="M80 1200 577 724 600 721 280 1200Z" fill="var(--px-walk-light)" opacity=".55"/>
+        <g stroke="var(--px-railing)" strokeWidth="5" fill="none" strokeLinecap="round">
+          <path d="M-100 704 553 687M647 687 1300 640" />
+          <path d="M-100 739 553 710M647 710 1300 675" strokeWidth="2.5" opacity=".8"/>
+          {[[-20, 700], [102, 697], [228, 692], [358, 691], [486, 688], [647, 686], [775, 677], [913, 667], [1048, 658], [1180, 649]].map(([x,y], n) => <path key={n} d={`M${x} ${y}v${n > 5 ? 81 : 92}`} />)}
+        </g>
+        <g stroke="var(--px-near-dark)" strokeLinecap="round" fill="none">
+          <path d="M-20 745Q20 515 126 296" strokeWidth="20"/>
+          <path d="M4 602Q83 528 165 494M40 485Q114 437 192 435M82 384Q155 348 218 357M13 583Q-13 516 -68 484" strokeWidth="9"/>
+          {[[-4, 601], [48, 548], [93, 503], [142, 446], [172, 363], [86, 418]].map(([x,y], n) => <path key={n} d={`M${x-22} ${y+11}q49 -32 101 -29M${x+4} ${y-5}l67 -52M${x+17} ${y-11}l69 -6`} strokeWidth="3.3" />)}
+        </g>
+        <g fill="var(--px-plant)">
+          {Array.from({length: 11}, (_, n) => <path key={n} d={`M${1034+n*17} 776q${-22+n*5} -${93+(n%3)*21} ${26-n*3} -${142+(n%4)*13}q${-2+n*4} ${73} 0 ${142+(n%4)*13}Z`} />)}
+        </g>
+        </g>
+      </svg>
+      {markers && (
+        <div className="px-marker-set" aria-hidden="true">
+          {([['01', 0], ['02', 1], ['03', 2]] as const).map(([name, index]) => (
+            <span key={name} className={`px-marker px-marker-${index}`} style={{ transform: `translateY(${offsets[index]}px)` }}>{name} · {Math.round(offsets[index])}px</span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+const pages = [
+  {
+    number: '01', title: { zh: '抵达', en: 'Arrival' },
+    subtitle: { zh: '山谷入口', en: 'At the valley' },
+    body: { zh: '远方的光先进入视野，近处的栏杆随后离开。', en: 'Distant light arrives first; the rail in front moves out of view.' },
+  },
+  {
+    number: '02', title: { zh: '穿行', en: 'Passage' },
+    subtitle: { zh: '临水展馆', en: 'Waterside pavilion' },
+    body: { zh: '文字与图像在同一个方向上移动，却保持不同的速度。', en: 'Text and imagery travel in the same direction, at different speeds.' },
+  },
+  {
+    number: '03', title: { zh: '停留', en: 'Stillness' },
+    subtitle: { zh: '远山回望', en: 'A final look' },
+    body: { zh: '返回时方向也倒过来，空间关系因而保持连续。', en: 'Go back and the direction reverses, preserving a continuous sense of space.' },
+  },
+] as const
+
+function Horizontal({ locale, reduced, speed, reverse }: { locale: 'zh' | 'en'; reduced: boolean; speed: number; reverse: boolean }) {
+  const [page, setPage] = useState(0)
+  const go = (index: number) => setPage(clamp(index, 0, pages.length - 1))
+  return (
+    <section className="px-horizontal" aria-labelledby="px-horizontal-title">
+      <div className="px-horizontal-heading">
+        <div>
+          <p className="px-eyebrow">02 / {locale === 'zh' ? '横向视差' : 'HORIZONTAL PARALLAX'}</p>
+          <h3 id="px-horizontal-title">{locale === 'zh' ? '同样的速度差，换一个方向' : 'The same depth, in another direction'}</h3>
+        </div>
+        <p>{locale === 'zh' ? '切换页面，观察标题、正文与画面如何以不同距离滑动。' : 'Turn a page. Watch the title, copy and image travel at different rates.'}</p>
+      </div>
+      <div className="px-chapters" data-reduced={reduced} tabIndex={0} onKeyDown={event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        event.preventDefault()
+        go(page + (event.key === 'ArrowRight' ? 1 : -1))
+      }} aria-label={locale === 'zh' ? '横向换页，使用左右方向键' : 'Horizontal pagination, use arrow keys'}>
+        {pages.map((item,index) => (
+          <div key={item.number} className={`px-chapter px-chapter-${index}`} data-active={index === page} aria-hidden={index !== page}
+            style={{ '--shift': (index-page) * (reverse ? -1 : 1), '--motion': speed * 1.8 } as CSSProperties}>
+            <div className="px-chapter-title"><span>{item.number}</span><h4>{item.title[locale]}</h4></div>
+            <div className="px-chapter-copy"><span>{item.subtitle[locale]}</span><p>{item.body[locale]}</p></div>
+            <div className="px-chapter-picture" aria-hidden="true">
+              <Valley offsets={[-8 + index * 12, index * 18, index * 32]} markers={false} label="" />
+            </div>
+          </div>
+        ))}
+        <div className="px-chapter-nav">
+          <span aria-live="polite" className="px-count">{String(page+1).padStart(2,'0')} / 03</span>
+          <div>
+            <button type="button" disabled={page === 0} onClick={() => go(page-1)} aria-label={locale === 'zh' ? '上一页' : 'Previous page'}>←</button>
+            <button type="button" disabled={page === pages.length-1} onClick={() => go(page+1)} aria-label={locale === 'zh' ? '下一页' : 'Next page'}>→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 /**
- * 整页版「视差滚动」：三段 sticky 场景，每段三层（背景大字 / 网格、中景卡片、
- * 前景小标签）读同一条命名 view() 时间线，只是 keyframes 的距离与方向不同。
- *
- * 位移全部加在层自己身上，sticky 容器不加 transform——否则它内部的 fixed 后代
- * 会改以它为参照。触屏、窄屏与 reduced-motion 下动画整体关闭，构图保持静态。
- * 不支持命名滚动时间线的浏览器同样停在原位，不做假的减速动画。
+ * A real sticky scroll region owns one progress value, shared by every layer and by
+ * the ordinary-scroll comparison. The artwork never depends on animation support.
  */
-
-const CSS_TEXT = [
-  '@keyframes live-px-back {',
-  '  from { transform: translate3d(0, 2rem, 0); }',
-  '  to { transform: translate3d(0, -2rem, 0); }',
-  '}',
-  '@keyframes live-px-grid {',
-  '  from { transform: translate3d(0, 1.5rem, 0); }',
-  '  to { transform: translate3d(0, -1.5rem, 0); }',
-  '}',
-  '@keyframes live-px-mid {',
-  '  from { transform: translate3d(0, 3rem, 0); }',
-  '  to { transform: translate3d(0, -3rem, 0); }',
-  '}',
-  '@keyframes live-px-fore {',
-  '  from { transform: translate3d(0, -4rem, 0); }',
-  '  to { transform: translate3d(0, 4rem, 0); }',
-  '}',
-  '.live-px-grid {',
-  '  background-image:',
-  '    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px),',
-  '    linear-gradient(90deg, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);',
-  '  background-size: 3rem 3rem;',
-  '}',
-  '@supports (animation-timeline: view()) and (view-timeline-name: --px-tl) {',
-  '  .live-px-scene {',
-  '    view-timeline: --px-tl block;',
-  '  }',
-  '  .live-px-back {',
-  '    animation: live-px-back linear both;',
-  '    animation-timeline: --px-tl;',
-  '    animation-range: contain 0% contain 100%;',
-  '  }',
-  '  .live-px-grid {',
-  '    animation: live-px-grid linear both;',
-  '    animation-timeline: --px-tl;',
-  '    animation-range: contain 0% contain 100%;',
-  '  }',
-  '  .live-px-mid {',
-  '    animation: live-px-mid linear both;',
-  '    animation-timeline: --px-tl;',
-  '    animation-range: contain 0% contain 100%;',
-  '  }',
-  '  .live-px-fore {',
-  '    animation: live-px-fore linear both;',
-  '    animation-timeline: --px-tl;',
-  '    animation-range: contain 0% contain 100%;',
-  '  }',
-  '}',
-  '@media (pointer: coarse), (max-width: 640px), (prefers-reduced-motion: reduce) {',
-  '  .live-px-back, .live-px-grid, .live-px-mid, .live-px-fore {',
-  '    animation: none !important;',
-  '    transform: none !important;',
-  '  }',
-  '}',
-].join('\n')
-
-const SNIPPET = [
-  '/* a tall scene owns one named view timeline */',
-  '.live-px-scene {',
-  '  view-timeline: --px-tl block;',
-  '}',
-  '',
-  '/* every layer reads the same timeline at its own speed */',
-  '.live-px-back {',
-  '  animation: live-px-back linear both;',
-  '  animation-timeline: --px-tl;',
-  '  animation-range: contain 0% contain 100%;',
-  '}',
-  '',
-  '.live-px-fore {',
-  '  animation: live-px-fore linear both;',
-  '  animation-timeline: --px-tl;',
-  '  animation-range: contain 0% contain 100%;',
-  '}',
-  '',
-  '/* touch, narrow screens and reduced motion: no parallax */',
-  '@media (pointer: coarse), (max-width: 640px), (prefers-reduced-motion: reduce) {',
-  '  .live-px-back, .live-px-grid, .live-px-mid, .live-px-fore {',
-  '    animation: none !important;',
-  '    transform: none !important;',
-  '  }',
-  '}',
-].join('\n')
-
-const T = {
-  eyebrow: { zh: '现场 · 视差滚动', en: 'LIVE · PARALLAX' },
-  title: { zh: '三层，三种速度', en: 'Three layers, three speeds' },
-  lede: {
-    zh: '继续往下滚。背景的大字走得最慢，中景卡片居中，前景小标签反向走。景深不是画出来的，是速度差算出来的：层与层差开，眼睛就把它读成远近。',
-    en: 'Keep scrolling. The big background word moves slowest, the mid card holds the centre, and the small foreground label travels the other way. Depth is not drawn, it is computed from a speed difference: separate the layers and the eye reads distance.',
-  },
-  heroNote: {
-    zh: '这一页没有演示框：下面三段各占 190vh，sticky 把每段钉住一屏，三层在同一段时间轴上按不同速度走。滚动没有被监听，它就是时间轴。',
-    en: 'There is no demo box here: each of the three scenes below is 190vh tall, sticky pins it for one screen, and its three layers move at different speeds along that single timeline. Nothing listens to the scroll; the scroll is the timeline.',
-  },
-  legend: [
-    {
-      name: { zh: '背景层', en: 'BACK layer' },
-      note: { zh: '全程 4rem · 最慢', en: '4rem total · slowest' },
-      tone: 'line',
-    },
-    {
-      name: { zh: '中景层', en: 'MID layer' },
-      note: { zh: '全程 6rem · 跟着卡片', en: '6rem total · with the card' },
-      tone: 'strong',
-    },
-    {
-      name: { zh: '前景层', en: 'FORE layer' },
-      note: { zh: '全程 8rem · 方向相反', en: '8rem total · opposite direction' },
-      tone: 'accent',
-    },
-  ],
-  hint: { zh: '向下滚动', en: 'Scroll' },
-  statusNative: {
-    zh: '原生命名 view() 时间线：三层读同一条 --px-tl，没有监听器，也没有 rAF。',
-    en: 'Native named view() timeline: all three layers read the same --px-tl, with no listeners and no rAF.',
-  },
-  statusFallback: {
-    zh: '静态兜底：此浏览器不支持命名滚动时间线，三层停在原位，构图仍然完整。',
-    en: 'Static fallback: this browser does not support named scroll timelines, so the layers stay in place and the composition still holds.',
-  },
-  statusSmall: {
-    zh: '窄屏或触屏：视差已关闭，三层回到静态构图。',
-    en: 'Narrow or touch screen: parallax is off and the layers return to a static composition.',
-  },
-  statusReduced: {
-    zh: '已按系统设置减少动态：所有层归零，内容不跟着滚动走。',
-    en: 'Reduced motion is on: every layer is reset and nothing follows the scroll.',
-  },
-  scenes: [
-    {
-      kicker: { zh: '场景 01 · 背景 / 中景 / 前景', en: 'Scene 01 · back / mid / fore' },
-      code: 'P-01',
-      title: { zh: '景深来自速度差', en: 'Depth comes from a speed gap' },
-      body: {
-        zh: '三层都只做 translate3d：背景走 4rem，中景走 6rem，前景反向走 8rem。三者的差，眼睛读成纵深；卡片本身没有变大，也没有变小。',
-        en: 'All three layers only use translate3d: the back travels 4rem, the mid travels 6rem, the fore travels 8rem the other way. The eye reads that gap as depth; the card itself neither grows nor shrinks.',
-      },
-      note: {
-        zh: '背景 4rem · 中景 6rem · 前景 8rem（相反）',
-        en: 'back 4rem · mid 6rem · fore 8rem (opposite)',
-      },
-      fore: { zh: '前景 · 反向', en: 'FORE · opposite' },
-    },
-    {
-      kicker: { zh: '场景 02 · 层只负责一层', en: 'Scene 02 · one layer, one job' },
-      code: 'P-02',
-      title: { zh: '一层只做一件事', en: 'One layer, one job' },
-      body: {
-        zh: '背景负责尺度（大字与网格），中景负责内容（卡片），前景负责距离（压在最前的小标签）。位移加在各层自己身上；sticky 容器不加 transform——否则它里面的 fixed 子元素会改以它为参照。',
-        en: 'The back layer carries scale (the big word and the grid), the mid layer carries content (the card), the fore layer carries distance (the small label pressed to the front). Motion lives on the layers themselves; the sticky container gets no transform, or a fixed descendant inside it would start to reference the container instead.',
-      },
-      note: {
-        zh: 'sticky 只负责停住 · 位移只加在层上',
-        en: 'sticky only pins · motion lives on the layers',
-      },
-      fore: { zh: '前景 · 最前', en: 'FORE · nearest' },
-    },
-    {
-      kicker: { zh: '场景 03 · 配比', en: 'Scene 03 · the ratio' },
-      code: 'P-03',
-      title: { zh: '慢背景，快前景', en: 'Slow back, fast front' },
-      body: {
-        zh: '常见配比：背景速度是前景的 0.3–0.6 倍，整段位移不超过容器高度的一半。本页是 4 / 6 / 8rem，差距温和；再大就不是纵深，是晕船。',
-        en: 'A common ratio: the back moves at 0.3–0.6 times the speed of the fore, and total travel stays under half the container height. This page uses 4 / 6 / 8rem, a gentle gap; any more and it stops being depth and becomes seasickness.',
-      },
-      note: {
-        zh: '最大位移 8rem · 容器高度 100svh',
-        en: 'max travel 8rem · container height 100svh',
-      },
-      fore: { zh: '前景 · 反向', en: 'FORE · opposite' },
-    },
-  ],
-  compareEyebrow: { zh: '04 · 对照', en: '04 · Comparison' },
-  compareTitle: {
-    zh: '同一张卡片：有景深 vs 平铺',
-    en: 'Same card: with depth vs flat',
-  },
-  compareBody: {
-    zh: '同一张滚动、同一张卡片。左边只有卡片一层；右边加了背景大字与前景标签，卡片自己的位移一模一样——看起来却像停在不同的距离上。',
-    en: 'The same scroll, the same card. On the left there is only the card; on the right a big background word and a foreground label are added while the card moves exactly as before — yet it appears to sit at a different distance.',
-  },
-  flatLabel: { zh: 'A · 平铺', en: 'A · Flat' },
-  flatMeta: { zh: '1 层 · 0 个速度参照', en: '1 layer · 0 speed references' },
-  flatCaption: {
-    zh: '卡片跟着视口走。没有别的参照，所以看不出深度。',
-    en: 'The card moves with the viewport. With nothing else as a reference, there is no depth to see.',
-  },
-  depthLabel: { zh: 'B · 有景深', en: 'B · With depth' },
-  depthMeta: { zh: '3 层 · 2 个速度参照', en: '3 layers · 2 speed references' },
-  depthCaption: {
-    zh: '背景慢、前景反向。卡片没变，但有了两个速度参照，纵深就成立了。',
-    en: 'The back is slow and the fore moves the other way. The card has not changed, but with two speed references the depth appears.',
-  },
-  compareNote: {
-    zh: '纵深不是加在卡片上的，是加在它前面和后面那两层上的。卡片本身依旧是一张纸。',
-    en: 'Depth is not added to the card; it is added to the layers in front of and behind it. The card itself is still a sheet of paper.',
-  },
-  guardEyebrow: { zh: '05 · 什么时候别用', en: '05 · When not to use it' },
-  guardTitle: { zh: '三种情况，直接关掉', en: 'Three cases, switch it off' },
-  guards: [
-    {
-      code: 'C-01',
-      title: { zh: '触屏与窄屏', en: 'Touch and narrow screens' },
-      body: {
-        zh: '手指没有「远近」这层信息，滚动还带回弹（iOS 尤其明显，视差会跳一下）。这一页在 (pointer: coarse) 与 640px 以下直接关掉视差，只留静态构图。',
-        en: 'A finger has no depth signal to help, and scrolling bounces back (on iOS especially, parallax jumps). This page turns parallax off under (pointer: coarse) and below 640px, leaving a static composition.',
-      },
-    },
-    {
-      code: 'C-02',
-      title: { zh: '减少动态', en: 'Reduced motion' },
-      body: {
-        zh: 'prefers-reduced-motion: reduce 时所有层归零，页面照常可读，只是不跟着滚动走。动画是增强，不是内容。',
-        en: 'Under prefers-reduced-motion: reduce, every layer is reset. The page reads the same; it simply does not move with the scroll. Motion is an enhancement, not the content.',
-      },
-    },
-    {
-      code: 'C-03',
-      title: { zh: '视差过度会晕', en: 'Too much travel makes people sick' },
-      body: {
-        zh: '背景与前景的速度差 0.3–0.6 倍就够；单层位移不超过容器高度的一半。超过这个量，读者读不进内容，只会觉得晕。',
-        en: 'A 0.3–0.6 speed ratio between back and fore is plenty; single-layer travel should stay under half the container height. Beyond that, readers cannot stay with the content and simply feel ill.',
-      },
-    },
-  ],
-  guardNote: {
-    zh: '这也是为什么三段场景都用 contain 0% → contain 100%：进入时开始，离开时结束，正好覆盖 sticky 停住的那一段，滚过头不会留下半截动画。',
-    en: 'That is also why every scene uses contain 0% to contain 100%: it starts on entry and ends on exit, exactly covering the sticky dwell, so overshooting the scroll never leaves an animation half-played.',
-  },
-  codeEyebrow: { zh: '06 · 这一页在用的代码', en: '06 · The code this page runs' },
-  codeTitle: { zh: 'sticky 的停住段就是时间轴', en: 'The sticky dwell is the timeline' },
-  codeNote: {
-    zh: '没有 scroll 监听，也没有 rAF：高个子场景自己声明 view-timeline: --px-tl，三层读同一条时间线，只是各自的 keyframes 距离不同——景深是这么来的。',
-    en: 'No scroll listener and no rAF: the tall scene declares view-timeline: --px-tl, and all three layers read that one timeline with different keyframe distances — that is where the depth comes from.',
-  },
-  back: { zh: '回到词条：视差滚动', en: 'Back to the entry: Parallax' },
-} as const
-
-function MidCard({
-  id,
-  kicker,
-  code,
-  title,
-  body,
-  note,
-}: {
-  id: string
-  kicker: string
-  code: string
-  title: string
-  body: string
-  note: string
-}) {
-  return (
-    <div className="live-px-mid plate relative z-10 mx-auto flex w-full max-w-md flex-col gap-4 p-6">
-      <div className="flex items-center justify-between gap-2">
-        <span className="label-mono text-muted">{kicker}</span>
-        <span className="stamp">{code}</span>
-      </div>
-      <h2 id={id} className="font-display text-h2 text-ink">
-        {title}
-      </h2>
-      <p className="text-caption text-ink-2">{body}</p>
-      <p className="border-t border-line pt-3 tabular-nums text-[13px] text-muted">{note}</p>
-    </div>
-  )
-}
-
-function MiniCard({ label }: { label: string }) {
-  return (
-    <div className="w-36 rounded-[var(--radius-card)] bg-raised p-3">
-      <div className="flex items-center justify-between tabular-nums text-[13px] text-muted">
-        <span>M-05</span>
-        <span>{label}</span>
-      </div>
-      <p className="mt-3 font-display text-[15px] leading-tight text-ink">Parallax</p>
-      <span aria-hidden="true" className="mt-2 block h-[2px] w-full bg-line">
-        <span className="block h-full w-2/3 bg-accent" />
-      </span>
-    </div>
-  )
-}
-
-export default function ParallaxLive() {
+export default function ParallaxLive({ values = {}, replayKey = 0, paused = false }: { values?: ControlValues; replayKey?: number; paused?: boolean } = {}) {
   const locale = useLocale()
+  const zh = locale === 'zh'
   const reduced = usePrefersReducedMotion()
+  const section = useRef<HTMLElement>(null)
+  const sticky = useRef<HTMLDivElement>(null)
+  const lastReplay = useRef(replayKey)
+  const [mode, setMode] = useState<Mode>('depth')
+  const [markers, setMarkers] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [staticFrame, setStaticFrame] = useState(0)
   const [small, setSmall] = useState(false)
-  const [native] = useState(
-    () =>
-      typeof CSS !== 'undefined' &&
-      typeof CSS.supports === 'function' &&
-      CSS.supports('(animation-timeline: view()) and (view-timeline-name: --px-tl)'),
-  )
-
+  const speed = clamp(Number(values.speed ?? 0.45), 0, 1)
+  const distance = clamp(Number(values.distance ?? 60), 0, 120)
+  const reverse = Boolean(values.reverse)
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const media = window.matchMedia('(pointer: coarse), (max-width: 640px)')
+    if (!window.matchMedia) return
+    const media = window.matchMedia('(max-width: 640px), (pointer: coarse)')
     const sync = () => setSmall(media.matches)
     sync()
     media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
   }, [])
+  useEffect(() => {
+    if (reduced || paused) return
+    let frame = 0
+    const sync = () => {
+      frame = 0
+      const region = section.current
+      const panel = sticky.current
+      if (!region || !panel) return
+      const rect = region.getBoundingClientRect()
+      const travel = rect.height - panel.offsetHeight
+      const offset = Number.parseFloat(getComputedStyle(panel).top) || 0
+      setProgress(clamp((offset - rect.top) / Math.max(1, travel), 0, 1))
+    }
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(sync)
+    }
+    sync()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [reduced, mode, paused])
+  useEffect(() => {
+    if (lastReplay.current !== replayKey) {
+      lastReplay.current = replayKey
+      section.current?.scrollIntoView({ behavior: 'auto' })
+      setStaticFrame(0)
+    }
+  }, [replayKey])
 
-  const status = reduced
-    ? pick(T.statusReduced, locale)
-    : small
-      ? pick(T.statusSmall, locale)
-      : native
-        ? pick(T.statusNative, locale)
-        : pick(T.statusFallback, locale)
-
+  const p = reduced ? staticFrame : progress
+  const travel = (small ? .45 : 1) * distance * p * (reverse ? 1 : -1)
+  // At strength=0, the three offsets are identical to the ordinary-scroll pane.
+  const flat: LayerOffset = [travel, travel, travel]
+  const depth: LayerOffset = [travel * (1 - .8 * speed), travel * (1 - .25 * speed), travel * (1 + .55 * speed)]
+  const offsets = mode === 'flat' ? flat : depth
+  const jumpProgress = (next: number) => {
+    if (reduced) { setStaticFrame(next); return }
+    const region = section.current
+    const panel = sticky.current
+    if (!region || !panel) return
+    const offset = Number.parseFloat(getComputedStyle(panel).top) || 0
+    setProgress(next)
+    window.scrollTo({ top: window.scrollY + region.getBoundingClientRect().top - offset + next * (region.offsetHeight - panel.offsetHeight), behavior: 'auto' })
+  }
+  const labels = {
+    flat: zh ? '普通滚动' : 'Ordinary scroll',
+    depth: zh ? '视差滚动' : 'Parallax',
+    compare: zh ? '同步对照' : 'Compare',
+  }
+  const detail = zh ? '山谷与展馆的三层插画，远山、中景建筑、前景栏杆随滚动产生不同位移。' : 'A three-layer illustration of a valley and pavilion, with different displacements in the mountains, building and foreground rail.'
   return (
-    <div className="relative min-h-svh bg-canvas pb-28">
-      <style>{CSS_TEXT}</style>
-
-      <section className="flex min-h-svh flex-col justify-between px-5 pb-28 pt-16 sm:px-8">
-        <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-6">
-          <p className="label-mono text-accent">{pick(T.eyebrow, locale)}</p>
-          <h2 className="max-w-[14ch] font-display text-display font-semibold leading-[1.04] text-ink">
-            {pick(T.title, locale)}
-          </h2>
-          <p className="max-w-[56ch] text-body text-ink-2">{pick(T.lede, locale)}</p>
-          <p className="max-w-[58ch] text-caption text-ink-2">
-            {pick(T.heroNote, locale)}
-          </p>
-          <ul className="mt-2 flex flex-col gap-2">
-            {T.legend.map((row) => (
-              <li
-                key={pick(row.name, locale)}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums text-[13px] text-muted"
-              >
-                <span
-                  aria-hidden="true"
-                  className={
-                    'inline-block h-2 w-6 border border-line ' +
-                    (row.tone === 'accent'
-                      ? 'bg-accent'
-                      : row.tone === 'strong'
-                        ? 'bg-line-strong'
-                        : 'bg-line')
-                  }
-                />
-                <span className="text-ink">{pick(row.name, locale)}</span>
-                <span>{pick(row.note, locale)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="mx-auto flex w-full max-w-[88rem] flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 tabular-nums text-[13px] text-muted">
-          <span className="stamp">M-05</span>
-          <span className="text-ink-2">{status}</span>
-          <span className="ml-auto">{pick(T.hint, locale)} ↓</span>
-        </div>
-      </section>
-
-      {T.scenes.map((scene, index) => (
-        <section
-          key={scene.code}
-          aria-labelledby={'live-px-scene-' + (index + 1)}
-          className="live-px-scene relative h-[190vh]"
-        >
-          <div className="sticky top-0 flex h-svh items-center justify-center overflow-hidden">
-            <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-              <p
-                className="live-px-back select-none whitespace-nowrap font-display text-[clamp(5rem,22vw,18rem)] font-semibold leading-none"
-                style={{ color: 'color-mix(in srgb, var(--ink) 9%, transparent)' }}
-              >
-                {index === 0 ? 'DEPTH' : index === 1 ? 'LAYERS' : 'M-05'}
-              </p>
+    <div className="px-live">
+      <section ref={section} className="px-scroll-region" data-static={reduced} aria-labelledby="px-title">
+        <div className="px-sticky" ref={sticky}>
+          <div className="px-head">
+            <div>
+              <p className="px-eyebrow"><span className="px-lamp" /> M-05 / {zh ? '空间 · 滚动' : 'SPACE · SCROLL'}</p>
+              <h2 id="px-title">{zh ? '穿过一座三层空间' : 'Through three layers of space'}</h2>
+              <p className="px-hint">{reduced ? (zh ? '减少动态模式：选择静态帧观察位移' : 'Reduced motion: choose a still frame') : (zh ? '向下滚动，留意远山、展馆与近处栏杆的速度差。' : 'Scroll down and notice the difference between the mountains, pavilion and nearby rail.')}</p>
             </div>
-            <div aria-hidden="true" className="live-px-grid absolute inset-[-20%]" />
-            {index === 1 ? (
-              <div className="relative z-10 mx-auto grid w-full max-w-[88rem] items-center px-5 sm:px-8 md:grid-cols-2">
-                <div className="md:col-start-2">
-                  <MidCard
-                    id="live-px-scene-2"
-                    kicker={pick(scene.kicker, locale)}
-                    code={scene.code}
-                    title={pick(scene.title, locale)}
-                    body={pick(scene.body, locale)}
-                    note={pick(scene.note, locale)}
-                  />
-                </div>
+            <div className="px-options">
+              <div className="px-segment" role="group" aria-label={zh ? '滚动模式' : 'Scroll mode'}>
+                {(['depth', 'flat', 'compare'] as const).map(item => (
+                  <button type="button" key={item} aria-pressed={mode === item} onClick={() => setMode(item)}>{labels[item]}</button>
+                ))}
               </div>
+              <button type="button" className="px-mark-toggle" aria-pressed={markers} onClick={() => setMarkers(!markers)}>{zh ? '图层标记' : 'Layer markers'}</button>
+            </div>
+          </div>
+          <div className={`px-composition ${mode === 'compare' ? 'px-comparison' : ''}`}>
+            {mode === 'compare' ? (
+              <>
+                <figure><figcaption>A / {labels.flat}</figcaption><Valley offsets={flat} markers={markers} label={detail} /></figure>
+                <figure><figcaption>B / {labels.depth}</figcaption><Valley offsets={depth} markers={markers} label={detail} /></figure>
+              </>
             ) : (
-              <div className="relative z-10 mx-auto w-full max-w-[88rem] px-5 sm:px-8">
-                <MidCard
-                  id={'live-px-scene-' + (index + 1)}
-                  kicker={pick(scene.kicker, locale)}
-                  code={scene.code}
-                  title={pick(scene.title, locale)}
-                  body={pick(scene.body, locale)}
-                  note={pick(scene.note, locale)}
-                />
-              </div>
+              <><Valley offsets={offsets} markers={markers} label={detail} />
+              <div className="px-image-caption"><span>{zh ? '山谷 · 临水展馆' : 'VALLEY · WATERSIDE PAVILION'}</span><span>01 / 03</span></div></>
             )}
-            <div
-              className={
-                'live-px-fore absolute z-20 ' +
-                (index === 0
-                  ? 'bottom-[16%] left-4 sm:left-[10%]'
-                  : index === 1
-                    ? 'right-4 top-[12%] sm:right-[10%]'
-                    : 'bottom-[12%] right-4 sm:right-[12%]')
-              }
-            >
-              <span className="border border-line-strong bg-raised px-2 py-1 tabular-nums text-[13px] text-ink-2">
-                {pick(scene.fore, locale)}
-              </span>
-            </div>
+            <div className="px-progress-bar" aria-hidden="true"><span style={{ width: `${p * 100}%` }} /></div>
           </div>
-        </section>
-      ))}
-
-      <section aria-labelledby="live-px-compare" className="px-5 py-20 sm:px-8">
-        <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-8">
-          <div className="flex flex-col gap-4 border-t border-line pt-6 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:gap-10">
-            <p className="label-mono text-muted">{pick(T.compareEyebrow, locale)}</p>
-            <div className="flex max-w-[64ch] flex-col gap-3">
-              <h2 id="live-px-compare" className="font-display text-h2 text-ink">
-                {pick(T.compareTitle, locale)}
-              </h2>
-              <p className="text-body text-ink-2">{pick(T.compareBody, locale)}</p>
+          <div className="px-instruments">
+            <div className="px-readouts" aria-label={zh ? '当前图层位移' : 'Current layer displacements'}>
+              {([zh ? '远山' : 'Mountains', zh ? '展馆' : 'Pavilion', zh ? '栏杆' : 'Rail']).map((label,index) => (
+                <div className="px-readout" key={index}><span className={`px-swatch px-swatch-${index}`}/><span>{label}</span><strong>{Math.round(offsets[index])} <small>px</small></strong></div>
+              ))}
             </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <figure className="plate flex flex-col gap-3 p-4">
-              <figcaption className="flex items-center justify-between gap-2">
-                <span className="label-mono text-ink-2">{pick(T.flatLabel, locale)}</span>
-                <span className="stamp">A</span>
-              </figcaption>
-              <p className="tabular-nums text-[13px] text-muted">{pick(T.flatMeta, locale)}</p>
-              <div className="relative flex h-60 items-center justify-center overflow-hidden border border-line bg-surface">
-                <MiniCard label={pick(T.flatLabel, locale)} />
-              </div>
-              <p className="text-caption text-muted">{pick(T.flatCaption, locale)}</p>
-            </figure>
-            <figure className="plate flex flex-col gap-3 p-4">
-              <figcaption className="flex items-center justify-between gap-2">
-                <span className="label-mono text-ink-2">{pick(T.depthLabel, locale)}</span>
-                <span className="stamp">B</span>
-              </figcaption>
-              <p className="tabular-nums text-[13px] text-muted">{pick(T.depthMeta, locale)}</p>
-              <div className="relative h-60 overflow-hidden border border-line bg-surface">
-                <span
-                  aria-hidden="true"
-                  className="absolute left-3 top-2 select-none font-display text-[5rem] font-semibold leading-none"
-                  style={{ color: 'color-mix(in srgb, var(--ink) 10%, transparent)' }}
-                >
-                  05
-                </span>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <MiniCard label={pick(T.depthLabel, locale)} />
+            <div className="px-frame">
+              <span className="px-progress-number">{Math.round(p*100)}%</span>
+              {reduced ? (
+                <div className="px-segment" role="group" aria-label={zh ? '静态帧' : 'Still frames'}>
+                  {[0, .5, 1].map(value => <button type="button" key={value} aria-pressed={p === value} onClick={() => jumpProgress(value)}>{Math.round(value*100)}%</button>)}
                 </div>
-                <span className="absolute bottom-3 right-3 border border-line-strong bg-raised px-1.5 py-0.5 tabular-nums text-[13px] text-ink-2">
-                  FORE
-                </span>
-              </div>
-              <p className="text-caption text-muted">{pick(T.depthCaption, locale)}</p>
-            </figure>
-          </div>
-          <p className="max-w-[64ch] text-caption text-ink-2">
-            {pick(T.compareNote, locale)}
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="live-px-guard" className="px-5 py-20 sm:px-8">
-        <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-8">
-          <div className="flex flex-col gap-4 border-t border-line pt-6 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:gap-10">
-            <p className="label-mono text-muted">{pick(T.guardEyebrow, locale)}</p>
-            <h2 id="live-px-guard" className="max-w-[22ch] font-display text-h2 text-ink">
-              {pick(T.guardTitle, locale)}
-            </h2>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {T.guards.map((item) => (
-              <article key={item.code} className="plate flex flex-col gap-3 p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span aria-hidden="true" className="tabular-nums text-[15px] text-accent">
-                    ×
-                  </span>
-                  <span className="stamp">{item.code}</span>
-                </div>
-                <h3 className="font-display text-h3 text-ink">{pick(item.title, locale)}</h3>
-                <p className="text-caption text-ink-2">{pick(item.body, locale)}</p>
-              </article>
-            ))}
-          </div>
-          <p className="max-w-[66ch] border-t border-line pt-4 text-caption text-muted">
-            {pick(T.guardNote, locale)}
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="live-px-code" className="px-5 pb-20 pt-16 sm:px-8">
-        <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-5">
-          <div className="flex flex-col gap-2 border-b-2 border-ink pb-3 sm:flex-row sm:items-baseline sm:justify-between">
-            <div className="flex flex-col gap-1">
-              <p className="label-mono text-muted">{pick(T.codeEyebrow, locale)}</p>
-              <h2 id="live-px-code" className="font-display text-h3 text-ink">
-                {pick(T.codeTitle, locale)}
-              </h2>
+              ) : (
+                <input type="range" min="0" max="100" value={Math.round(p*100)} onChange={event => jumpProgress(Number(event.currentTarget.value)/100)} aria-label={zh ? '场景滚动进度' : 'Scene scroll progress'} />
+              )}
             </div>
-            <span className="label-mono">M-05</span>
           </div>
-          <pre className="well overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
-            {SNIPPET}
-          </pre>
-          <p className="max-w-[64ch] text-caption text-muted">{pick(T.codeNote, locale)}</p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 tabular-nums text-[13px] text-muted">
-            <span className="stamp">M-05</span>
-            <span className="text-ink-2">{status}</span>
-          </div>
-          <Link
-            to={entryPath('parallax')}
-            className="text-link self-start tabular-nums text-[13px] text-accent no-underline"
-          >
-            ← {pick(T.back, locale)}
-          </Link>
         </div>
       </section>
+      <Horizontal locale={locale} reduced={reduced} speed={speed} reverse={reverse} />
     </div>
   )
 }

@@ -1,3 +1,5 @@
+import { hasExperience } from '../data/experience'
+import { ExperiencePage } from './ExperiencePage'
 import { Suspense, useEffect, useMemo } from 'react'
 import { findLiveDemo } from '../data/live'
 import { ENTRY_META } from '../data/meta'
@@ -54,6 +56,11 @@ function Cover({
  * 再把整页演示渲染出来——滚动类演示要读 window，SSR 里没有意义。
  */
 export function LivePage({ slug }: { slug?: string }) {
+  if (hasExperience(slug)) return <ExperiencePage slug={slug!} />
+  return <LegacyLivePage slug={slug} />
+}
+
+function LegacyLivePage({ slug }: { slug?: string }) {
   const t = useT()
   const locale = useLocale()
   const isClient = useIsClient()

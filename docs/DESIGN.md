@@ -137,3 +137,7 @@
 - **新页面**：`src/pages/XPage.tsx` → `src/pages/routeModules.ts` → `src/lib/routes.ts` 的 `STATIC_PAGES` → `src/lib/pageFor.tsx` → `src/prerenderApp.tsx` 的 `loadPages()`。缺一步预渲染就漏页。
 - **新现场页**：`src/data/live.ts` 登记 → `src/livedemos/<slug>.tsx` → `src/livedemos/registry.ts`，文案 key 为 `live.note.<slug>`。
 - 改视觉后要截图人眼验收：375px 与 1280px、明暗两主题、中英两种语言。`pnpm screenshots` 出全站截图，`pnpm screenshots:diff` 与基线比对。
+
+### 体验优先试点（四件，待视觉验收）
+
+`src/data/experience.ts` 是分阶段启用的呈现注册表。试点四件的 canonical `/entry/<slug>/` 默认直接呈现实景；原 `/live/<slug>/` 映射同一实现，旧工作台从 `?view=lab` 进入。其余条目在这一轮保持原样。共享 ExperiencePage 顶部工具条不遮挡实景，语言/明暗、上下一件、重播、参数与实验说明保持博物馆中性色；参数与复制提示词沿用 Entry 控件及 URL schema。实景在各自组件内拥有原创场景语言；不新增依赖、外部请求或全站主题。动效必须尊重减少动态；控件可键盘到达。封面不再占据完整首屏，静态渲染仍保留说明与提示词，避免破坏 SEO。

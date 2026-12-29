@@ -1,3 +1,5 @@
+import { hasExperience } from '../data/experience'
+import { ExperiencePage } from './ExperiencePage'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ENTRIES, findEntry } from '../data'
 import { hasLiveDemo } from '../data/live'
@@ -54,6 +56,12 @@ function BulletList({ items }: { items: string[] }) {
  * 展台往下才是要读的东西：什么时候用、和谁容易混、哪里会踩坑。
  */
 export function EntryDetailPage({ slug }: { slug?: string }) {
+  const route = useRoute()
+  if (hasExperience(slug) && route.query.get('view') !== 'lab') return <ExperiencePage slug={slug!} />
+  return <ArchiveEntryPage slug={slug} />
+}
+
+function ArchiveEntryPage({ slug }: { slug?: string }) {
   const t = useT()
   const locale = useLocale()
   const route = useRoute()
@@ -73,8 +81,9 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
   // 参数和舞台回写到 URL（replace，不污染历史），同时记住调过的值供速查表用
   useEffect(() => {
     if (!entry) return
-    const query = buildEntryQuery(entry, values, stageOverride)
-    navigate(`/entry/${entry.slug}${query ? `?${query}` : ''}`, { replace: true })
+    const query = new URLSearchParams(buildEntryQuery(entry, values, stageOverride))
+    if (hasExperience(entry.slug)) query.set('view', 'lab')
+    navigate(`/entry/${entry.slug}${query.size ? `?${query}` : ''}`, { replace: true })
     if (dirty.current) writeTunedValues(entry.slug, values)
   }, [entry, values, stageOverride])
 
@@ -143,7 +152,7 @@ export function EntryDetailPage({ slug }: { slug?: string }) {
               wall={wall}
               canHang={canHang}
               loopable={shouldAutoLoop(entry)}
-              liveHref={hasLiveDemo(entry.slug) ? liveDemoPath(entry.slug) : undefined}
+              liveHref={hasLiveDemo(entry.slug) ? (hasExperience(entry.slug) ? `/entry/${entry.slug}?${buildEntryQuery(entry, values, stageOverride)}` : liveDemoPath(entry.slug)) : undefined}
               hint={interactionHintKey(entry)}
               onStageChange={(next) => {
                 dirty.current = true

@@ -7,6 +7,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
+import { hasExperience } from '../data/experience'
 import { ROUTE_EVENT, hrefFor, splitTarget, stripBase } from './routes'
 import { markReturningExhibit, withRouteTransition } from './viewTransition'
 
@@ -60,8 +61,14 @@ export function useRoute(): Route {
 }
 
 /** 两次地址的「路径」是否不同（query 不算） */
+/** A workbench/experience switch changes the rendered surface, unlike parameter edits. */
+export function routeSurface(route: Route): string {
+  const [head, slug] = route.segments
+  return head === 'entry' && hasExperience(slug) && route.query.get('view') === 'lab' ? `${route.path}?view=lab` : route.path
+}
+
 export function isPathChange(from: string, to: string): boolean {
-  return parseRoute(from).path !== parseRoute(to).path
+  return routeSurface(parseRoute(from)) !== routeSurface(parseRoute(to))
 }
 
 type RoutePreloader = (target: string) => Promise<void> | null
@@ -122,7 +129,7 @@ function commit(href: string, options: { replace?: boolean }) {
 
 /** pushState/replaceState 不发事件，手动广播一次让订阅者同步 */
 function broadcast() {
-  shownPath = parseRoute(currentTarget()).path
+  shownPath = routeSurface(parseRoute(currentTarget()))
   shownKey = historyKey()
   window.dispatchEvent(new Event(ROUTE_EVENT))
 }
@@ -147,7 +154,7 @@ export function takeArrivalScroll(): number | null {
 
 function onPopState(event: PopStateEvent) {
   const target = currentTarget()
-  const { path } = parseRoute(target)
+  const path = routeSurface(parseRoute(target))
   if (path === shownPath) {
     broadcast()
     return
@@ -167,7 +174,7 @@ function onPopState(event: PopStateEvent) {
 
 /** 只在浏览器入口调一次 */
 export function startRouter() {
-  shownPath = parseRoute(currentTarget()).path
+  shownPath = routeSurface(parseRoute(currentTarget()))
   shownKey = historyKey()
   window.addEventListener('popstate', onPopState)
   // 站内后退由上面还原位置；刷新仍交给浏览器，所以离开前要还回 auto

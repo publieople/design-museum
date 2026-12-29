@@ -18,6 +18,9 @@ describe('路由', () => {
     expect(isPathChange('/browse', '/entry/toast')).toBe(true)
     expect(isPathChange('/browse?cat=visual', '/browse')).toBe(false)
     expect(isPathChange('/', '/')).toBe(false)
+    expect(isPathChange('/entry/parallax?speed=0.4', '/entry/parallax?speed=0.5')).toBe(false)
+    expect(isPathChange('/entry/parallax?speed=0.4', '/entry/parallax?speed=0.4&view=lab')).toBe(true)
+    expect(isPathChange('/entry/parallax?view=lab&speed=0.4', '/entry/parallax?view=lab&speed=0.5')).toBe(false)
   })
 
   describe('老 hash 链接', () => {
