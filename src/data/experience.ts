@@ -1,6 +1,6 @@
 /** Experience rollout registry. Each listed scene has completed a dedicated implementation.
  *  Metadata, canonical paths and catalogue schemas remain unchanged. */
-export const EXPERIENCE_SLUGS = ['parallax', 'view-transitions', 'scroll-driven', 'command-palette', 'scroll-reveal', 'cursor-follower', 'scroll-progress', 'sticky-header', 'sticky-stack', 'scroll-snap', 'virtual-scrolling', 'fluid-type'] as const
+export const EXPERIENCE_SLUGS = ['parallax', 'view-transitions', 'scroll-driven', 'command-palette', 'scroll-reveal', 'cursor-follower', 'scroll-progress', 'sticky-header', 'sticky-stack', 'scroll-snap', 'virtual-scrolling', 'fluid-type', 'skeleton-shimmer', 'toast', 'marquee', 'mesh-gradient', 'grain-noise', 'spotlight-glow', 'aurora-gradient', 'gradient-text', 'char-reveal', 'variable-font', 'count-up', 'text-stroke', 'meteor-shower', 'bento-grid', 'frosted-glass', 'glassmorphism', 'dock-magnify', 'masonry'] as const
 
 export function hasExperience(slug: string | undefined): boolean {
   return Boolean(slug && (EXPERIENCE_SLUGS as readonly string[]).includes(slug))

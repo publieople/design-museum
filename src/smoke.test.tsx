@@ -161,7 +161,7 @@ describe('页面渲染冒烟', () => {
       expect(html, demo.slug).toContain(`/live/${demo.slug}/`)
     }
     // 没有现场页的词条不该出现这个入口
-    expect(render(<EntryDetailPage slug="frosted-glass" />)).not.toContain('进入现场')
+    expect(render(<EntryDetailPage slug="stagger" />)).not.toContain('/live/stagger/')
   })
 
   it('找不到的词条给出友好提示', () => {
