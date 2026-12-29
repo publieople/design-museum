@@ -56,7 +56,7 @@ function Cover({
  * 再把整页演示渲染出来——滚动类演示要读 window，SSR 里没有意义。
  */
 export function LivePage({ slug }: { slug?: string }) {
-  if (hasExperience(slug)) return <ExperiencePage slug={slug!} />
+  if (hasExperience(slug) && findLiveDemo(slug)) return <ExperiencePage slug={slug!} />
   return <LegacyLivePage slug={slug} />
 }
 

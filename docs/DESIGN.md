@@ -145,3 +145,5 @@
 P0 扩展已启用 scroll-reveal、cursor-follower、scroll-progress、sticky-header、sticky-stack、scroll-snap、virtual-scrolling、fluid-type。视差按真实体验反馈由单一短景改为连续三幕旅程，5 个以上视口滚动距离，并保留同步对照与静态帧。其余未验收场景不由注册表提前启用。
 
 P1 扩展：30 个 A 类实景已启用，添加 Dock、瀑布流、Bento、毛玻璃、玻璃拟态、流星雨六个真实旧版未有的 `/live/<slug>/` 入口；保留原 24 个现场与词条 slug。旧有其他词条的工作台不因 A 类扩展而改动；体验按页面级懒加载，实景本身仍使用同一控制参数。
+
+P2 扩展：十四件 B 类词条使用独立互动工作台体验（均在原 /entry/<slug>/），不新造 /live URL。每件工作台有真实交互或同参数对照；需要讲解、复做参数和复制提示词时可打开共享抽屉，?view=lab 保留原档案／缩略标本。完整 44 件已启用 EXPERIENCE_SLUGS（30 A + 14 B），LIVE_DEMOS 只含 30 A，WORKBENCH_MODULES 只含 14 B。

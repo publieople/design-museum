@@ -13,6 +13,7 @@ import { useIsClient } from '../lib/useIsClient'
 import { Link, navigate, useRoute } from '../lib/router'
 import { entryPath, liveDemoPath } from '../lib/routes'
 import { liveDemoLoader } from '../livedemos/registry'
+import { WORKBENCH_MODULES } from '../workbenches/registry'
 import { ControlPanel } from '../components/ControlPanel'
 import { PromptPanel } from '../components/PromptPanel'
 import { ErrorBoundary } from '../components/ErrorBoundary'
@@ -31,7 +32,8 @@ export function ExperiencePage({ slug }: { slug: string }) {
   const prefs = usePrefs()
   const isClient = useIsClient()
   const entry = findEntry(slug)
-  const loader = liveDemoLoader(slug)
+  const loader = liveDemoLoader(slug) ?? WORKBENCH_MODULES[slug]
+  const isWorkbench = Boolean(WORKBENCH_MODULES[slug])
   const Demo = useMemo(() => loader ? lazyWithRetry(loader) : null, [loader])
   const [panel, setPanel] = useState<Panel>(null)
   const [replay, setReplay] = useState(0)
@@ -61,6 +63,7 @@ export function ExperiencePage({ slug }: { slug: string }) {
   if (!entry || !Demo) return <main id="live-main"><NotFound /></main>
   const resolved = resolveEntry(entry, locale)
   const title = locale === 'en' ? entry.nameEn : entry.nameZh
+  const archiveLabel = t(isWorkbench ? 'experience.archiveRecord' : 'experience.archive')
   const subtitle = locale === 'en' ? entry.nameZh : entry.nameEn
   const { values, stage } = parseEntryState(entry, route.query)
   const archive = new URLSearchParams(buildEntryQuery(entry, values, stage))
@@ -80,7 +83,7 @@ export function ExperiencePage({ slug }: { slug: string }) {
   const index = EXPERIENCE_SLUGS.indexOf(slug as typeof EXPERIENCE_SLUGS[number])
   const prev = EXPERIENCE_SLUGS[(index + EXPERIENCE_SLUGS.length - 1) % EXPERIENCE_SLUGS.length]
   const next = EXPERIENCE_SLUGS[(index + 1) % EXPERIENCE_SLUGS.length]
-  const fallback = <div className="experience-loading"><p className="text-caption text-muted">{t('experience.loading')}</p><p className="text-h2">{title}</p><p className="max-w-[40em]">{resolved.oneLiner}</p><Link className="text-link" to={`${entryPath(slug)}?${archive}`}>{t('experience.archive')}</Link></div>
+  const fallback = <div className="experience-loading"><p className="text-caption text-muted">{t('experience.loading')}</p><p className="text-h2">{title}</p><p className="max-w-[40em]">{resolved.oneLiner}</p><Link className="text-link" to={`${entryPath(slug)}?${archive}`}>{archiveLabel}</Link></div>
   const live = findLiveDemo(slug)
   const notes = <>
     <p className="experience-lede">{resolved.oneLiner}</p>{live ? <p>{t(live.noteKey)}</p> : null}
@@ -108,7 +111,7 @@ export function ExperiencePage({ slug }: { slug: string }) {
         <button type="button" onClick={()=>setPaused(v=>!v)} aria-pressed={paused} aria-label={t(paused?'experience.resume':'experience.pause')} title={t(paused?'experience.resume':'experience.pause')}>{paused?'▶':'Ⅱ'}</button>
         <button type="button" className="experience-pill" onClick={()=>setPanel('parameters')}>{t('experience.parameters')}</button>
         <button type="button" className="experience-pill" onClick={()=>setPanel('notes')}>{t('experience.notes')}</button>
-        <Link className="experience-archive" to={`${entryPath(slug)}?${archive}`}>{t('experience.archive')}</Link>
+        <Link className="experience-archive" to={`${entryPath(slug)}?${archive}`}>{archiveLabel}</Link>
 
       </div>
     </header>
@@ -122,8 +125,8 @@ export function ExperiencePage({ slug }: { slug: string }) {
       <div className="experience-end">
         <details className="experience-notebook"><summary>{t('experience.notes')} <span>{subtitle}</span></summary><div className="experience-note-content">{notes}{panel===null?<PromptPanel entry={resolved} values={values} stage={stage}/>:null}</div></details>
         <div className="experience-links">
-          <Link to={`${entryPath(slug)}?${archive}`}>{t('experience.archive')} ↗</Link>
-          <Link to={liveDemoPath(slug)}>{t('experience.enter')} ↗</Link>
+          <Link to={`${entryPath(slug)}?${archive}`}>{archiveLabel} ↗</Link>
+          {!isWorkbench ? <Link to={liveDemoPath(slug)}>{t('experience.enter')} ↗</Link> : null}
           <Link to="/live">{t('live.index')} ↗</Link>
         </div>
       </div>

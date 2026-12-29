@@ -22,6 +22,7 @@ import { ComparePage } from './pages/ComparePage'
 import { LiveIndexPage } from './pages/LiveIndexPage'
 import { LivePage } from './pages/LivePage'
 import { LIVE_MODULES } from './livedemos/registry'
+import { WORKBENCH_MODULES } from './workbenches/registry'
 
 /**
  * 没有浏览器时的渲染冒烟：任何页面或 demo 在渲染期抛错都会在这里被抓住。
@@ -190,6 +191,17 @@ describe('现场页演示冒烟', () => {
       ).toBeNull()
     },
   )
+})
+
+describe('独立互动工作台冒烟', () => {
+  it.each(Object.keys(WORKBENCH_MODULES))('%s 以实际默认参数渲染，英文不残留中文', async slug => {
+    const entry = findEntry(slug)!
+    const {default: Scene} = await WORKBENCH_MODULES[slug]()
+    const zh = render(<Scene values={defaultValues(entry)} />)
+    const en = render(<Scene values={defaultValues(entry)} />, {locale:'en'})
+    expect(zh.length).toBeGreaterThan(200)
+    expect(en.match(/[\u4e00-\u9fff]+/g)).toBeNull()
+  })
 })
 
 describe('demo 渲染冒烟', () => {

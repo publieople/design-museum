@@ -20,6 +20,7 @@ export const STRINGS = {
 
   'experience.enter': { zh: '进入现场', en: 'Enter experience' },
   'experience.archive': { zh: '工作台', en: 'Workbench' },
+  'experience.archiveRecord': { zh: '档案', en: 'Archive' },
   'experience.back': { zh: '展厅', en: 'Gallery' },
   'experience.parameters': { zh: '参数', en: 'Parameters' },
   'experience.notes': { zh: '原理与复制', en: 'Notes & copy' },

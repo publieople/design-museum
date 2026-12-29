@@ -152,7 +152,7 @@ function ArchiveEntryPage({ slug }: { slug?: string }) {
               wall={wall}
               canHang={canHang}
               loopable={shouldAutoLoop(entry)}
-              liveHref={hasLiveDemo(entry.slug) ? (hasExperience(entry.slug) ? `/entry/${entry.slug}?${buildEntryQuery(entry, values, stageOverride)}` : liveDemoPath(entry.slug)) : undefined}
+              liveHref={hasExperience(entry.slug) ? `/entry/${entry.slug}?${buildEntryQuery(entry, values, stageOverride)}` : hasLiveDemo(entry.slug) ? liveDemoPath(entry.slug) : undefined}
               hint={interactionHintKey(entry)}
               onStageChange={(next) => {
                 dirty.current = true
