@@ -102,8 +102,8 @@ export function FeelPage() {
           />
         ) : (
           <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((entry) => (
-              <SpecimenPlate key={entry.slug} entry={entry} />
+            {results.map((entry,index) => (
+              <SpecimenPlate key={entry.slug} entry={entry} eager={index<3} />
             ))}
           </ul>
         )}

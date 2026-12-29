@@ -11,10 +11,11 @@
   contain:layout paint style;
   border-radius:inherit;
 }
-.experience-thumbnail--card { aspect-ratio:4/3; min-height:12rem; }
+.experience-thumbnail--card { aspect-ratio:4/3; min-height:12rem; content-visibility:auto; }
 .experience-thumbnail--fill { height:100%; }
 .experience-thumbnail--compare { min-height:15rem; aspect-ratio:16/10; max-height:28rem; }
-.experience-thumbnail--index { aspect-ratio:16/9; }
+.experience-thumbnail--index { aspect-ratio:16/9; content-visibility:auto; }
+.experience-thumbnail-placeholder { display:block;width:22%;height:4px;border-radius:3px;background:color-mix(in srgb,var(--stage-ink) 8%,transparent); }
 .experience-thumbnail > * { min-width:0; max-width:100%; max-height:100%; }
 .experience-thumbnail[data-active="false"] *, .experience-thumbnail[data-active="false"] *::before,.experience-thumbnail[data-active="false"] *::after { animation-play-state:paused !important; }
 @media(prefers-reduced-motion:reduce) {

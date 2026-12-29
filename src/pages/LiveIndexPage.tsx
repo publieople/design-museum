@@ -27,14 +27,14 @@ export function LiveIndexPage() {
       />
 
       <div className="flex flex-col gap-14">
-        {LIVE_GROUPS.map((group) => {
+        {LIVE_GROUPS.map((group,groupIndex) => {
           const rows = LIVE_DEMOS.filter((demo) => demo.group === group.id)
           if (rows.length === 0) return null
           return (
             <section key={group.id} className="flex flex-col gap-5">
               <h2 className="text-h2">{t(group.titleKey)}</h2>
               <ul className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
-                {rows.map((demo) => {
+                {rows.map((demo,index) => {
                   const meta = META_BY_SLUG.get(demo.slug)
                   if (!meta) return null
                   return (
@@ -55,7 +55,7 @@ export function LiveIndexPage() {
                             className="shrink-0 transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1"
                           />
                         </span>
-                        <div className="niche"><ExperienceThumbnail entry={meta} variant="index" /></div>
+                        <div className="niche"><ExperienceThumbnail entry={meta} variant="index" eager={groupIndex===0 && index<3} /></div>
                         <span className="text-caption">{t(demo.noteKey)}</span>
                       </Link>
                     </li>

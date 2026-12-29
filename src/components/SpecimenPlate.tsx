@@ -10,6 +10,7 @@ import { thumbHintKey } from '../lib/loop'
 
 interface SpecimenPlateProps {
   entry: EntryMeta
+  eager?: boolean
 }
 
 /**
@@ -18,7 +19,7 @@ interface SpecimenPlateProps {
  * 自己带 data-hall，所以跨厅混排时也认得自己那盏灯。
  * 轻量缩影始终可辨，进视口才播放动画；悬停时灯亮起来，不位移。
  */
-export function SpecimenPlate({ entry }: SpecimenPlateProps) {
+export function SpecimenPlate({ entry, eager = false }: SpecimenPlateProps) {
   const t = useT()
   const locale = useLocale()
   const nicheRef = useRef<HTMLDivElement | null>(null)
@@ -36,7 +37,7 @@ export function SpecimenPlate({ entry }: SpecimenPlateProps) {
       className="exhibit relative flex flex-col"
     >
       <div ref={nicheRef} className="niche">
-        <ExperienceThumbnail entry={entry} />
+        <ExperienceThumbnail entry={entry} eager={eager} />
       </div>
 
       <div className="mt-3 flex flex-1 flex-col">

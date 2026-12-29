@@ -34,18 +34,18 @@ import { SearchBox } from '../components/SearchBox'
 import { Select } from '../components/Select'
 import { SpecimenPlate } from '../components/SpecimenPlate'
 
-function ExhibitGrid({ entries }: { entries: EntryMeta[] }) {
+function ExhibitGrid({ entries, eager = false }: { entries: EntryMeta[]; eager?: boolean }) {
   return (
     <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-      {entries.map((entry) => (
-        <SpecimenPlate key={entry.slug} entry={entry} />
+      {entries.map((entry,index) => (
+        <SpecimenPlate key={entry.slug} entry={entry} eager={eager && index<6} />
       ))}
     </ul>
   )
 }
 
 /** 一间展厅：整面墙刷满，厅名直接写在墙上 */
-function Room({ category, entries }: { category: CategoryMeta; entries: EntryMeta[] }) {
+function Room({ category, entries, eager }: { category: CategoryMeta; entries: EntryMeta[]; eager: boolean }) {
   const t = useT()
   const locale = useLocale()
   return (
@@ -58,7 +58,7 @@ function Room({ category, entries }: { category: CategoryMeta; entries: EntryMet
             <span className="ml-2 font-semibold">{t('home.unit', { n: entries.length })}</span>
           </p>
         </header>
-        <ExhibitGrid entries={entries} />
+        <ExhibitGrid entries={entries} eager={eager} />
       </div>
     </section>
   )
@@ -213,19 +213,19 @@ export function BrowsePage() {
           />
           <section className="flex flex-col gap-6">
             <h2 className="text-h2">{t('home.nowShowing')}</h2>
-            <ExhibitGrid entries={recommended} />
+            <ExhibitGrid entries={recommended} eager />
           </section>
         </div>
       ) : mixed ? (
         <section data-hall={hall?.id} className={`bleed pb-20 pt-4 ${hall ? 'wall' : ''}`}>
           <h2 className="sr-only">{t('browse.results')}</h2>
-          <ExhibitGrid entries={results} />
+          <ExhibitGrid entries={results} eager />
         </section>
       ) : (
         CATEGORIES.map((category) => {
           const entries = results.filter((entry) => entry.category === category.id)
           return entries.length > 0 ? (
-            <Room key={category.id} category={category} entries={entries} />
+            <Room key={category.id} category={category} entries={entries} eager={category.id===results[0]?.category} />
           ) : null
         })
       )}

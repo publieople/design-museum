@@ -124,8 +124,10 @@ describe('页面渲染冒烟', () => {
     const html = render(<BrowsePage />)
     const nonStage = ENTRY_META.filter((entry) => entry.demo.shape !== 'stage')
     for (const entry of nonStage) {
-      expect(html).toContain(`data-thumbnail="${entry.slug}" data-active="false"`)
+      expect(html).toContain(`data-thumbnail="${entry.slug}" data-mounted=`)
     }
+    expect((html.match(/data-mounted="true"/g)??[])).toHaveLength(6)
+    expect((html.match(/data-mounted="false"/g)??[])).toHaveLength(38)
     expect(html).not.toContain('stage-thumb')
     expect(html).toContain('点开自己动手')
     expect(render(<BrowsePage />, { locale: 'en' })).toContain('Open to try it')

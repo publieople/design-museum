@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type CSSProperties } from 'react'
+import { useCallback, useSyncExternalStore, type CSSProperties } from 'react'
 import type { EntryMeta } from '../data/types'
 import { useLocale } from '../i18n'
 import { usePrefs } from '../lib/prefs'
@@ -26,16 +26,19 @@ const pageVisible = () => !document.hidden
 /**
  * Small, stable, ornamental scene. It never mounts a full experience, has
  * no focusable controls, and never claims the wheel/pointer from the link.
- * Even before JS or when reduced motion is requested, the visible artwork
- * is a meaningful frame. Only intersecting scenes animate.
+ * First-screen scenes are rendered eagerly; distant artwork mounts only when
+ * approached, reserving exact geometry. Only intersecting scenes animate.
  */
-export function ExperienceThumbnail({entry, playing, replayKey = 0, variant = 'card'}: {
-  entry: EntryMeta; playing?: boolean; replayKey?: number; variant?: 'card' | 'fill' | 'compare' | 'index'
+export function ExperienceThumbnail({entry, playing, replayKey = 0, variant = 'card', eager = true}: {
+  entry: EntryMeta; playing?: boolean; replayKey?: number; eager?: boolean; variant?: 'card' | 'fill' | 'compare' | 'index'
 }) {
   const locale = useLocale()
   const { dark, stage: stagePref, slow, loop } = usePrefs()
   const reduced = usePrefersReducedMotion()
   const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: '0px', fallbackVisible: false })
+  const { ref: nearRef, inView: approached } = useInView<HTMLDivElement>({ rootMargin: '360px', once: true })
+  const hostRef = useCallback((node:HTMLDivElement|null)=>{ref.current=node;nearRef.current=node}, [ref,nearRef])
+  const mounted = eager || approached
   const visible = useSyncExternalStore(subscribeVisibility, pageVisible, () => true)
   const wall = hangsOnWall(stagePref)
   const stage = wall ? wallStageFor(dark) : resolveStage(entry, stagePref)
@@ -44,13 +47,13 @@ export function ExperienceThumbnail({entry, playing, replayKey = 0, variant = 'c
   const active = inView && (playing ?? loop) && visible && !reduced
   const props = {slug: entry.slug, active, replayKey, locale, stage, slowed: slow}
   return (
-    <div ref={ref} className={`experience-thumbnail experience-thumbnail--${variant}`}
-      data-thumbnail={entry.slug} data-active={String(active)} data-stage={stage}
+    <div ref={hostRef} className={`experience-thumbnail experience-thumbnail--${variant}`}
+      data-thumbnail={entry.slug} data-mounted={String(mounted)} data-active={String(active)} data-stage={stage}
       data-slow={String(slow)} aria-hidden="true"
       style={{background: style.background, color:style.color,
         '--stage-ink':style.color,'--stage-muted':style.muted,'--stage-bg':style.base,
         '--thumb-speed':slow ? '3' : '1'} as CSSProperties}>
-      {group === 'motion' ? <MotionThumbnail {...props}/> :
+      {!mounted ? <span className="experience-thumbnail-placeholder"/> : group === 'motion' ? <MotionThumbnail {...props}/> :
         group === 'surface' ? <SurfaceThumbnail {...props}/> :
         group === 'application' ? <ApplicationThumbnail {...props}/> : null}
     </div>

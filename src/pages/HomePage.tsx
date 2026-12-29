@@ -57,10 +57,11 @@ interface HangingProps {
   /** 选中了这间厅：灯常亮，不用等悬停 */
   lit: boolean
   playing: boolean
+  eager: boolean
 }
 
 /** 墙上的一件：展台里是活的演示，名字写在下面 */
-function Hanging({ entry, slot, lit, playing }: HangingProps) {
+function Hanging({ entry, slot, lit, playing, eager }: HangingProps) {
   const locale = useLocale()
   const nicheRef = useRef<HTMLDivElement | null>(null)
 
@@ -76,7 +77,7 @@ function Hanging({ entry, slot, lit, playing }: HangingProps) {
       style={{ '--span': slot.span, '--tile': `tile-${entry.slug}` } as CSSProperties}
     >
       <div ref={nicheRef} className="niche" data-lit={lit}>
-        <ExperienceThumbnail entry={entry} playing={playing} variant="fill" />
+        <ExperienceThumbnail entry={entry} playing={playing} variant="fill" eager={eager} />
       </div>
       <h3 className="mt-2.5 flex items-baseline gap-2 text-caption">
         <Link
@@ -170,7 +171,7 @@ export function HomePage() {
           {hanging.map((entry, index) => {
             const slot = slots[index]
             return slot ? (
-              <Hanging key={entry.slug} entry={entry} slot={slot} lit={hall !== ''} playing={playing} />
+              <Hanging key={entry.slug} entry={entry} slot={slot} lit={hall !== ''} playing={playing} eager={index<4} />
             ) : null
           })}
         </ul>
